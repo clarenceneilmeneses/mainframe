@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
+import { DEV_SNAPSHOT } from "./board";
+import { useSample } from "./sample";
 
 export type Role = "owner" | "editor" | "viewer";
 
@@ -70,3 +72,10 @@ export function useAuth() {
 }
 
 export const canEdit = (role: Role | null) => role === "owner" || role === "editor";
+
+/** Recording needs an account and the real board; viewers never see the way in. */
+export function useCanRecord() {
+  const { session } = useAuth();
+  const [sample] = useSample();
+  return (DEV_SNAPSHOT || Boolean(session)) && !sample;
+}

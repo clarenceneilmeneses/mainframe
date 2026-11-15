@@ -3,6 +3,12 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   BookOpen,
   Building2,
+  Banknote,
+  ChartPie,
+  ChartNoAxesCombined,
+  HardHat,
+  Coins,
+  Users,
   ChevronRight,
   ClipboardPen,
   Factory,
@@ -17,7 +23,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { useAuth } from "../lib/auth";
+import { useAuth, useCanRecord } from "../lib/auth";
 import { DEV_SNAPSHOT, useBoard, type Company } from "../lib/board";
 import { cn } from "../lib/utils";
 import { PeriodPicker, useWithPeriod } from "./board-bits";
@@ -38,7 +44,8 @@ interface Tab {
 
 // Fourth: ALM Management, a manpower business.
 const COMPANY_ICONS: LucideIcon[] = [Factory, Building2, Truck, UsersRound];
-const PILL = ["/", "/entry", "/scorecard"];
+/** The phone pill: the board, the analytics, sales, and More for the rest. */
+const PILL = ["/", "/a", "/a/sales"];
 const COLLAPSE_KEY = "mainframe:sidebar-collapsed";
 const GROUPS_KEY = "mainframe:nav-folded";
 
@@ -49,8 +56,20 @@ export function companyIcon(companies: Company[] | undefined, id: string) {
 
 function useNav(): { label: string; tabs: Tab[] }[] {
   const { data } = useBoard();
+  const canRecord = useCanRecord();
   return [
     { label: "Overview", tabs: [{ to: "/", label: "KPI board", icon: LayoutDashboard }] },
+    {
+      label: "Analytics",
+      tabs: [
+        { to: "/a", label: "Group overview", icon: ChartPie },
+        { to: "/a/sales", label: "Sales", icon: ChartNoAxesCombined },
+        { to: "/a/profit", label: "Profit", icon: Coins },
+        { to: "/a/cash", label: "Cash & collections", icon: Banknote },
+        { to: "/a/projects", label: "Pipeline & projects", icon: HardHat },
+        { to: "/a/people", label: "People", icon: Users },
+      ],
+    },
     {
       label: "Businesses",
       tabs: (data?.companies ?? []).map((c, i) => ({
@@ -62,7 +81,7 @@ function useNav(): { label: string; tabs: Tab[] }[] {
     {
       label: "Manage",
       tabs: [
-        { to: "/entry", label: "Record results", icon: ClipboardPen },
+        ...(canRecord ? [{ to: "/entry", label: "Record results", icon: ClipboardPen }] : []),
         { to: "/scorecard", label: "Targets", icon: Target },
       ],
     },
@@ -72,7 +91,8 @@ function useNav(): { label: string; tabs: Tab[] }[] {
 
 function isActive(to: string, pathname: string) {
   const path = pathname.replace(/\/$/, "") || "/";
-  return to === "/" ? path === "/" : path === to || path.startsWith(`${to}/`);
+  // The board and the analytics overview sit above other pages, so they only light up on themselves.
+  return to === "/" || to === "/a" ? path === to : path === to || path.startsWith(`${to}/`);
 }
 
 function Wordmark({ compact = false }: { compact?: boolean }) {
@@ -140,7 +160,7 @@ function NavList({ collapsed = false, onNavigate }: { collapsed?: boolean; onNav
                     <NavLink
                       key={to}
                       to={to === "/scorecard" || to === "/entry" ? to : withPeriod(to)}
-                      end={to === "/"}
+                      end={to === "/" || to === "/a"}
                       onClick={onNavigate}
                       title={collapsed ? label : undefined}
                       aria-label={collapsed ? label : undefined}
@@ -214,11 +234,11 @@ function LiveClock() {
 }
 
 export default function Layout() {
-  const { session, role, loading, signOut } = useAuth();
+  const { session, role, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
-  const [sample, setSample] = useSample();
+  const [sample] = useSample();
   const nav = useNav();
   const withPeriod = useWithPeriod();
 
@@ -242,10 +262,10 @@ export default function Layout() {
     });
   }
 
-  // Viewing needs no sign-in (the private view link covers it). Signing in is
-  // only for the people who record results or change targets.
+  // Nobody signs in to look: the board opens straight away. The account menu
+  // only appears for someone who signed in to record results (at /login, which
+  // nothing links to).
   const signedIn = DEV_SNAPSHOT || Boolean(session);
-  void loading;
   const email = DEV_SNAPSHOT ? "preview@local" : (session?.user.email ?? "");
   const path = location.pathname.replace(/\/$/, "") || "/";
   const allTabs = nav.flatMap((g) => g.tabs);
@@ -301,7 +321,8 @@ export default function Layout() {
 
       <div className={cn("transition-[padding] duration-200 lg:py-3 lg:pr-3", collapsed ? "lg:pl-[88px]" : "lg:pl-[272px]")}>
         <div className="flex min-h-screen flex-col lg:h-[calc(100vh-1.5rem)] lg:min-h-0 lg:overflow-hidden lg:rounded-2xl lg:bg-white lg:shadow-level-2">
-          <header className="sticky top-0 z-30 border-b border-mist-200/80 bg-white/85 backdrop-blur-xl lg:static">
+          {/* No top bar on a phone: the page starts at the top, the nav pill does the rest. */}
+          <header className="hidden border-b border-mist-200/80 bg-white/85 backdrop-blur-xl lg:block">
             <div className="flex items-center gap-3 px-4 py-2.5 sm:px-6">
               <img src="/nam-mark.png" alt="" className="size-8 object-contain lg:hidden" />
               <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
@@ -318,38 +339,33 @@ export default function Layout() {
                 </ol>
               </nav>
               {sample && (
-                <button
-                  type="button"
-                  onClick={() => setSample(false)}
-                  title="These are made-up results. Tap to go back to the real ones."
-                  className="cursor-pointer rounded-full bg-watch-50 px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-watch ring-1 ring-watch/30 ring-inset hover:bg-watch/15"
+                <span
+                  title="Made-up figures to show the board full, until the businesses report"
+                  className="rounded-full bg-watch-50 px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-watch ring-1 ring-watch/30 ring-inset"
                 >
-                  Sample board <span aria-hidden>×</span>
-                </button>
+                  Sample data
+                </span>
               )}
               {DEV_SNAPSHOT && !sample && (
                 <span className="rounded-full bg-watch-50 px-2.5 py-1 text-[11px] font-medium text-watch ring-1 ring-watch/30 ring-inset">
                   Local preview data
                 </span>
               )}
-              {showPeriod && <PeriodPicker className="hidden sm:block" />}
+              {showPeriod && <PeriodPicker />}
               <LiveClock />
-              {signedIn ? (
+              {signedIn && (
                 <AccountMenu email={email} role={DEV_SNAPSHOT ? "owner" : (role ?? "no access")} onSignOut={() => void signOut()} />
-              ) : (
-                <Link to="/login" state={{ from: location.pathname }} className="text-sm font-medium whitespace-nowrap text-ink-muted hover:text-brand-700">
-                  Sign in
-                </Link>
               )}
             </div>
-            {showPeriod && (
-              <div className="flex justify-center border-t border-mist-200/70 px-4 py-2 sm:hidden">
-                <PeriodPicker />
-              </div>
-            )}
           </header>
           <main className="relative min-h-0 flex-1 bg-white lg:overflow-y-auto">
             <div className="mx-auto w-full max-w-[1400px] px-4 pt-6 pb-[calc(var(--mobile-nav-space)+1.5rem)] sm:px-6 sm:pt-8 lg:pb-8">
+              {/* With the top bar gone on a phone, the period picker leads the page instead. */}
+              {showPeriod && (
+                <div className="mb-5 flex justify-center lg:hidden">
+                  <PeriodPicker />
+                </div>
+              )}
               <Outlet />
             </div>
           </main>
@@ -367,7 +383,8 @@ export default function Layout() {
           {PILL.map((to) => {
             const t = allTabs.find((x) => x.to === to);
             if (!t) return null;
-            const on = isActive(to, path);
+            // Analytics stays lit on every analytics page except Sales, which has its own spot.
+            const on = to === "/a" ? path === "/a" || (path.startsWith("/a/") && path !== "/a/sales") : isActive(to, path);
             return (
               <Link
                 key={to}
@@ -379,7 +396,7 @@ export default function Layout() {
                 )}
               >
                 <t.icon className="size-[22px]" strokeWidth={on ? 2.2 : 1.8} />
-                <span className="max-w-full truncate px-1">{to === "/" ? "Board" : to === "/entry" ? "Record" : t.label}</span>
+                <span className="max-w-full truncate px-1">{to === "/" ? "Board" : to === "/a" ? "Analytics" : t.label}</span>
               </Link>
             );
           })}
@@ -388,7 +405,7 @@ export default function Layout() {
             onClick={() => setOpen(true)}
             className={cn(
               "relative flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full py-1.5 text-[11px] font-medium",
-              !PILL.some((to) => isActive(to, path)) ? "bg-mist-100 text-brand-700" : "text-ink-muted",
+              !PILL.some((to) => isActive(to, path)) && !path.startsWith("/a/") ? "bg-mist-100 text-brand-700" : "text-ink-muted",
             )}
           >
             <LayoutGrid className="size-[22px]" strokeWidth={1.8} />

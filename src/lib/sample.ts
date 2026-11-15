@@ -77,7 +77,7 @@ export function useSample(): [boolean, (v: boolean) => void] {
 // ---------------------------------------------------------------------------
 
 /** 0–1, the same every time for the same key. */
-function rand(key: string) {
+export function rand(key: string) {
   let h = 2166136261;
   for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
   // mulberry32 on the hash, to spread nearby keys apart.
@@ -91,7 +91,7 @@ const iso = (d: Date) => format(d, "yyyy-MM-dd");
 const nowMonth = () => iso(startOfMonth(new Date()));
 
 /** How much of the month still running is done, for month-to-date amounts. */
-function monthDone(period: string) {
+export function monthDone(period: string) {
   if (period !== nowMonth()) return 1;
   const d = new Date();
   return d.getDate() / getDaysInMonth(d);
@@ -101,22 +101,22 @@ function monthDone(period: string) {
 // Made-up names for breakdowns
 // ---------------------------------------------------------------------------
 
-const PROJECTS = ["Bayside Towers, phase 2", "Tierra Alta clubhouse", "Kalinaw Steel warehouse", "Islas Logistics hub", "Northpoint office fit-out", "Everything else"];
-const TRADE_CUSTOMERS = ["Northpoint Developers", "Bayside Towers Inc.", "Tierra Alta Estates", "Kalinaw Steel", "Islas Logistics", "Everything else"];
-const SUPPLY_CUSTOMERS = ["Kalinaw Steel", "Sampaguita Foods", "Islas Logistics", "Bayside Towers Inc.", "Mabini Power Plant", "Everything else"];
-const ALM_CLIENTS = ["Sampaguita Foods", "Kalinaw Steel", "Islas Logistics", "Mabini Power Plant", "Lakeside Hospital", "Everything else"];
-const TRADE_LINES = ["Rebar and steel", "Cement", "Electrical", "Plumbing", "Paint and finishes", "Everything else"];
-const SUPPLY_LINES = ["Industrial fasteners", "Safety gear", "Pipes and fittings", "Power tools", "Welding supplies", "Everything else"];
-const WORK_TYPES = ["Civil works", "Structural steel", "Electrical", "Fit-out", "Repairs and upkeep"];
-const ROLES = ["Security", "Housekeeping", "Warehouse crew", "Admin and clerical", "Technicians"];
-const SITES = ["Kalinaw Steel, Batangas", "Sampaguita Foods, Laguna", "Islas Logistics, Pasig", "Mabini Power Plant", "Lakeside Hospital", "Other sites"];
-const INDUSTRIES = ["Manufacturing", "Logistics", "Food", "Healthcare", "Property", "Energy"];
-const OWED_AGE = ["Not yet due", "1–30 days late", "31–60 days late", "61–90 days late", "Over 90 days late"];
-const PIPE_STAGES = ["Enquiry", "Quoted", "Negotiating", "Verbal yes"];
-const PROJECT_STAGES = ["Mobilising", "Under way", "Punch list", "Handing over"];
-const SIZES = ["Under ₱5M", "₱5M–₱20M", "Over ₱20M"];
+export const PROJECTS = ["Bayside Towers, phase 2", "Tierra Alta clubhouse", "Kalinaw Steel warehouse", "Islas Logistics hub", "Northpoint office fit-out", "Everything else"];
+export const TRADE_CUSTOMERS = ["Northpoint Developers", "Bayside Towers Inc.", "Tierra Alta Estates", "Kalinaw Steel", "Islas Logistics", "Everything else"];
+export const SUPPLY_CUSTOMERS = ["Kalinaw Steel", "Sampaguita Foods", "Islas Logistics", "Bayside Towers Inc.", "Mabini Power Plant", "Everything else"];
+export const ALM_CLIENTS = ["Sampaguita Foods", "Kalinaw Steel", "Islas Logistics", "Mabini Power Plant", "Lakeside Hospital", "Everything else"];
+export const TRADE_LINES = ["Rebar and steel", "Cement", "Electrical", "Plumbing", "Paint and finishes", "Everything else"];
+export const SUPPLY_LINES = ["Industrial fasteners", "Safety gear", "Pipes and fittings", "Power tools", "Welding supplies", "Everything else"];
+export const WORK_TYPES = ["Civil works", "Structural steel", "Electrical", "Fit-out", "Repairs and upkeep"];
+export const ROLES = ["Security", "Housekeeping", "Warehouse crew", "Admin and clerical", "Technicians"];
+export const SITES = ["Kalinaw Steel, Batangas", "Sampaguita Foods, Laguna", "Islas Logistics, Pasig", "Mabini Power Plant", "Lakeside Hospital", "Other sites"];
+export const INDUSTRIES = ["Manufacturing", "Logistics", "Food", "Healthcare", "Property", "Energy"];
+export const OWED_AGE = ["Not yet due", "1–30 days late", "31–60 days late", "61–90 days late", "Over 90 days late"];
+export const PIPE_STAGES = ["Enquiry", "Quoted", "Negotiating", "Verbal yes"];
+export const PROJECT_STAGES = ["Mobilising", "Under way", "Punch list", "Handing over"];
+export const SIZES = ["Under ₱5M", "₱5M–₱20M", "Over ₱20M"];
 const FINISH = ["Within 3 months", "3–6 months", "6–12 months", "Over a year"];
-const COST_TYPES = ["Materials", "Labour", "Subcontractors", "Equipment", "Overheads"];
+export const COST_TYPES = ["Materials", "Labour", "Subcontractors", "Equipment", "Overheads"];
 
 // ---------------------------------------------------------------------------
 // Headline figures: each business's top four
@@ -248,7 +248,7 @@ export function combine(def: Pick<HeadlineDef, "agg">, vals: number[]): number |
 }
 
 /** Weights for the parts of a split: steady per business, nudged a little month to month. "Everything else" stays a middling slice. */
-function weights(key: string, labels: string[], months: string[]) {
+export function weights(key: string, labels: string[], months: string[]) {
   const ws = labels.map((l, i) => {
     const base = l === "Everything else" || l === "Other sites" ? 0.55 : 0.35 + rand(`${key}|${l}`) * (1.6 - i * 0.18);
     const wobble = months.reduce((a, p) => a + (rand(`${key}|${l}|${p}`) - 0.5) * 0.25, 0) / Math.max(1, months.length);

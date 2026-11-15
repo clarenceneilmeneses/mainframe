@@ -1,0 +1,1040 @@
+{
+ "measures": [
+  {
+   "band": null,
+   "code": "tr_reports_on_time",
+   "help": "Sales reports handed in on time, accurate and complete ÷ reports due.",
+   "name": "Sales reports on time and complete",
+   "sort": 1,
+   "unit": "pct",
+   "direction": "higher",
+   "category_code": "tr_reporting",
+   "default_target": 100
+  },
+  {
+   "band": null,
+   "code": "alm_headcount",
+   "help": "People deployed at month end ÷ the approved manpower.",
+   "name": "People on board vs approved manpower",
+   "sort": 1,
+   "unit": "pct",
+   "direction": "higher",
+   "category_code": "alm_headcount",
+   "default_target": 100
+  },
+  {
+   "band": null,
+   "code": "alm_attendance",
+   "help": "Man-days worked ÷ man-days scheduled. At least 95%.",
+   "name": "Attendance",
+   "sort": 1,
+   "unit": "pct",
+   "direction": "higher",
+   "category_code": "alm_attendance",
+   "default_target": 95
+  },
+  {
+   "band": null,
+   "code": "sales_vs_target",
+   "help": "Booked sales for the month, against that business's monthly sales target.",
+   "name": "Sales vs monthly target",
+   "sort": 1,
+   "unit": "php",
+   "direction": "higher",
+   "category_code": "sales",
+   "default_target": null
+  },
+  {
+   "band": null,
+   "code": "alm_spend_vs_budget",
+   "help": "Expenses as a % of the approved budget. At or under 100% is on target.",
+   "name": "Spending vs approved budget",
+   "sort": 1,
+   "unit": "pct",
+   "direction": "lower",
+   "category_code": "alm_cost",
+   "default_target": 100
+  },
+  {
+   "band": null,
+   "code": "alm_revenue_vs_target",
+   "help": "Revenue for the month, against the approved revenue target.",
+   "name": "Revenue vs target",
+   "sort": 1,
+   "unit": "php",
+   "direction": "higher",
+   "category_code": "alm_revenue",
+   "default_target": null
+  },
+  {
+   "band": null,
+   "code": "otif",
+   "help": "Deliveries made on the promised date with the full quantity ÷ all deliveries.",
+   "name": "On-time, in-full delivery",
+   "sort": 1,
+   "unit": "pct",
+   "direction": "higher",
+   "category_code": "supply",
+   "default_target": 95
+  },
+  {
+   "band": null,
+   "code": "alm_reports_on_time",
+   "help": "Reports handed in on time and accurate ÷ reports due.",
+   "name": "Reports on time and accurate",
+   "sort": 1,
+   "unit": "pct",
+   "direction": "higher",
+   "category_code": "alm_reporting",
+   "default_target": 100
+  },
+  {
+   "band": null,
+   "code": "alm_accounts_kept",
+   "help": "Client accounts still active at month end ÷ accounts at the start of the month.",
+   "name": "Client accounts kept",
+   "sort": 1,
+   "unit": "pct",
+   "direction": "higher",
+   "category_code": "alm_clients",
+   "default_target": 100
+  },
+  {
+   "band": null,
+   "code": "alm_records_complete",
+   "help": "Compliance records and documents complete ÷ required.",
+   "name": "Required records complete",
+   "sort": 1,
+   "unit": "pct",
+   "direction": "higher",
+   "category_code": "alm_compliance",
+   "default_target": 100
+  },
+  {
+   "band": null,
+   "code": "first_time_acceptance",
+   "help": "Work or deliveries accepted without rework ÷ all handed over.",
+   "name": "First-time acceptance",
+   "sort": 1,
+   "unit": "pct",
+   "direction": "higher",
+   "category_code": "quality",
+   "default_target": 95
+  },
+  {
+   "band": null,
+   "code": "milestones_on_time",
+   "help": "Milestones completed by their planned date ÷ milestones due.",
+   "name": "Project milestones on time",
+   "sort": 1,
+   "unit": "pct",
+   "direction": "higher",
+   "category_code": "projects",
+   "default_target": 95
+  },
+  {
+   "band": null,
+   "code": "manpower_availability",
+   "help": "Man-days available ÷ man-days planned.",
+   "name": "Manpower availability",
+   "sort": 1,
+   "unit": "pct",
+   "direction": "higher",
+   "category_code": "hr",
+   "default_target": 95
+  },
+  {
+   "band": null,
+   "code": "profit_vs_target",
+   "help": "Net profit for the month, against the break-even or profit target.",
+   "name": "Profit vs break-even/profit target",
+   "sort": 1,
+   "unit": "php",
+   "direction": "higher",
+   "category_code": "finance",
+   "default_target": null
+  },
+  {
+   "band": null,
+   "code": "approvals_compliance",
+   "help": "Required approvals and statutory filings completed on time ÷ required.",
+   "name": "Approvals & statutory compliance",
+   "sort": 1,
+   "unit": "pct",
+   "direction": "higher",
+   "category_code": "governance",
+   "default_target": 100
+  },
+  {
+   "band": null,
+   "code": "csat",
+   "help": "Average customer rating out of 5.",
+   "name": "Customer satisfaction",
+   "sort": 1,
+   "unit": "score5",
+   "direction": "higher",
+   "category_code": "customer",
+   "default_target": 4.5
+  },
+  {
+   "band": null,
+   "code": "benchmark_compliance",
+   "help": "Purchases backed by the required competing quotes ÷ all purchases.",
+   "name": "Competitive benchmarking compliance",
+   "sort": 1,
+   "unit": "pct",
+   "direction": "higher",
+   "category_code": "procurement",
+   "default_target": 95
+  },
+  {
+   "band": null,
+   "code": "tr_sales_vs_target",
+   "help": "Booked sales for the month, against the monthly target for that quarter.",
+   "name": "Sales vs monthly target",
+   "sort": 1,
+   "unit": "php",
+   "direction": "higher",
+   "category_code": "tr_sales",
+   "default_target": null
+  },
+  {
+   "band": null,
+   "code": "tr_markup",
+   "help": "(Sales − cost of goods) ÷ cost of goods. At least 33%.",
+   "name": "Mark-up",
+   "sort": 1,
+   "unit": "pct",
+   "direction": "higher",
+   "category_code": "tr_markup",
+   "default_target": 33
+  },
+  {
+   "band": null,
+   "code": "tr_collections",
+   "help": "Amounts that fell due this month and were collected by their due date ÷ amounts that fell due.",
+   "name": "Dues collected on time",
+   "sort": 1,
+   "unit": "pct",
+   "direction": "higher",
+   "category_code": "tr_collection",
+   "default_target": 100
+  },
+  {
+   "band": null,
+   "code": "tr_new_clients",
+   "help": "Clients who bought for the first time this month.",
+   "name": "New transacting clients",
+   "sort": 1,
+   "unit": "count",
+   "direction": "higher",
+   "category_code": "tr_new",
+   "default_target": null
+  },
+  {
+   "band": null,
+   "code": "tr_retention",
+   "help": "Existing clients who bought this month ÷ existing clients being followed up.",
+   "name": "Existing clients who bought again",
+   "sort": 1,
+   "unit": "pct",
+   "direction": "higher",
+   "category_code": "tr_retention",
+   "default_target": null
+  },
+  {
+   "band": null,
+   "code": "alm_safety_incidents",
+   "help": "Accidents and injuries at work this month, lost-time or not. The target is zero.",
+   "name": "Accidents and injuries",
+   "sort": 2,
+   "unit": "count",
+   "direction": "lower",
+   "category_code": "alm_compliance",
+   "default_target": 0
+  },
+  {
+   "band": null,
+   "code": "gross_margin",
+   "help": "Gross profit ÷ sales for the month, against the approved margin.",
+   "name": "Gross margin",
+   "sort": 2,
+   "unit": "pct",
+   "direction": "higher",
+   "category_code": "sales",
+   "default_target": null
+  },
+  {
+   "band": null,
+   "code": "collections",
+   "help": "Share of the receivables that fell due this month that has been collected.",
+   "name": "Collections of amounts due",
+   "sort": 2,
+   "unit": "pct",
+   "direction": "higher",
+   "category_code": "finance",
+   "default_target": 95
+  },
+  {
+   "band": 5,
+   "code": "cost_variance",
+   "help": "(Actual cost − budget) ÷ budget. Anything within ±5% is on target.",
+   "name": "Cost variance",
+   "sort": 2,
+   "unit": "pct",
+   "direction": "band",
+   "category_code": "projects",
+   "default_target": 0
+  },
+  {
+   "band": null,
+   "code": "authorized_purchases",
+   "help": "Purchases with the required approval ÷ all purchases.",
+   "name": "Authorized purchases",
+   "sort": 2,
+   "unit": "pct",
+   "direction": "higher",
+   "category_code": "procurement",
+   "default_target": 100
+  },
+  {
+   "band": null,
+   "code": "safety_checks",
+   "help": "Safety checks completed ÷ safety checks required.",
+   "name": "Required safety checks done",
+   "sort": 2,
+   "unit": "pct",
+   "direction": "higher",
+   "category_code": "quality",
+   "default_target": 100
+  },
+  {
+   "band": null,
+   "code": "overtime_vs_budget",
+   "help": "Overtime spent as a % of the overtime budget. At or under 100% is on target.",
+   "name": "Overtime vs budget",
+   "sort": 2,
+   "unit": "pct",
+   "direction": "lower",
+   "category_code": "hr",
+   "default_target": 100
+  },
+  {
+   "band": null,
+   "code": "complaint_sla",
+   "help": "Complaints closed within the Service Level Agreement ÷ complaints received.",
+   "name": "Complaints resolved within SLA",
+   "sort": 2,
+   "unit": "pct",
+   "direction": "higher",
+   "category_code": "customer",
+   "default_target": 95
+  },
+  {
+   "band": null,
+   "code": "alm_working_days",
+   "help": "Working days delivered ÷ the working-day target.",
+   "name": "Working days vs target",
+   "sort": 2,
+   "unit": "pct",
+   "direction": "higher",
+   "category_code": "alm_attendance",
+   "default_target": 100
+  },
+  {
+   "band": null,
+   "code": "alm_profit_margin",
+   "help": "Net profit ÷ revenue, against the approved margin.",
+   "name": "Profit margin",
+   "sort": 2,
+   "unit": "pct",
+   "direction": "higher",
+   "category_code": "alm_revenue",
+   "default_target": null
+  },
+  {
+   "band": null,
+   "code": "pipeline_cover",
+   "help": "Open, qualified quotations ÷ the monthly sales target. Target: 3×.",
+   "name": "Qualified pipeline cover",
+   "sort": 3,
+   "unit": "ratio",
+   "direction": "higher",
+   "category_code": "sales",
+   "default_target": 3
+  }
+ ],
+ "companies": [
+  {
+   "id": "0ceb9a12-9187-4030-b894-bf3ea4296cda",
+   "name": "NAM Supply",
+   "slug": "nam-supply",
+   "sort": 1,
+   "created_at": "2026-11-09T12:32:01.955676+00:00",
+   "short_name": "Supply",
+   "data_source": "nam_supply",
+   "description": "Construction and industrial supply. Sales, margin, pipeline and collections sync from the NAM Supply system.",
+   "scorecard_code": "builders"
+  },
+  {
+   "id": "1ccfbed3-9854-46dd-87a3-f865da5636ce",
+   "name": "NAM Builders",
+   "slug": "nam-builders",
+   "sort": 2,
+   "created_at": "2026-11-09T12:32:01.955676+00:00",
+   "short_name": "Builders",
+   "data_source": null,
+   "description": "Construction and installation projects.",
+   "scorecard_code": "builders"
+  },
+  {
+   "id": "1703dbcd-b000-4549-a63d-cf710160098a",
+   "name": "NAM Trading",
+   "slug": "nam-trading",
+   "sort": 3,
+   "created_at": "2026-11-09T12:32:01.955676+00:00",
+   "short_name": "Trading",
+   "data_source": null,
+   "description": "Judged on the NAM Trading quarterly sales scorecard.",
+   "scorecard_code": "trading"
+  },
+  {
+   "id": "16f8ad5b-84dc-4a20-85a6-6b592f03bb90",
+   "name": "ALM Management",
+   "slug": "alm-management",
+   "sort": 4,
+   "created_at": "2026-11-10T14:45:00.501663+00:00",
+   "short_name": "ALM",
+   "data_source": null,
+   "description": "Judged on the ALM Management KPI performance scorecard.",
+   "scorecard_code": "alm"
+  }
+ ],
+ "categories": [
+  {
+   "code": "tr_sales",
+   "name": "Sales Target vs. Actual",
+   "sort": 1,
+   "weight": 40,
+   "short_name": "Sales",
+   "target_text": "Meet the approved quarterly sales target (₱3,000,000 a month in Q1–Q2, ₱4,200,000 a month in Q3–Q4)",
+   "scorecard_code": "trading"
+  },
+  {
+   "code": "alm_headcount",
+   "name": "Headcount Achievement",
+   "sort": 1,
+   "weight": 20,
+   "short_name": "Headcount",
+   "target_text": "Meet the approved quarterly manpower target",
+   "scorecard_code": "alm"
+  },
+  {
+   "code": "sales",
+   "name": "Sales & Business Development",
+   "sort": 1,
+   "weight": 30,
+   "short_name": "Sales",
+   "target_text": "Achieve 100% of monthly sales target; maintain approved gross margin; qualified pipeline ≥3× sales target",
+   "scorecard_code": "builders"
+  },
+  {
+   "code": "tr_markup",
+   "name": "Mark-up Percentage",
+   "sort": 2,
+   "weight": 25,
+   "short_name": "Mark-up",
+   "target_text": "At least 33% mark-up on total sales",
+   "scorecard_code": "trading"
+  },
+  {
+   "code": "finance",
+   "name": "Financial Performance & Cash Flow",
+   "sort": 2,
+   "weight": 20,
+   "short_name": "Finance",
+   "target_text": "Achieve monthly break-even/profit target; collections ≥95% of amounts due",
+   "scorecard_code": "builders"
+  },
+  {
+   "code": "alm_attendance",
+   "name": "Attendance and Working Days",
+   "sort": 2,
+   "weight": 15,
+   "short_name": "Attendance",
+   "target_text": "At least 95% attendance and meet quarterly working-day targets",
+   "scorecard_code": "alm"
+  },
+  {
+   "code": "tr_collection",
+   "name": "Collection",
+   "sort": 3,
+   "weight": 15,
+   "short_name": "Collection",
+   "target_text": "Collect clients' dues on time",
+   "scorecard_code": "trading"
+  },
+  {
+   "code": "projects",
+   "name": "Project & Site Operations",
+   "sort": 3,
+   "weight": 13,
+   "short_name": "Projects",
+   "target_text": "≥95% on-time project milestones; cost variance within ±5%",
+   "scorecard_code": "builders"
+  },
+  {
+   "code": "alm_cost",
+   "name": "Cost Control and Budget Management",
+   "sort": 3,
+   "weight": 20,
+   "short_name": "Cost",
+   "target_text": "Control expenses within the approved budget",
+   "scorecard_code": "alm"
+  },
+  {
+   "code": "procurement",
+   "name": "Procurement & Subcontractors",
+   "sort": 4,
+   "weight": 10,
+   "short_name": "Procurement",
+   "target_text": "≥95% competitive benchmarking compliance; 100% authorized purchases",
+   "scorecard_code": "builders"
+  },
+  {
+   "code": "alm_revenue",
+   "name": "Revenue and Profitability",
+   "sort": 4,
+   "weight": 20,
+   "short_name": "Revenue",
+   "target_text": "Meet approved revenue and profit margin targets",
+   "scorecard_code": "alm"
+  },
+  {
+   "code": "tr_new",
+   "name": "New Client Acquisition",
+   "sort": 4,
+   "weight": 10,
+   "short_name": "New clients",
+   "target_text": "Expand the customer base: find prospects and turn them into active, transacting clients",
+   "scorecard_code": "trading"
+  },
+  {
+   "code": "supply",
+   "name": "Supply & Delivery",
+   "sort": 5,
+   "weight": 8,
+   "short_name": "Delivery",
+   "target_text": "≥95% on-time, in-full delivery",
+   "scorecard_code": "builders"
+  },
+  {
+   "code": "tr_retention",
+   "name": "Existing Client Retention",
+   "sort": 5,
+   "weight": 5,
+   "short_name": "Retention",
+   "target_text": "Keep existing customers transacting through regular follow-ups",
+   "scorecard_code": "trading"
+  },
+  {
+   "code": "alm_reporting",
+   "name": "Operational Efficiency and Reporting",
+   "sort": 5,
+   "weight": 10,
+   "short_name": "Reporting",
+   "target_text": "Submit accurate and timely reports",
+   "scorecard_code": "alm"
+  },
+  {
+   "code": "tr_reporting",
+   "name": "Sales Reporting & Compliance",
+   "sort": 6,
+   "weight": 5,
+   "short_name": "Reporting",
+   "target_text": "Timely, accurate and complete sales reports; follow company policies and documentation",
+   "scorecard_code": "trading"
+  },
+  {
+   "code": "quality",
+   "name": "Quality & Safety",
+   "sort": 6,
+   "weight": 6,
+   "short_name": "Quality",
+   "target_text": "≥95% first-time acceptance; 100% required safety checks",
+   "scorecard_code": "builders"
+  },
+  {
+   "code": "alm_clients",
+   "name": "Client Satisfaction and Business Growth",
+   "sort": 6,
+   "weight": 10,
+   "short_name": "Clients",
+   "target_text": "Maintain existing accounts and support client expansion",
+   "scorecard_code": "alm"
+  },
+  {
+   "code": "alm_compliance",
+   "name": "Compliance, Safety, and Documentation",
+   "sort": 7,
+   "weight": 5,
+   "short_name": "Compliance",
+   "target_text": "Maintain compliance and complete required records. Zero accidents, zero NLTI.",
+   "scorecard_code": "alm"
+  },
+  {
+   "code": "hr",
+   "name": "HR & Workforce Productivity",
+   "sort": 7,
+   "weight": 4,
+   "short_name": "People",
+   "target_text": "≥95% manpower availability; overtime within budget",
+   "scorecard_code": "builders"
+  },
+  {
+   "code": "governance",
+   "name": "Governance & Internal Controls",
+   "sort": 8,
+   "weight": 4,
+   "short_name": "Governance",
+   "target_text": "100% required approvals and statutory compliance",
+   "scorecard_code": "builders"
+  },
+  {
+   "code": "customer",
+   "name": "Customer Satisfaction & Retention",
+   "sort": 9,
+   "weight": 5,
+   "short_name": "Customers",
+   "target_text": "Customer satisfaction ≥4.5/5; ≥95% complaint resolution within Service Level Agreement",
+   "scorecard_code": "builders"
+  }
+ ],
+ "scorecards": [
+  {
+   "code": "builders",
+   "name": "2027 KPI scorecard",
+   "sort": 1,
+   "description": "NAM Builders & Supply Corp. — nine categories, weights total 100."
+  },
+  {
+   "code": "trading",
+   "name": "Quarterly sales KPI scorecard",
+   "sort": 2,
+   "description": "NAM Trading — six KPIs, weights total 100."
+  },
+  {
+   "code": "alm",
+   "name": "KPI performance scorecard",
+   "sort": 3,
+   "description": "ALM Management — seven KPIs, weights total 100."
+  }
+ ],
+ "companyMeasures": [
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "0ceb9a12-9187-4030-b894-bf3ea4296cda",
+   "measure_code": "profit_vs_target",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "0ceb9a12-9187-4030-b894-bf3ea4296cda",
+   "measure_code": "milestones_on_time",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "0ceb9a12-9187-4030-b894-bf3ea4296cda",
+   "measure_code": "cost_variance",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "0ceb9a12-9187-4030-b894-bf3ea4296cda",
+   "measure_code": "benchmark_compliance",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "0ceb9a12-9187-4030-b894-bf3ea4296cda",
+   "measure_code": "authorized_purchases",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "0ceb9a12-9187-4030-b894-bf3ea4296cda",
+   "measure_code": "otif",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "0ceb9a12-9187-4030-b894-bf3ea4296cda",
+   "measure_code": "first_time_acceptance",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "0ceb9a12-9187-4030-b894-bf3ea4296cda",
+   "measure_code": "safety_checks",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "0ceb9a12-9187-4030-b894-bf3ea4296cda",
+   "measure_code": "manpower_availability",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "0ceb9a12-9187-4030-b894-bf3ea4296cda",
+   "measure_code": "overtime_vs_budget",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "0ceb9a12-9187-4030-b894-bf3ea4296cda",
+   "measure_code": "approvals_compliance",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "0ceb9a12-9187-4030-b894-bf3ea4296cda",
+   "measure_code": "csat",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "0ceb9a12-9187-4030-b894-bf3ea4296cda",
+   "measure_code": "complaint_sla",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "1ccfbed3-9854-46dd-87a3-f865da5636ce",
+   "measure_code": "sales_vs_target",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "1ccfbed3-9854-46dd-87a3-f865da5636ce",
+   "measure_code": "gross_margin",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "1ccfbed3-9854-46dd-87a3-f865da5636ce",
+   "measure_code": "pipeline_cover",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "1ccfbed3-9854-46dd-87a3-f865da5636ce",
+   "measure_code": "profit_vs_target",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "1ccfbed3-9854-46dd-87a3-f865da5636ce",
+   "measure_code": "collections",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "1ccfbed3-9854-46dd-87a3-f865da5636ce",
+   "measure_code": "milestones_on_time",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "1ccfbed3-9854-46dd-87a3-f865da5636ce",
+   "measure_code": "cost_variance",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "1ccfbed3-9854-46dd-87a3-f865da5636ce",
+   "measure_code": "benchmark_compliance",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "1ccfbed3-9854-46dd-87a3-f865da5636ce",
+   "measure_code": "authorized_purchases",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "1ccfbed3-9854-46dd-87a3-f865da5636ce",
+   "measure_code": "otif",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "1ccfbed3-9854-46dd-87a3-f865da5636ce",
+   "measure_code": "first_time_acceptance",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "1ccfbed3-9854-46dd-87a3-f865da5636ce",
+   "measure_code": "safety_checks",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "1ccfbed3-9854-46dd-87a3-f865da5636ce",
+   "measure_code": "manpower_availability",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "1ccfbed3-9854-46dd-87a3-f865da5636ce",
+   "measure_code": "overtime_vs_budget",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "1ccfbed3-9854-46dd-87a3-f865da5636ce",
+   "measure_code": "approvals_compliance",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "1ccfbed3-9854-46dd-87a3-f865da5636ce",
+   "measure_code": "csat",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "1ccfbed3-9854-46dd-87a3-f865da5636ce",
+   "measure_code": "complaint_sla",
+   "quarter_targets": null
+  },
+  {
+   "source": "system",
+   "target": 2500000,
+   "applicable": true,
+   "company_id": "0ceb9a12-9187-4030-b894-bf3ea4296cda",
+   "measure_code": "sales_vs_target",
+   "quarter_targets": null
+  },
+  {
+   "source": "system",
+   "target": 20,
+   "applicable": true,
+   "company_id": "0ceb9a12-9187-4030-b894-bf3ea4296cda",
+   "measure_code": "gross_margin",
+   "quarter_targets": null
+  },
+  {
+   "source": "system",
+   "target": 3,
+   "applicable": true,
+   "company_id": "0ceb9a12-9187-4030-b894-bf3ea4296cda",
+   "measure_code": "pipeline_cover",
+   "quarter_targets": null
+  },
+  {
+   "source": "system",
+   "target": 95,
+   "applicable": true,
+   "company_id": "0ceb9a12-9187-4030-b894-bf3ea4296cda",
+   "measure_code": "collections",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "16f8ad5b-84dc-4a20-85a6-6b592f03bb90",
+   "measure_code": "alm_safety_incidents",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "16f8ad5b-84dc-4a20-85a6-6b592f03bb90",
+   "measure_code": "alm_records_complete",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "16f8ad5b-84dc-4a20-85a6-6b592f03bb90",
+   "measure_code": "alm_accounts_kept",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "16f8ad5b-84dc-4a20-85a6-6b592f03bb90",
+   "measure_code": "alm_reports_on_time",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "16f8ad5b-84dc-4a20-85a6-6b592f03bb90",
+   "measure_code": "alm_profit_margin",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "16f8ad5b-84dc-4a20-85a6-6b592f03bb90",
+   "measure_code": "alm_revenue_vs_target",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "16f8ad5b-84dc-4a20-85a6-6b592f03bb90",
+   "measure_code": "alm_spend_vs_budget",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "16f8ad5b-84dc-4a20-85a6-6b592f03bb90",
+   "measure_code": "alm_working_days",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "16f8ad5b-84dc-4a20-85a6-6b592f03bb90",
+   "measure_code": "alm_attendance",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "16f8ad5b-84dc-4a20-85a6-6b592f03bb90",
+   "measure_code": "alm_headcount",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "1703dbcd-b000-4549-a63d-cf710160098a",
+   "measure_code": "tr_reports_on_time",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "1703dbcd-b000-4549-a63d-cf710160098a",
+   "measure_code": "tr_retention",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "1703dbcd-b000-4549-a63d-cf710160098a",
+   "measure_code": "tr_new_clients",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "1703dbcd-b000-4549-a63d-cf710160098a",
+   "measure_code": "tr_collections",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "1703dbcd-b000-4549-a63d-cf710160098a",
+   "measure_code": "tr_markup",
+   "quarter_targets": null
+  },
+  {
+   "source": "manual",
+   "target": null,
+   "applicable": true,
+   "company_id": "1703dbcd-b000-4549-a63d-cf710160098a",
+   "measure_code": "tr_sales_vs_target",
+   "quarter_targets": [
+    3000000,
+    3000000,
+    4200000,
+    4200000
+   ]
+  }
+ ]
+}

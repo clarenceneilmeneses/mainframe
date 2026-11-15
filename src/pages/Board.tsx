@@ -1,10 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertTriangle, ArrowDownRight, ArrowRight, ArrowUpRight, CheckCircle2, CircleDashed, CircleHelp, ClipboardPen, FlaskConical, Gauge, Hourglass, TrendingDown } from "lucide-react";
-import { format, parseISO } from "date-fns";
+import { AlertTriangle, ArrowDownRight, ArrowRight, ArrowUpRight, CheckCircle2, CircleDashed, CircleHelp, ClipboardPen, FlaskConical } from "lucide-react";
 import {
   companyScore,
-  thisMonth,
   DEV_SNAPSHOT,
   groupScore,
   measureCounts,
@@ -18,10 +16,10 @@ import {
 } from "../lib/board";
 import { drags, statusOf, type CategoryResult, type Drag, type MeasureResult } from "../lib/scoring";
 import { unitValue } from "../lib/format";
-import { canEdit, useAuth } from "../lib/auth";
+import { canEdit, useAuth, useCanRecord } from "../lib/auth";
 import { cn } from "../lib/utils";
 import { Button, Card, CardHeader, Modal, PageHeader, StatTile, StatusBadge, Tabs } from "../components/ui";
-import { BoardGate, rangeLabel, rangeNoun, useRange, useWithPeriod } from "../components/board-bits";
+import { BoardGate, rangeNoun, useRange, useWithPeriod } from "../components/board-bits";
 import { useDrill } from "../components/Drilldown";
 import { HowItScoresSteps } from "../components/HowItScores";
 import { ScoreRing, Sparkbars } from "../components/viz";
@@ -46,8 +44,10 @@ type View = "pct" | "points";
  */
 export default function Board() {
   const { range, label, months } = useRange();
-  const { role } = useAuth();
+  const { session, role } = useAuth();
   const editable = DEV_SNAPSHOT || canEdit(role);
+  // Viewing needs no sign-in; only the people who record results ever sign in, so only they get the real/sample switch.
+  const member = DEV_SNAPSHOT || Boolean(session);
   const [howOpen, setHowOpen] = useState(false);
   const [sample, setSample] = useSample();
 
@@ -62,6 +62,7 @@ export default function Board() {
             <Button variant="secondary" onClick={() => setHowOpen(true)}>
               <CircleHelp className="size-4" /> How it's scored
             </Button>
+            {member && (
             <Button
               variant="secondary"
               onClick={() => setSample(!sample)}
@@ -70,6 +71,7 @@ export default function Board() {
             >
               <FlaskConical className="size-4" /> {sample ? "Show real results" : "Show sample board"}
             </Button>
+            )}
             {editable && !sample && (
               <Link
                 to={`/entry?m=${range.to.slice(0, 7)}`}
@@ -81,7 +83,7 @@ export default function Board() {
           </>
         }
       />
-      <BoardGate>{(d) => <Body data={d} range={range} editable={editable} />}</BoardGate>
+      <BoardGate>{(d) => <Body data={d} range={range} />}</BoardGate>
       <Modal
         open={howOpen}
         onClose={() => setHowOpen(false)}
@@ -102,7 +104,7 @@ export default function Board() {
   );
 }
 
-function Body({ data, range, editable }: { data: BoardData; range: Range; editable: boolean }) {
+function Body({ data, range }: { data: BoardData; range: Range }) {
   const prevR = previousRange(range);
   const scores = data.companies.map((c) => ({ company: c, s: companyScore(data, c.id, range), prev: companyScore(data, c.id, prevR) }));
   const group = groupScore(data, range);
@@ -170,8 +172,6 @@ function Body({ data, range, editable }: { data: BoardData; range: Range; editab
         </button>
       </div>
       <ListModal kind={list} onClose={() => setList(null)} rows={scores} range={range} vs={vs} />
-
-      <InShort rows={scores} range={range} group={group} groupPrev={groupPrev} vs={vs} missing={counts.missing} total={total} editable={editable} />
 
       <Card className="overflow-hidden">
         <CardHeader
@@ -248,6 +248,7 @@ const LIST_TITLE: Record<ListKind, { title: string; description: string }> = {
 /** What sits behind each headline tile. */
 function ListModal({ kind, onClose, rows, range, vs }: { kind: ListKind | null; onClose: () => void; rows: Row[]; range: Range; vs: string }) {
   const drill = useDrill();
+  const canRecord = useCanRecord();
   const go = (slug: string, code: string) => {
     onClose();
     drill.open(slug, code);
@@ -316,7 +317,7 @@ function ListModal({ kind, onClose, rows, range, vs }: { kind: ListKind | null; 
                 <p className="font-medium text-ink">
                   {company.name} <span className="text-sm font-normal text-ink-muted">· {gaps.length} missing</span>
                 </p>
-                {gaps.length > 0 && (
+                {canRecord && gaps.length > 0 && (
                   <Link to={`/entry?c=${company.slug}&m=${m}`} onClick={onClose} className="text-sm font-medium text-brand-700 hover:underline">
                     Record
                   </Link>
@@ -499,172 +500,6 @@ function allDrags(rows: Row[]): (Drag & { company: Company })[] {
     .sort((a, b) => b.lost - a.lost);
 }
 
-const and = (names: string[]) => (names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
-
-/**
- * The board in sentences, for reading at a glance: the score and where it is
- * heading, the one thing costing the most, what is fine, and what is missing.
- */
-function InShort({
-  rows,
-  range,
-  group,
-  groupPrev,
-  vs,
-  missing,
-  total,
-  editable,
-}: {
-  rows: Row[];
-  range: Range;
-  group: number | null;
-  groupPrev: number | null;
-  vs: string;
-  missing: number;
-  total: number;
-  editable: boolean;
-}) {
-  const drill = useDrill();
-  const label = rangeLabel(range);
-  const reporting = rows.filter((r) => r.s.score != null);
-  const silent = rows.filter((r) => r.s.score == null);
-  const lines: { key: string; icon: React.ReactNode; tone: string; body: React.ReactNode; onClick?: () => void }[] = [];
-
-  if (group == null) {
-    lines.push({
-      key: "none",
-      icon: <Gauge />,
-      tone: "bg-mist-100 text-ink-muted",
-      body: <>Nothing has been recorded for {label} yet, so there is no score to show.</>,
-    });
-  } else {
-    const status = statusOf(group);
-    const words =
-      status === "on" ? "on target" : status === "watch" ? "close, but under the 95 that counts as on target" : "well under the 95 that counts as on target";
-    const diff = groupPrev == null ? null : group - groupPrev;
-    const moved = diff != null && Math.abs(diff) >= 0.05 ? `, ${diff > 0 ? "up" : "down"} ${Math.abs(diff).toFixed(1)} from ${vs}` : "";
-    const ranked = [...reporting].sort((a, b) => (b.s.score ?? 0) - (a.s.score ?? 0));
-    const first = ranked[0];
-    const last = ranked[ranked.length - 1];
-    lines.push({
-      key: "score",
-      icon: <Gauge />,
-      tone: { on: "bg-good-50 text-good", watch: "bg-watch-50 text-watch", off: "bg-off-50 text-off", none: "bg-mist-100 text-ink-muted" }[status],
-      body:
-        reporting.length === 1 ? (
-          <>
-            <b>{first.company.name}</b> scores <b>{group.toFixed(1)} of 100</b> for {label}: {words}
-            {moved}.
-          </>
-        ) : (
-          <>
-            The group scores <b>{group.toFixed(1)} of 100</b> for {label}: {words}
-            {moved}. {first.company.name} leads at {first.s.score?.toFixed(1)}; {last.company.name} is lowest at {last.s.score?.toFixed(1)}.
-          </>
-        ),
-      onClick: reporting.length === 1 ? () => drill.open(first.company.slug, "score") : undefined,
-    });
-
-    const worst = allDrags(rows)[0];
-    if (worst) {
-      lines.push({
-        key: "drag",
-        icon: <TrendingDown />,
-        tone: "bg-off-50 text-off",
-        body: (
-          <>
-            The biggest drag is <b>{worst.measure.def.name}</b> at {worst.company.name}: {valueVsTarget(worst.measure)}. On target, it would lift{" "}
-            {worst.company.name}'s score by about <b>{worst.lost.toFixed(1)} points</b>.
-          </>
-        ),
-        onClick: () => drill.open(worst.company.slug, worst.category.def.code),
-      });
-    }
-
-    const good = rows.flatMap(({ s }) => s.categories.flatMap((c) => c.measures.filter((m) => m.attainment != null && m.attainment >= 0.95)));
-    if (good.length) {
-      const names = [...new Set(good.map((m) => m.def.name))];
-      lines.push({
-        key: "good",
-        icon: <CheckCircle2 />,
-        tone: "bg-good-50 text-good",
-        body: (
-          <>
-            On target: {and(names.slice(0, 3))}
-            {names.length > 3 ? ` and ${names.length - 3} more` : ""}.
-          </>
-        ),
-      });
-    }
-  }
-
-  if (group != null && range.to === thisMonth()) {
-    lines.push({
-      key: "running",
-      icon: <Hourglass />,
-      tone: "bg-watch-50 text-watch",
-      body: (
-        <>
-          <b>{format(parseISO(range.to), "MMMM")} is still running.</b> Its sales and collections are month-to-date against a full month's target, so
-          they will keep rising until the month closes.
-        </>
-      ),
-    });
-  }
-
-  if (missing > 0) {
-    const partial = reporting.filter((r) => r.s.coverage < 99.5);
-    lines.push({
-      key: "gaps",
-      icon: <CircleDashed />,
-      tone: "bg-mist-100 text-ink-muted",
-      body: (
-        <>
-          {missing} of {total} measures have no figure yet.
-          {silent.length > 0 && group != null && ` ${and(silent.map((r) => r.company.name))} ${silent.length === 1 ? "has" : "have"} reported nothing.`}
-          {partial.map((r) => ` ${r.company.name}'s score rests on ${Math.round(r.s.coverage)}% of its scorecard, so read it as partial.`)}
-          {editable && (
-            <>
-              {" "}
-              <Link to={`/entry?m=${range.to.slice(0, 7)}`} className="font-medium text-brand-700 hover:underline">
-                Record results
-              </Link>
-            </>
-          )}
-        </>
-      ),
-    });
-  }
-
-  return (
-    <Card>
-      <CardHeader title="In short" description={`${label}, in plain words.`} />
-      <ul className="divide-y divide-mist-200">
-        {lines.map((l) => {
-          const inner = (
-            <>
-              <span className={cn("mt-0.5 grid size-7 shrink-0 place-items-center rounded-full [&_svg]:size-4", l.tone)}>{l.icon}</span>
-              <span className="min-w-0 flex-1 text-sm leading-relaxed text-ink-soft [&_b]:font-semibold [&_b]:text-ink">{l.body}</span>
-              {l.onClick && <ArrowRight className="mt-1.5 size-4 shrink-0 text-ink-muted" />}
-            </>
-          );
-          return (
-            <li key={l.key}>
-              {l.onClick ? (
-                <button type="button" onClick={l.onClick} className="flex w-full cursor-pointer items-start gap-3 px-5 py-3 text-left transition-colors hover:bg-mist-50">
-                  {inner}
-                </button>
-              ) : (
-                <div className="flex items-start gap-3 px-5 py-3">{inner}</div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </Card>
-  );
-}
-
 function Attention({ rows }: { rows: Row[] }) {
   const drill = useDrill();
   const items = allDrags(rows).slice(0, 8);
@@ -715,6 +550,7 @@ function valueVsTarget(m: MeasureResult) {
 
 function Missing({ rows, range }: { rows: Row[]; range: Range }) {
   const m = range.to.slice(0, 7);
+  const canRecord = useCanRecord();
   return (
     <Card>
       <CardHeader title="Not reported yet" description={`Categories with no figure for ${rangeNoun(range)}. They don't count against the score, but they hide it.`} />
@@ -729,7 +565,7 @@ function Missing({ rows, range }: { rows: Row[]; range: Range }) {
                   {gaps.length ? gaps.map((c) => shortName(c.def)).join(" · ") : "Everything is in."}
                 </span>
               </span>
-              {gaps.length > 0 && (
+              {canRecord && gaps.length > 0 && (
                 <Link to={`/entry?c=${company.slug}&m=${m}`} className="shrink-0 text-sm font-medium text-brand-700 hover:underline">
                   Record
                 </Link>

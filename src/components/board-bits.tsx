@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { addMonths, format, parseISO, startOfMonth, startOfQuarter, startOfYear, subMonths, subQuarters, subYears, endOfQuarter } from "date-fns";
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Database, Lock } from "lucide-react";
 import { dataSpan, defaultPeriod, monthsIn, PrivateBoardError, shiftRange, useBoard, type BoardData, type Range } from "../lib/board";
@@ -287,16 +287,8 @@ export function BoardGate({ children }: { children: (data: BoardData) => ReactNo
 
 export function PrivateNotice() {
   return (
-    <EmptyState
-      icon={<Lock />}
-      title="This board is private"
-      action={
-        <Link to="/login" className="inline-flex h-10 items-center rounded-xl border border-mist-300 bg-white px-4 text-sm font-medium text-ink shadow-level-1 hover:bg-mist-100">
-          Sign in
-        </Link>
-      }
-    >
-      Open it from the link you were sent — after that this device remembers it. Or sign in if you have an account.
+    <EmptyState icon={<Lock />} title="The real results are private">
+      Open the board from the link you were sent to see them — after that this device remembers it.
     </EmptyState>
   );
 }

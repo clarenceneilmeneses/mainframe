@@ -7,7 +7,7 @@ import { cn } from "../lib/utils";
 // colour on a chart, and it always travels with a word.
 export const BLUE = "#1d5ba4";
 const BLUE_SOFT = "#a9c0de";
-const axis = { fontSize: 11, fill: "#5d6470" };
+export const axis = { fontSize: 11, fill: "#5d6470" };
 
 const statusStroke: Record<Status, string> = {
   on: "var(--color-good)",
@@ -75,7 +75,7 @@ interface TipPayload {
   payload?: Record<string, unknown>;
 }
 
-function TipBox({ title, rows }: { title: string; rows: [string, string][] }) {
+export function TipBox({ title, rows }: { title: string; rows: [string, string][] }) {
   return (
     <div className="rounded-xl border border-mist-200 bg-white px-3 py-2 text-xs shadow-level-3">
       <p className="mb-1 font-semibold text-ink">{title}</p>

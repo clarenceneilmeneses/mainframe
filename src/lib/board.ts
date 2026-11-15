@@ -4,6 +4,7 @@ import { differenceInCalendarMonths, format, parseISO, startOfMonth, subMonths, 
 import { supabase } from "./supabase";
 import { viewToken } from "./view-link";
 import { useSample, withSample } from "./sample";
+import STRUCTURE from "./board-structure.json";
 import { compute, countsOf, FORMULAS } from "./formulas";
 import {
   pickScorecard,
@@ -53,12 +54,17 @@ export const BOARD_KEY = ["board"] as const;
 
 export class PrivateBoardError extends Error {}
 
-async function fetchBoard(): Promise<BoardData> {
+async function fetchBoard(sample: boolean): Promise<BoardData> {
   if (DEV_SNAPSHOT) {
     const res = await fetch("/dev-snapshot.json");
     if (!res.ok) throw new Error("No dev snapshot. Run: npm run sync:nam -- --snapshot");
     return normalise((await res.json()) as BoardData);
   }
+  // Sample figures need only the scorecards and targets, which ship with the
+  // app (src/lib/board-structure.json, a copy of the live ones without any
+  // results). So the sample board opens at once: no sign-in, no link, no
+  // round trip, and no real figure leaves the database.
+  if (sample) return normalise({ ...(STRUCTURE as unknown as Omit<BoardData, "actuals">), actuals: [] });
   // One call for everything. Members read as themselves; anyone else needs the
   // private view link's token (supabase/02_view_links.sql).
   const { data, error } = await supabase.rpc("board_data", { p_token: viewToken() });
@@ -139,8 +145,8 @@ export function headlineMeasure(data: BoardData, companyId: string): MeasureDef 
 export function useBoard() {
   const [sample] = useSample();
   return useQuery({
-    queryKey: BOARD_KEY,
-    queryFn: fetchBoard,
+    queryKey: [...BOARD_KEY, sample ? "sample" : "real"],
+    queryFn: () => fetchBoard(sample),
     staleTime: 60_000,
     retry: (n, e) => !(e instanceof PrivateBoardError) && n < 1,
     select: sample ? withSample : undefined,
