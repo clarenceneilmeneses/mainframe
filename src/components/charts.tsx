@@ -21,7 +21,7 @@ import {
 import { format, parseISO } from "date-fns";
 import { ArrowDownRight, ArrowUpRight, X } from "lucide-react";
 import { compactMoney, money, unitValue } from "../lib/format";
-import { BIZ, OTHER_COLOR, bizBySlug, isOther } from "../lib/analytics";
+import { BIZ, OTHER_COLOR, bizBySlug, isOther, type Biz } from "../lib/analytics";
 import type { Unit } from "../lib/scoring";
 import { cn } from "../lib/utils";
 import { Card } from "./ui";
@@ -86,9 +86,9 @@ export function useFilters() {
 }
 
 /** The business chips and the drill path: All › NAM Trading › Kalinaw Steel › Oct 2026. */
-export function FilterBar({ lineNoun = "line", noBusiness = false }: { lineNoun?: string; noBusiness?: boolean }) {
+export function FilterBar({ lineNoun = "line", noBusiness = false, biz }: { lineNoun?: string; noBusiness?: boolean; biz?: Biz }) {
   const f = useFilters();
-  const b = bizBySlug(f.biz);
+  const b = biz ?? bizBySlug(f.biz);
   const crumbs: { key: FilterKey; label: string; value: string }[] = [];
   if (f.customer) crumbs.push({ key: "c", label: b?.customerNoun ?? "Customer", value: f.customer });
   if (f.line) crumbs.push({ key: "l", label: b?.lineNoun ?? lineNoun, value: f.line });
@@ -96,7 +96,7 @@ export function FilterBar({ lineNoun = "line", noBusiness = false }: { lineNoun?
   const chip = "inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-full px-3 text-[13px] font-medium transition-colors";
 
   return (
-    <div className="mb-5 space-y-2.5">
+    <div className={cn("space-y-2.5", (!noBusiness || crumbs.length > 0) && "mb-5")}>
       {!noBusiness && (
         <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Business">
           <button

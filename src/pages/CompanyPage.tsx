@@ -25,6 +25,7 @@ import { useDrill } from "../components/Drilldown";
 import { AmountVsTarget, AttainmentBar, ScoreRing, ScoreTrend, WeightVsEarned } from "../components/viz";
 import { BusinessOverview } from "../components/AtAGlance";
 import { HEADLINES, useSample } from "../lib/sample";
+import { BusinessCharts } from "../components/BusinessCharts";
 
 export default function CompanyPage() {
   const { slug } = useParams();
@@ -188,6 +189,8 @@ function Body({ data, company, range }: { data: BoardData; company: Company; ran
           </Card>
         )}
       </div>
+
+      <BusinessCharts slug={company.slug} />
     </div>
   );
 }

@@ -3,12 +3,6 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   BookOpen,
   Building2,
-  Banknote,
-  ChartPie,
-  ChartNoAxesCombined,
-  HardHat,
-  Coins,
-  Users,
   ChevronRight,
   ClipboardPen,
   Factory,
@@ -44,8 +38,8 @@ interface Tab {
 
 // Fourth: ALM Management, a manpower business.
 const COMPANY_ICONS: LucideIcon[] = [Factory, Building2, Truck, UsersRound];
-/** The phone pill: the board, the analytics, sales, and More for the rest. */
-const PILL = ["/", "/a", "/a/sales"];
+/** The phone pill: the board, targets, the guide, and More for the businesses. */
+const PILL = ["/", "/scorecard", "/guide"];
 const COLLAPSE_KEY = "mainframe:sidebar-collapsed";
 const GROUPS_KEY = "mainframe:nav-folded";
 
@@ -59,17 +53,6 @@ function useNav(): { label: string; tabs: Tab[] }[] {
   const canRecord = useCanRecord();
   return [
     { label: "Overview", tabs: [{ to: "/", label: "KPI board", icon: LayoutDashboard }] },
-    {
-      label: "Analytics",
-      tabs: [
-        { to: "/a", label: "Group overview", icon: ChartPie },
-        { to: "/a/sales", label: "Sales", icon: ChartNoAxesCombined },
-        { to: "/a/profit", label: "Profit", icon: Coins },
-        { to: "/a/cash", label: "Cash & collections", icon: Banknote },
-        { to: "/a/projects", label: "Pipeline & projects", icon: HardHat },
-        { to: "/a/people", label: "People", icon: Users },
-      ],
-    },
     {
       label: "Businesses",
       tabs: (data?.companies ?? []).map((c, i) => ({
@@ -91,8 +74,7 @@ function useNav(): { label: string; tabs: Tab[] }[] {
 
 function isActive(to: string, pathname: string) {
   const path = pathname.replace(/\/$/, "") || "/";
-  // The board and the analytics overview sit above other pages, so they only light up on themselves.
-  return to === "/" || to === "/a" ? path === to : path === to || path.startsWith(`${to}/`);
+  return to === "/" ? path === "/" : path === to || path.startsWith(`${to}/`);
 }
 
 function Wordmark({ compact = false }: { compact?: boolean }) {
@@ -160,7 +142,7 @@ function NavList({ collapsed = false, onNavigate }: { collapsed?: boolean; onNav
                     <NavLink
                       key={to}
                       to={to === "/scorecard" || to === "/entry" ? to : withPeriod(to)}
-                      end={to === "/" || to === "/a"}
+                      end={to === "/"}
                       onClick={onNavigate}
                       title={collapsed ? label : undefined}
                       aria-label={collapsed ? label : undefined}
@@ -383,8 +365,7 @@ export default function Layout() {
           {PILL.map((to) => {
             const t = allTabs.find((x) => x.to === to);
             if (!t) return null;
-            // Analytics stays lit on every analytics page except Sales, which has its own spot.
-            const on = to === "/a" ? path === "/a" || (path.startsWith("/a/") && path !== "/a/sales") : isActive(to, path);
+            const on = isActive(to, path);
             return (
               <Link
                 key={to}
@@ -396,7 +377,7 @@ export default function Layout() {
                 )}
               >
                 <t.icon className="size-[22px]" strokeWidth={on ? 2.2 : 1.8} />
-                <span className="max-w-full truncate px-1">{to === "/" ? "Board" : to === "/a" ? "Analytics" : t.label}</span>
+                <span className="max-w-full truncate px-1">{to === "/" ? "Board" : to === "/guide" ? "Help" : t.label}</span>
               </Link>
             );
           })}
@@ -405,7 +386,7 @@ export default function Layout() {
             onClick={() => setOpen(true)}
             className={cn(
               "relative flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full py-1.5 text-[11px] font-medium",
-              !PILL.some((to) => isActive(to, path)) && !path.startsWith("/a/") ? "bg-mist-100 text-brand-700" : "text-ink-muted",
+              !PILL.some((to) => isActive(to, path)) ? "bg-mist-100 text-brand-700" : "text-ink-muted",
             )}
           >
             <LayoutGrid className="size-[22px]" strokeWidth={1.8} />

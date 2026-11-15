@@ -25,6 +25,7 @@ import { HowItScoresSteps } from "../components/HowItScores";
 import { ScoreRing, Sparkbars } from "../components/viz";
 import { companyIcon } from "../components/Layout";
 import { AtAGlance } from "../components/AtAGlance";
+import { GroupCharts } from "../components/GroupCharts";
 import { useSample } from "../lib/sample";
 
 const tint = {
@@ -172,6 +173,8 @@ function Body({ data, range }: { data: BoardData; range: Range }) {
         </button>
       </div>
       <ListModal kind={list} onClose={() => setList(null)} rows={scores} range={range} vs={vs} />
+
+      <GroupCharts range={range} />
 
       <Card className="overflow-hidden">
         <CardHeader
