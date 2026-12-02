@@ -604,7 +604,7 @@ export function Waterfall({ start, steps, endLabel, height = 280 }: { start: { l
                 return (
                   <TipBox
                     title={r.label}
-                    rows={[[r.kind === "cost" ? "Taken off" : "Amount", money(r.value)], ["Share of revenue", `${((r.value / start.value) * 100).toFixed(1)}%`]]}
+                    rows={[[r.kind === "cost" ? "Taken off" : "Amount", money(r.value)], ["Share of gross sales", `${((r.value / start.value) * 100).toFixed(1)}%`]]}
                   />
                 );
               }}

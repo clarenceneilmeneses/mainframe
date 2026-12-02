@@ -52,7 +52,7 @@ export const BIZ: Biz[] = [
     slug: "nam-builders",
     name: "NAM Builders",
     color: "#1d5ba4",
-    revenueCode: "revenue",
+    revenueCode: "sales",
     customerNoun: "Project",
     lineNoun: "Type of work",
     customers: PROJECTS,
@@ -62,7 +62,7 @@ export const BIZ: Biz[] = [
   },
   {
     slug: "nam-trading",
-    name: "NAM Trading",
+    name: "NAM OPC",
     color: "#eb6834",
     revenueCode: "sales",
     customerNoun: "Customer",
@@ -88,7 +88,7 @@ export const BIZ: Biz[] = [
     slug: "alm-management",
     name: "ALM Management",
     color: "#6250d6",
-    revenueCode: "revenue",
+    revenueCode: "sales",
     customerNoun: "Client",
     lineNoun: "Role",
     customers: ALM_CLIENTS,
@@ -129,7 +129,7 @@ function factsFor(b: Biz, month: string): Fact[] {
   const hit = factCache.get(key);
   if (hit) return hit;
   const revDef = defOf(b.slug, b.revenueCode);
-  const incDef = defOf(b.slug, "income");
+  const incDef = defOf(b.slug, "gross_income");
   const rev = revDef ? headlineMonth(b.slug, revDef, month) : null;
   const inc = incDef ? headlineMonth(b.slug, incDef, month) : null;
   if (rev == null || inc == null) {

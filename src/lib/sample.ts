@@ -115,7 +115,6 @@ export const OWED_AGE = ["Not yet due", "1–30 days late", "31–60 days late",
 export const PIPE_STAGES = ["Enquiry", "Quoted", "Negotiating", "Verbal yes"];
 export const PROJECT_STAGES = ["Mobilising", "Under way", "Punch list", "Handing over"];
 export const SIZES = ["Under ₱5M", "₱5M–₱20M", "Over ₱20M"];
-const FINISH = ["Within 3 months", "3–6 months", "6–12 months", "Over a year"];
 export const COST_TYPES = ["Materials", "Labour", "Subcontractors", "Equipment", "Overheads"];
 
 // ---------------------------------------------------------------------------
@@ -150,6 +149,8 @@ export interface HeadlineDef {
   noise: number;
   /** One line on what the figure is. */
   help: string;
+  /** For the group score: the monthly target as a multiple of the figure's own trend (1.05 = aim 5% above it). */
+  target?: number;
   splits: Split[];
 }
 
@@ -162,50 +163,66 @@ export interface BusinessHeadlines {
 const share = (title: string, labels: string[]): Split => ({ title, labels, kind: "share" });
 const rate = (title: string, labels: string[]): Split => ({ title, labels, kind: "rate" });
 
+/** The three numbers every business is scored on for the group score (4 businesses × 3 = 12). */
+export const GROUP_CODES = ["sales", "gross_income", "net_income"] as const;
+
+const sales = (base: number, growth: number, noise: number, target: number, splits: Split[]): HeadlineDef => ({
+  code: "sales", label: "Gross sales", unit: "php", agg: "sum", base, growth, noise, target, help: "Everything invoiced or billed, before any cost.", splits,
+});
+const grossIncome = (base: number, growth: number, noise: number, target: number, splits: Split[]): HeadlineDef => ({
+  code: "gross_income", label: "Gross income", unit: "php", agg: "sum", base, growth, noise, target, help: "Gross sales less the direct cost of the work or the goods.", splits,
+});
+const netIncome = (base: number, growth: number, noise: number, target: number, splits: Split[]): HeadlineDef => ({
+  code: "net_income", label: "Net income", unit: "php", agg: "sum", base, growth, noise, target, help: "Gross income less the indirect costs too (office, salaries, overheads): what the business keeps.", splits,
+});
+
 /**
- * The four numbers each business leads with. Income sits second on every
- * card so the eye finds it in the same place. Placeholders until each
- * business sends its own four.
+ * The numbers each business leads with, per the CEO's 2026-12-03 review:
+ * gross sales, gross income and net income on every card (each scored against
+ * a target for the group score), then each business's own. Sample figures
+ * until each business reports.
  */
 export const HEADLINES: BusinessHeadlines[] = [
   {
     slug: "nam-builders",
     name: "NAM Builders",
     figures: [
-      { code: "revenue", label: "Revenue", unit: "php", agg: "sum", base: 6_800_000, growth: 0.012, noise: 0.16, help: "Work billed to clients.", splits: [share("By project", PROJECTS), share("By type of work", WORK_TYPES)] },
-      { code: "income", label: "Income", unit: "php", agg: "sum", base: 1_050_000, growth: 0.014, noise: 0.2, help: "Revenue less the cost of doing the work.", splits: [share("By project", PROJECTS), share("By type of work", WORK_TYPES)] },
-      { code: "projects", label: "Active projects", unit: "count", agg: "last", base: 13, growth: 0.01, noise: 0.12, help: "Projects on site at the month end.", splits: [share("By stage", PROJECT_STAGES), share("By contract size", SIZES)] },
-      { code: "backlog", label: "Backlog", unit: "php", agg: "last", base: 46_000_000, growth: 0.008, noise: 0.05, help: "Contracted work not yet billed, at the month end.", splits: [share("By project", PROJECTS), share("When it gets billed", FINISH)] },
+      sales(6_800_000, 0.012, 0.16, 1.02, [share("By project", PROJECTS), share("By type of work", WORK_TYPES)]),
+      grossIncome(1_700_000, 0.013, 0.18, 0.98, [share("By project", PROJECTS), share("By type of work", WORK_TYPES)]),
+      netIncome(1_050_000, 0.014, 0.2, 1.06, [share("By project", PROJECTS), share("By type of work", WORK_TYPES)]),
+      { code: "po_income", label: "Estimated income (PO received)", unit: "php", agg: "sum", base: 1_400_000, growth: 0.012, noise: 0.24, help: "The income expected from the purchase orders received.", splits: [share("By project", PROJECTS), share("By type of work", WORK_TYPES)] },
+      { code: "pipeline_next", label: "Project pipeline, next month", unit: "php", agg: "last", base: 9_500_000, growth: 0.01, noise: 0.14, help: "Contract value of the projects lined up to start the month after.", splits: [share("By project", PROJECTS), share("By type of work", WORK_TYPES)] },
     ],
   },
   {
     slug: "nam-trading",
-    name: "NAM Trading",
+    name: "NAM OPC",
     figures: [
-      { code: "sales", label: "Sales", unit: "php", agg: "sum", base: 3_300_000, growth: 0.015, noise: 0.14, help: "Invoiced sales.", splits: [share("By customer", TRADE_CUSTOMERS), share("By product line", TRADE_LINES)] },
-      { code: "income", label: "Income", unit: "php", agg: "sum", base: 480_000, growth: 0.012, noise: 0.18, help: "Sales less the cost of the goods sold.", splits: [share("By product line", TRADE_LINES), share("By customer", TRADE_CUSTOMERS)] },
-      { code: "gross_margin", label: "Gross margin", unit: "pct", agg: "avg", base: 17.5, growth: 0.04, noise: 1.6, help: "Income as a share of sales.", splits: [rate("By product line", TRADE_LINES.slice(0, 5))] },
-      { code: "collections", label: "Collected", unit: "pct", agg: "avg", base: 89, growth: 0.15, noise: 4, help: "Of what fell due, how much came in on time.", splits: [rate("By customer", TRADE_CUSTOMERS.slice(0, 5)), { title: "Still owed, by age", labels: OWED_AGE, kind: "amount", scale: 0.6 }] },
+      sales(3_300_000, 0.015, 0.14, 0.97, [share("By customer", TRADE_CUSTOMERS), share("By product line", TRADE_LINES)]),
+      grossIncome(580_000, 0.014, 0.17, 1.05, [share("By product line", TRADE_LINES), share("By customer", TRADE_CUSTOMERS)]),
+      netIncome(330_000, 0.012, 0.2, 0.99, [share("By product line", TRADE_LINES), share("By customer", TRADE_CUSTOMERS)]),
+      { code: "gross_margin", label: "Gross margin", unit: "pct", agg: "avg", base: 17.5, growth: 0.04, noise: 1.6, help: "Gross income as a share of gross sales.", splits: [rate("By product line", TRADE_LINES.slice(0, 5))] },
     ],
   },
   {
     slug: "nam-supply",
     name: "NAM Supply",
     figures: [
-      { code: "sales", label: "Sales", unit: "php", agg: "sum", base: 5_100_000, growth: 0.01, noise: 0.15, help: "Invoiced sales.", splits: [share("By customer", SUPPLY_CUSTOMERS), share("By product line", SUPPLY_LINES)] },
-      { code: "income", label: "Income", unit: "php", agg: "sum", base: 640_000, growth: 0.009, noise: 0.2, help: "Sales less the cost of the goods sold.", splits: [share("By product line", SUPPLY_LINES), share("By customer", SUPPLY_CUSTOMERS)] },
-      { code: "gross_margin", label: "Gross margin", unit: "pct", agg: "avg", base: 14.2, growth: 0.03, noise: 1.4, help: "Income as a share of sales.", splits: [rate("By product line", SUPPLY_LINES.slice(0, 5))] },
-      { code: "pipeline", label: "Pipeline", unit: "php", agg: "last", base: 21_000_000, growth: 0.012, noise: 0.09, help: "Open quotes still in play, at the month end.", splits: [share("By stage", PIPE_STAGES), share("By customer", SUPPLY_CUSTOMERS)] },
+      sales(5_100_000, 0.01, 0.15, 1.0, [share("By customer", SUPPLY_CUSTOMERS), share("By product line", SUPPLY_LINES)]),
+      grossIncome(720_000, 0.009, 0.18, 1.04, [share("By product line", SUPPLY_LINES), share("By customer", SUPPLY_CUSTOMERS)]),
+      netIncome(400_000, 0.009, 0.2, 0.97, [share("By product line", SUPPLY_LINES), share("By customer", SUPPLY_CUSTOMERS)]),
+      { code: "gross_margin", label: "Gross margin", unit: "pct", agg: "avg", base: 14.2, growth: 0.03, noise: 1.4, help: "Gross income as a share of gross sales.", splits: [rate("By product line", SUPPLY_LINES.slice(0, 5))] },
     ],
   },
   {
     slug: "alm-management",
     name: "ALM Management",
     figures: [
+      sales(4_000_000, 0.012, 0.09, 1.01, [share("By client", ALM_CLIENTS), share("By role", ROLES)]),
+      grossIncome(900_000, 0.013, 0.13, 0.99, [share("By client", ALM_CLIENTS), share("By role", ROLES)]),
+      netIncome(560_000, 0.013, 0.15, 1.05, [share("By client", ALM_CLIENTS), share("By role", ROLES)]),
       { code: "headcount", label: "Headcount", unit: "count", agg: "last", base: 172, growth: 0.011, noise: 0.025, help: "People deployed at the month end.", splits: [share("By client site", SITES), share("By role", ROLES)] },
-      { code: "income", label: "Income", unit: "php", agg: "sum", base: 590_000, growth: 0.013, noise: 0.15, help: "Revenue less payroll and the cost of deployment.", splits: [share("By client", ALM_CLIENTS), share("By role", ROLES)] },
-      { code: "revenue", label: "Revenue", unit: "php", agg: "sum", base: 4_000_000, growth: 0.012, noise: 0.09, help: "Billed to clients for manpower.", splits: [share("By client", ALM_CLIENTS), share("By role", ROLES)] },
-      { code: "clients", label: "Clients", unit: "count", agg: "last", base: 21, growth: 0.008, noise: 0.06, help: "Clients with people deployed.", splits: [share("By industry", INDUSTRIES), share("By size of deployment", ["Under 5 people", "5–15 people", "Over 15 people"])] },
+      { code: "working_days", label: "Working days", unit: "count", agg: "sum", base: 25, growth: 0, noise: 0.04, help: "Days worked by the deployed people's shifts in the month.", splits: [] },
     ],
   },
 ];
@@ -216,12 +233,14 @@ export function findHeadline(slug: string | null | undefined, code: string | nul
   return b && def ? { b, def } : null;
 }
 
-/** The first month the sample runs from. */
+/** The month the base figures are pinned to ("a typical month, about a year ago"). */
 const SAMPLE_START = "2025-01-01";
+/** The first month with any sample, so the yearly charts have a few years to show. */
+export const HISTORY_START = "2022-01-01";
 
-/** One figure for one month; null before the sample starts or after the month running. */
+/** One figure for one month; null before the history starts or after the month running. */
 export function headlineMonth(slug: string, def: HeadlineDef, period: string): number | null {
-  if (period < SAMPLE_START || period > nowMonth()) return null;
+  if (period < HISTORY_START || period > nowMonth()) return null;
   const t = differenceInCalendarMonths(parseISO(period), parseISO(SAMPLE_START));
   const r = rand(`${slug}|${def.code}|${period}`) * 2 - 1;
   const season = Math.sin(((parseISO(period).getMonth() + 1) / 12) * 2 * Math.PI + (slug.length % 5));
@@ -232,6 +251,23 @@ export function headlineMonth(slug: string, def: HeadlineDef, period: string): n
   let v = def.base * (1 + def.growth) ** t * (1 + def.noise * r + 0.05 * season);
   if (def.agg === "sum") v *= monthDone(period);
   return def.unit === "count" ? Math.max(0, Math.round(v)) : Math.max(0, Math.round(v / 1000) * 1000);
+}
+
+/**
+ * The monthly target of a scored figure: its trend without the wobble, times
+ * the business's aim. The month still running gets the share done so far, so
+ * month-to-date isn't judged against a whole month. Null if it has no target.
+ */
+export function headlineTargetMonth(def: HeadlineDef, period: string): number | null {
+  if (def.target == null || period < HISTORY_START || period > nowMonth()) return null;
+  const t = differenceInCalendarMonths(parseISO(period), parseISO(SAMPLE_START));
+  return Math.round((def.base * (1 + def.growth) ** t * def.target * monthDone(period)) / 1000) * 1000;
+}
+
+/** A target over a span: the monthly targets added up. */
+export function headlineTarget(def: HeadlineDef, months: string[]): number | null {
+  const vals = months.map((p) => headlineTargetMonth(def, p)).filter((v): v is number => v != null);
+  return vals.length ? vals.reduce((a, b) => a + b, 0) : null;
 }
 
 /** A figure over a span of months: added up, the latest, or the average, as the figure says. */

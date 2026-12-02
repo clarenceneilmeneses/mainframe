@@ -27,9 +27,11 @@ export function AtAGlance({ data, range }: { data: BoardData; range: Range }) {
   const vs = rangeNoun(range).startsWith("these") ? "the period before" : "last month";
   const running = range.to === thisMonth();
 
+  // Group income is everyone's net income, against the same months a year before.
+  const lastYear = months.map((p) => format(subYears(parseISO(p), 1), "yyyy-MM-dd"));
   const incomes = HEADLINES.map((b) => {
-    const def = b.figures.find((f) => f.code === "income");
-    return { b, now: def ? headlineValue(b.slug, def, months) : null, prev: def ? headlineValue(b.slug, def, before) : null };
+    const def = b.figures.find((f) => f.code === "net_income");
+    return { b, now: def ? headlineValue(b.slug, def, months) : null, prev: def ? headlineValue(b.slug, def, lastYear) : null };
   });
   const total = incomes.reduce((a, x) => a + (x.now ?? 0), 0);
   const totalPrev = incomes.reduce((a, x) => a + (x.prev ?? 0), 0);
@@ -47,7 +49,7 @@ export function AtAGlance({ data, range }: { data: BoardData; range: Range }) {
           Sample figures
         </span>
         <p className="w-full text-xs text-ink-muted">
-          Each business's top four for {rangeLabel(range)}
+          Each business's top numbers for {rangeLabel(range)}
           {running ? " (month to date)" : ""}, against {vs}. Tap a number for its charts and breakdowns.
         </p>
       </div>
@@ -55,10 +57,10 @@ export function AtAGlance({ data, range }: { data: BoardData; range: Range }) {
       <Card className="mb-3 p-4 sm:p-5">
         <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
           <div>
-            <p className="eyebrow">Group income</p>
+            <p className="eyebrow">Group net income</p>
             <p className="mt-1 font-display text-[28px] leading-none text-ink tabular-nums">{unitValue(total, "php")}</p>
           </div>
-          {!running && <Change def={{ unit: "php" }} now={total} before={totalPrev} vs={vs} />}
+          <Change def={{ unit: "php" }} now={total} before={totalPrev} vs={running ? "the same days last year" : "the same period last year"} />
         </div>
         <div className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-mist-100" aria-hidden>
           {incomes.map(({ b, now }, i) => (
@@ -69,7 +71,7 @@ export function AtAGlance({ data, range }: { data: BoardData; range: Range }) {
           {incomes.map(({ b, now }, i) => (
             <li key={b.slug} className="flex min-w-0 items-center gap-1.5">
               <span className={cn("size-2 shrink-0 rounded-full", SEGMENT[i % SEGMENT.length])} aria-hidden />
-              <span className="truncate text-ink-muted">{b.name.replace(/^NAM /, "").replace(/ Management$/, "")}</span>
+              <span className="truncate text-ink-muted">{b.name.replace(/^NAM (?!OPC)/, "").replace(/ Management$/, "")}</span>
               <span className="ml-auto font-medium text-ink tabular-nums sm:ml-0">{unitValue(now, "php")}</span>
             </li>
           ))}
@@ -128,8 +130,10 @@ export function BusinessCard({
         <div className="flex items-center gap-2.5 px-4 py-3">{head}</div>
       )}
       <div className="grid grid-cols-2 gap-px border-t border-mist-200 bg-mist-200">
-        {b.figures.map((f) => (
-          <Figure key={f.code} slug={b.slug} def={f} range={range} months={months} before={before} vs={vs} running={running} />
+        {b.figures.map((f, i) => (
+          <Figure
+            key={f.code}
+            wide={b.figures.length % 2 === 1 && i === b.figures.length - 1} slug={b.slug} def={f} range={range} months={months} before={before} vs={vs} running={running} />
         ))}
       </div>
     </Card>
@@ -137,6 +141,7 @@ export function BusinessCard({
 }
 
 function Figure({
+  wide = false,
   slug,
   def,
   range,
@@ -145,6 +150,7 @@ function Figure({
   vs,
   running,
 }: {
+  wide?: boolean;
   slug: string;
   def: HeadlineDef;
   range: Range;
@@ -164,7 +170,7 @@ function Figure({
       type="button"
       onClick={() => fig.open(slug, def.code)}
       title={`${def.label}: charts and breakdowns`}
-      className="group block min-w-0 cursor-pointer bg-white px-3.5 py-3 text-left transition-colors hover:bg-brand-50/50 focus-visible:relative focus-visible:outline-2 focus-visible:outline-brand-700 active:bg-brand-50 sm:px-4"
+      className={cn("group block min-w-0 cursor-pointer bg-white px-3.5 py-3 text-left transition-colors hover:bg-brand-50/50 focus-visible:relative focus-visible:outline-2 focus-visible:outline-brand-700 active:bg-brand-50 sm:px-4", wide && "col-span-2")}
     >
       <span className="block truncate text-[11px] font-semibold tracking-[0.08em] text-ink-muted uppercase">{def.label}</span>
       <span className="mt-1.5 block font-display text-[22px] leading-none text-ink tabular-nums">{unitValue(now, def.unit)}</span>
@@ -249,7 +255,7 @@ export function BusinessOverview({ b, data, range }: { b: BusinessHeadlines; dat
     <section aria-labelledby="overview-title" className="space-y-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h2 id="overview-title" className="font-display text-lg font-medium text-ink">
-          Top four
+          Top numbers
         </h2>
         <span className="rounded-full bg-watch-50 px-2.5 py-0.5 text-[11px] font-medium text-watch ring-1 ring-watch/30 ring-inset">Sample figures</span>
         <p className="w-full text-xs text-ink-muted">Tap a number for everything behind it.</p>

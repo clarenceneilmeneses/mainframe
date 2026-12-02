@@ -389,13 +389,13 @@
   },
   {
    "id": "1703dbcd-b000-4549-a63d-cf710160098a",
-   "name": "NAM Trading",
+   "name": "NAM OPC",
    "slug": "nam-trading",
    "sort": 3,
    "created_at": "2026-11-09T12:32:01.955676+00:00",
-   "short_name": "Trading",
+   "short_name": "OPC",
    "data_source": null,
-   "description": "Judged on the NAM Trading quarterly sales scorecard.",
+   "description": "Judged on the NAM OPC quarterly sales scorecard.",
    "scorecard_code": "trading"
   },
   {

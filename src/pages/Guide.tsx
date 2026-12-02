@@ -52,11 +52,11 @@ export default function Guide() {
             description="Each business has its own scorecard, scored the same way."
           />
           <p className="max-w-3xl px-5 py-4 text-sm leading-relaxed text-ink-soft">
-            Every business is judged on its own scorecard — NAM Builders on the nine-category 2027 scorecard, NAM Trading on its quarterly sales
+            Every business is judged on its own scorecard — NAM Builders on the nine-category 2027 scorecard, NAM OPC on its quarterly sales
             scorecard, ALM Management on its KPI performance scorecard. Each category has a <b className="font-semibold text-ink">weight</b>, which is how
             many points it is worth, and on every scorecard the weights add up to 100. Each category has one or more{" "}
             <b className="font-semibold text-ink">measures</b> with a target. Every month a business earns points in each category by how close it came to
-            those targets, and the points add up to its score out of 100 — so the businesses can sit side by side even though their scorecards differ.
+            those targets, and the points add up to its score out of 100 — so the businesses can sit side by side even though their scorecards differ. The <b className="font-semibold text-ink">group score</b> on the KPI board is simpler: each business is 25% of it, judged on three KPIs (gross sales, gross income and net income) against their targets, so 4 × 3 = 12 percentages, each counted up to 100.
           </p>
         </Card>
 

@@ -129,10 +129,10 @@ function SalesSection({ b }: { b: Biz }) {
   const noun = b.customerNoun.toLowerCase();
 
   return (
-    <Section title={b.slug === "alm-management" || b.slug === "nam-builders" ? "Revenue" : "Sales"}>
+    <Section title="Gross sales">
       <Row wide="left">
         <ChartCard title="Against a year earlier" description="Bars are the last twelve months, the dashed line the same months a year before. Tap a month to drill in.">
-          <ThisYearVsLast data={yoy} unit="php" name="Revenue" onPick={(m) => f.set("mo", m)} height={260} />
+          <ThisYearVsLast data={yoy} unit="php" name="Gross sales" onPick={(m) => f.set("mo", m)} height={260} />
         </ChartCard>
         <ChartCard title={`By ${b.lineNoun.toLowerCase()}`} description={`${p.label}. Tap a slice to drill in.`}>
           <Donut parts={lines} active={f.line} onPick={(k) => f.set("l", k)} />
@@ -182,15 +182,15 @@ function ProfitSection({ b }: { b: Biz }) {
   return (
     <Section title="Profit">
       <Row wide="left">
-        <ChartCard title="From revenue to income" description={`${p.label}. Each orange step is a cost taken off.`}>
-          <Waterfall start={{ label: "Revenue", value: rev }} steps={costs} endLabel="Income" />
+        <ChartCard title="From gross sales to gross income" description={`${p.label}. Each orange step is a cost taken off.`}>
+          <Waterfall start={{ label: "Gross sales", value: rev }} steps={costs} endLabel="Gross income" />
         </ChartCard>
         <ChartCard title="Where the cost goes" description={p.label}>
           <Donut parts={costs.map((c, i) => ({ key: c.label, label: c.label, value: c.value, color: PART_COLORS[i] ?? OTHER_COLOR }))} centerLabel="Costs" />
         </ChartCard>
       </Row>
       <Row wide="left">
-        <ChartCard title="Gross margin, this year against last" description="Income as a share of revenue. Tap a month to drill in.">
+        <ChartCard title="Gross margin, this year against last" description="Gross income as a share of gross sales. Tap a month to drill in.">
           <Lines
             data={trend}
             series={[

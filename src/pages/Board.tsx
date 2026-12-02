@@ -1,24 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertTriangle, ArrowDownRight, ArrowRight, ArrowUpRight, CheckCircle2, CircleDashed, CircleHelp, ClipboardPen, FlaskConical } from "lucide-react";
-import {
-  companyScore,
-  DEV_SNAPSHOT,
-  groupScore,
-  measureCounts,
-  previousRange,
-  scorecardFor,
-  shortName,
-  trendMonths,
-  type BoardData,
-  type Company,
-  type Range,
-} from "../lib/board";
-import { drags, statusOf, type CategoryResult, type Drag, type MeasureResult } from "../lib/scoring";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, CheckCircle2, CircleHelp, ClipboardPen, FlaskConical } from "lucide-react";
+import { companyScore, DEV_SNAPSHOT, monthsIn, previousRange, scorecardFor, thisMonth, trendMonths, type BoardData, type Company, type Range } from "../lib/board";
+import { statusOf, type CategoryResult, type MeasureResult } from "../lib/scoring";
 import { unitValue } from "../lib/format";
-import { canEdit, useAuth, useCanRecord } from "../lib/auth";
+import { canEdit, useAuth } from "../lib/auth";
 import { cn } from "../lib/utils";
-import { Button, Card, CardHeader, Modal, PageHeader, StatTile, StatusBadge, Tabs } from "../components/ui";
+import { Button, Card, CardHeader, Modal, PageHeader, StatusBadge } from "../components/ui";
 import { BoardGate, rangeNoun, useRange, useWithPeriod } from "../components/board-bits";
 import { useDrill } from "../components/Drilldown";
 import { HowItScoresSteps } from "../components/HowItScores";
@@ -27,6 +15,7 @@ import { companyIcon } from "../components/Layout";
 import { AtAGlance } from "../components/AtAGlance";
 import { GroupCharts } from "../components/GroupCharts";
 import { useSample } from "../lib/sample";
+import { groupKpis, type BusinessKpis } from "../lib/group-kpi";
 
 const tint = {
   on: "bg-good-50 hover:ring-good/40",
@@ -36,12 +25,11 @@ const tint = {
 } as const;
 const dot = { on: "bg-good", watch: "bg-watch", off: "bg-off", none: "bg-mist-300" } as const;
 
-type View = "pct" | "points";
-
 /**
- * The KPI board. Top to bottom: each business's top four numbers, the score tiles, every business against
- * every category in one grid (click a cell to drill in), then what needs
- * attention and what hasn't been reported.
+ * The KPI board. Top to bottom: each business's top numbers, the group score
+ * beside one pie per business (gross sales, gross income and net income
+ * against target), the group's charts, every business's KPIs in one grid
+ * (click one to drill in), then the KPIs that went the wrong way.
  */
 export default function Board() {
   const { range, label, months } = useRange();
@@ -108,109 +96,56 @@ export default function Board() {
 function Body({ data, range }: { data: BoardData; range: Range }) {
   const prevR = previousRange(range);
   const scores = data.companies.map((c) => ({ company: c, s: companyScore(data, c.id, range), prev: companyScore(data, c.id, prevR) }));
-  const group = groupScore(data, range);
-  const groupPrev = groupScore(data, prevR);
-  const counts = scores.map((x) => measureCounts(x.s)).reduce(
-    (a, c) => ({ on: a.on + c.on, watch: a.watch + c.watch, off: a.off + c.off, missing: a.missing + c.missing }),
-    { on: 0, watch: 0, off: 0, missing: 0 },
-  );
-  const reported = counts.on + counts.watch + counts.off;
-  const total = reported + counts.missing;
-  const [view, setView] = useState<View>("pct");
-  const [list, setList] = useState<ListKind | null>(null);
+  const group = groupKpis(monthsIn(range));
+  const groupPrev = groupKpis(monthsIn(prevR));
+  const [groupOpen, setGroupOpen] = useState(false);
   const vs = rangeNoun(range).startsWith("these") ? "the period before" : "last month";
 
   return (
     <div className="space-y-6">
       <AtAGlance data={data} range={range} />
 
-      <h2 className="sr-only">Scores</h2>
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <button type="button" onClick={() => setList("group")} className={cn(tileBtn, "col-span-2 lg:col-span-1")}>
-          <Card className="lift flex h-full items-center gap-4 p-5">
-            <ScoreRing score={group} status={statusOf(group)} size={84} stroke={8} />
-            <div className="min-w-0">
-              <p className="eyebrow">Group score</p>
-              <Delta now={group} before={groupPrev} vs={vs} className="mt-1.5" />
-              <p className="mt-1 text-xs text-ink-muted">Average of the businesses that reported</p>
-            </div>
-          </Card>
-        </button>
-        <button type="button" onClick={() => setList("on")} className={tileBtn}>
-        <StatTile
-          label="KPIs on target"
-          value={
-            <>
-              {counts.on}
-              <span className="text-base text-ink-muted"> / {reported}</span>
-            </>
-          }
-          sub="of the measures reported"
-          icon={<CheckCircle2 />}
-        />
-        </button>
-        <button type="button" onClick={() => setList("below")} className={tileBtn}>
-        <StatTile
-          label="Below target"
-          value={counts.off + counts.watch}
-          sub={`${counts.off} off target · ${counts.watch} to watch`}
-          icon={<AlertTriangle />}
-          tone={counts.off > 0 ? "warn" : "default"}
-        />
-        </button>
-        <button type="button" onClick={() => setList("missing")} className={cn(tileBtn, "col-span-2 lg:col-span-1")}>
-        <StatTile
-          label="Not reported"
-          value={
-            <>
-              {counts.missing}
-              <span className="text-base text-ink-muted"> / {total}</span>
-            </>
-          }
-          sub="measures with no figure yet"
-          icon={<CircleDashed />}
-        />
-        </button>
-      </div>
-      <ListModal kind={list} onClose={() => setList(null)} rows={scores} range={range} vs={vs} />
+      <section aria-labelledby="kpi-target" className="space-y-3">
+        <div>
+          <h2 id="kpi-target" className="font-display text-lg font-medium text-ink">
+            KPI target
+          </h2>
+          <p className="text-xs text-ink-muted">Gross sales, gross income and net income against target: 4 businesses × 3 = 12 KPIs. Sample figures.</p>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+          <button type="button" onClick={() => setGroupOpen(true)} className={cn(tileBtn, "col-span-2 lg:col-span-1")}>
+            <Card className="lift flex h-full items-center gap-4 p-5 lg:flex-col lg:items-start">
+              <ScoreRing score={group.score} status={statusOf(group.score)} size={84} stroke={8} />
+              <div className="min-w-0">
+                <p className="eyebrow">Group score</p>
+                <Delta now={group.score} before={groupPrev.score} vs={vs} className="mt-1.5" />
+                <p className="mt-1 text-xs text-ink-muted">Each business is 25% of it</p>
+              </div>
+            </Card>
+          </button>
+          {group.businesses.map((x) => (
+            <BusinessPie key={x.b.slug} x={x} data={data} />
+          ))}
+        </div>
+      </section>
+      <GroupModal open={groupOpen} onClose={() => setGroupOpen(false)} businesses={group.businesses} score={group.score} />
 
       <GroupCharts range={range} />
 
       <Card className="overflow-hidden">
         <CardHeader
-          title="Every business, every category"
-          description={
-            view === "pct"
-              ? "Each business on its own scorecard: how close each category came to its target. Click a cell to see the numbers underneath."
-              : "Points earned against each category's weight — every scorecard's weights add up to 100. Click a cell to see the numbers underneath."
-          }
-          action={
-            <Tabs
-              value={view}
-              onChange={setView}
-              items={[
-                { value: "pct", label: "% of target" },
-                { value: "points", label: "Earned vs weight" },
-              ]}
-            />
-          }
-          className="flex-wrap"
+          title="Every business, every KPI"
+          description="Each KPI on its business's own scorecard, as a % of its target. Click one to see the numbers underneath."
         />
-        <Matrix data={data} rows={scores} range={range} view={view} />
+        <Matrix data={data} rows={scores} range={range} />
         <div className="flex flex-wrap items-center gap-2 border-t border-mist-200 px-5 py-3 text-xs text-ink-muted">
           <StatusBadge status="on" label="On target · 95%+" />
           <StatusBadge status="watch" label="Watch · 85–94%" />
           <StatusBadge status="off" label="Off target · under 85%" />
-          <span className="inline-flex items-center gap-1.5">
-            <span className="hatch inline-block size-3.5 rounded bg-mist-50 ring-1 ring-mist-200" /> Not reported
-          </span>
         </div>
       </Card>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Attention rows={scores} />
-        <Missing rows={scores} range={range} />
-      </div>
+      <Attention rows={scores} vs={vs} running={range.to === thisMonth()} />
     </div>
   );
 }
@@ -239,151 +174,102 @@ type Row = { company: Company; s: ReturnType<typeof companyScore>; prev: ReturnT
 const tileBtn =
   "block h-full w-full cursor-pointer rounded-2xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700";
 
-type ListKind = "group" | "on" | "below" | "missing";
-
-const LIST_TITLE: Record<ListKind, { title: string; description: string }> = {
-  group: { title: "Group score, by business", description: "The group score is the average of these. Click one to see where its score comes from." },
-  on: { title: "KPIs on target", description: "Measures at 95% of target or better. Click one to drill in." },
-  below: { title: "Below target", description: "Measures under 95% of target, furthest off first. Click one to drill in." },
-  missing: { title: "Not reported", description: "Measures with no figure for this period, by business." },
-};
-
-/** What sits behind each headline tile. */
-function ListModal({ kind, onClose, rows, range, vs }: { kind: ListKind | null; onClose: () => void; rows: Row[]; range: Range; vs: string }) {
-  const drill = useDrill();
-  const canRecord = useCanRecord();
-  const go = (slug: string, code: string) => {
-    onClose();
-    drill.open(slug, code);
-  };
-  const measures = rows.flatMap(({ company, s }) =>
-    s.categories.flatMap((c) => c.measures.filter((m) => m.applicable).map((m) => ({ company, cat: c, m }))),
-  );
-  const m = range.to.slice(0, 7);
-  let body: React.ReactNode = null;
-
-  if (kind === "group") {
-    body = (
-      <ul className="divide-y divide-mist-200">
-        {rows.map(({ company, s, prev }) => (
-          <li key={company.id}>
-            <button type="button" onClick={() => go(company.slug, "score")} className="flex w-full cursor-pointer items-center gap-3 py-3 text-left hover:text-brand-700">
-              <span className={cn("size-2 shrink-0 rounded-full", dot[s.status])} aria-hidden />
-              <span className="min-w-0 flex-1">
-                <span className="block font-medium text-ink">{company.name}</span>
-                <span className="block text-xs text-ink-muted">{s.score == null ? "Nothing reported — left out of the average" : `${Math.round(s.coverage)}% of the scorecard reported`}</span>
-              </span>
-              <span className="shrink-0 text-right tabular-nums">
-                <span className="block font-display text-xl text-ink">{s.score == null ? "—" : s.score.toFixed(1)}</span>
-                {s.score != null && prev.score != null && (
-                  <span className={cn("text-[11px]", s.score >= prev.score ? "text-good" : "text-off")}>
-                    {s.score >= prev.score ? "▲" : "▼"} {Math.abs(s.score - prev.score).toFixed(1)} vs {vs}
-                  </span>
-                )}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    );
-  } else if (kind === "on" || kind === "below") {
-    const items = measures
-      .filter(({ m: x }) => x.attainment != null && (kind === "on" ? x.attainment >= 0.95 : x.attainment < 0.95))
-      .sort((a, b) => (kind === "on" ? (b.m.attainment ?? 0) - (a.m.attainment ?? 0) : (a.m.attainment ?? 0) - (b.m.attainment ?? 0)));
-    body = items.length ? (
-      <ul className="divide-y divide-mist-200">
-        {items.map(({ company, cat, m: x }) => (
-          <li key={company.id + x.def.code}>
-            <button type="button" onClick={() => go(company.slug, cat.def.code)} className="flex w-full cursor-pointer items-center gap-3 py-3 text-left hover:text-brand-700">
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium text-ink">{x.def.name}</span>
-                <span className="block truncate text-xs text-ink-muted">
-                  {company.name} · {shortName(cat.def)} · {valueVsTarget(x)}
-                </span>
-              </span>
-              <StatusBadge status={statusOf((x.attainment ?? 0) * 100)} label={`${Math.round((x.attainment ?? 0) * 100)}%`} />
-            </button>
-          </li>
-        ))}
-      </ul>
-    ) : (
-      <p className="py-6 text-center text-sm text-ink-muted">{kind === "on" ? "Nothing is on target yet." : "Nothing reported is below target."}</p>
-    );
-  } else if (kind === "missing") {
-    body = (
-      <div className="space-y-4">
-        {rows.map(({ company, s }) => {
-          const gaps = s.categories.flatMap((c) => c.measures.filter((x) => x.applicable && x.attainment == null).map((x) => ({ c, x })));
-          return (
-            <section key={company.id}>
-              <div className="mb-1.5 flex items-baseline justify-between gap-3">
-                <p className="font-medium text-ink">
-                  {company.name} <span className="text-sm font-normal text-ink-muted">· {gaps.length} missing</span>
-                </p>
-                {canRecord && gaps.length > 0 && (
-                  <Link to={`/entry?c=${company.slug}&m=${m}`} onClick={onClose} className="text-sm font-medium text-brand-700 hover:underline">
-                    Record
-                  </Link>
-                )}
-              </div>
-              {gaps.length ? (
-                <ul className="flex flex-wrap gap-1.5">
-                  {gaps.map(({ c, x }) => (
-                    <li key={x.def.code}>
-                      <button
-                        type="button"
-                        onClick={() => go(company.slug, c.def.code)}
-                        className="cursor-pointer rounded-full bg-mist-100 px-2.5 py-1 text-xs text-ink-soft hover:bg-brand-50 hover:text-brand-700"
-                      >
-                        {x.def.name}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-sm text-ink-muted">Everything is in.</p>
-              )}
-            </section>
-          );
-        })}
-      </div>
-    );
-  }
-
+/** One business's slice of the group score: a pie filled to its score, with its three KPIs under it. */
+function BusinessPie({ x, data }: { x: BusinessKpis; data: BoardData }) {
+  const withPeriod = useWithPeriod();
+  const company = data.companies.find((c) => c.slug === x.b.slug);
   return (
-    <Modal open={kind != null} onClose={onClose} title={kind ? LIST_TITLE[kind].title : ""} description={kind ? LIST_TITLE[kind].description : undefined} size="lg">
-      {body}
+    <Link to={withPeriod(`/c/${x.b.slug}`)} className={tileBtn}>
+      <Card className="lift flex h-full flex-col items-center gap-2 p-4 text-center transition-shadow hover:shadow-level-3">
+        <p className="w-full truncate text-sm font-medium text-ink">{company?.name ?? x.b.name}</p>
+        <ScoreRing score={x.score} status={statusOf(x.score)} size={76} stroke={8} />
+        <ul className="w-full space-y-0.5 text-[11px]">
+          {x.kpis.map((k) => (
+            <li key={k.def.code} className="flex items-center justify-between gap-2">
+              <span className="truncate text-ink-muted">{k.def.label}</span>
+              <span className={cn("font-medium tabular-nums", pctTone(k.pct))}>{k.pct == null ? "—" : `${Math.round(k.pct)}%`}</span>
+            </li>
+          ))}
+        </ul>
+      </Card>
+    </Link>
+  );
+}
+
+const pctTone = (pct: number | null) => ({ on: "text-good", watch: "text-watch", off: "text-off", none: "text-ink-muted" })[statusOf(pct)];
+
+/** Behind the group score: the twelve KPIs, business by business. */
+function GroupModal({ open, onClose, businesses, score }: { open: boolean; onClose: () => void; businesses: BusinessKpis[]; score: number | null }) {
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="Group score, KPI by KPI"
+      description="Each KPI counts its % of target, up to 100. A business's score is the average of its three; the group score is the average of the four businesses, 25% each."
+      size="lg"
+    >
+      <div className="-mx-6 -my-5 overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <thead className="bg-mist-50 text-[11px] tracking-[0.12em] text-ink-muted uppercase">
+            <tr>
+              <th className="px-5 py-2.5 font-semibold">KPI</th>
+              <th className="px-3 py-2.5 text-right font-semibold">Actual</th>
+              <th className="px-3 py-2.5 text-right font-semibold">Target</th>
+              <th className="px-5 py-2.5 text-right font-semibold">% of target</th>
+            </tr>
+          </thead>
+          {businesses.map((x) => (
+            <tbody key={x.b.slug} className="divide-y divide-mist-100 border-t border-mist-200">
+              <tr className="bg-white">
+                <td className="px-5 pt-3 pb-1.5 font-medium text-ink" colSpan={3}>
+                  {x.b.name}
+                </td>
+                <td className="px-5 pt-3 pb-1.5 text-right font-display text-base tabular-nums">{x.score == null ? "—" : x.score.toFixed(1)}</td>
+              </tr>
+              {x.kpis.map((k) => (
+                <tr key={k.def.code}>
+                  <td className="px-5 py-2 pl-8 text-ink-soft">{k.def.label}</td>
+                  <td className="px-3 py-2 text-right tabular-nums">{unitValue(k.actual, "php")}</td>
+                  <td className="px-3 py-2 text-right text-ink-muted tabular-nums">{unitValue(k.target, "php")}</td>
+                  <td className={cn("px-5 py-2 text-right font-medium tabular-nums", pctTone(k.pct))}>{k.pct == null ? "—" : `${Math.round(k.pct)}%`}</td>
+                </tr>
+              ))}
+            </tbody>
+          ))}
+          <tfoot className="border-t-2 border-mist-200 bg-mist-50">
+            <tr>
+              <td className="px-5 py-3 font-semibold text-ink" colSpan={3}>
+                Group score
+              </td>
+              <td className="px-5 py-3 text-right font-display text-lg tabular-nums">{score == null ? "—" : score.toFixed(1)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
     </Modal>
   );
 }
 
-function Cell({ c, onOpen, view, compact = false }: { c: CategoryResult; onOpen: () => void; view: View; compact?: boolean }) {
-  const pct = c.attainment == null ? null : c.attainment * 100;
-  const status = c.applicable ? statusOf(pct) : "none";
-  const w = Number(c.def.weight);
+function Cell({ m, onOpen, compact = false }: { m: MeasureResult; onOpen: () => void; compact?: boolean }) {
+  const pct = m.attainment == null ? null : m.attainment * 100;
   return (
     <button
       type="button"
       onClick={onOpen}
-      disabled={!c.applicable}
-      title={`${c.def.name}: ${pct == null ? "not reported" : `${Math.round(pct)}% of target, ${c.points?.toFixed(1)} of ${w} weight points`}`}
+      title={`${m.def.name}: ${pct == null ? "not reported" : valueVsTarget(m)}`}
       className={cn(
-        "flex w-full cursor-pointer flex-col items-center justify-center rounded-lg ring-1 ring-transparent transition-shadow disabled:cursor-default disabled:opacity-40",
-        compact ? "h-12" : "h-14",
-        tint[status],
+        "flex w-full cursor-pointer items-center justify-center rounded-lg ring-1 ring-transparent transition-shadow",
+        compact ? "h-11" : "h-12",
+        tint[statusOf(pct)],
       )}
     >
-      <span className="font-display text-[15px] leading-none text-ink tabular-nums">
-        {!c.applicable ? "n/a" : pct == null ? "—" : view === "pct" ? `${Math.round(pct)}%` : c.points!.toFixed(1)}
-      </span>
-      {c.applicable && (view === "points" || c.points != null) && (
-        <span className="mt-1 text-[10px] text-ink-muted tabular-nums">
-          {view === "points" ? `of ${w}` : `${c.points!.toFixed(1)}/${w}`}
-        </span>
-      )}
+      <span className="font-display text-[15px] leading-none text-ink tabular-nums">{pct == null ? "—" : `${Math.round(pct)}%`}</span>
     </button>
   );
 }
+
+/** The KPIs on a business's scorecard that have a figure, in scorecard order (unreported ones are left off the board). */
+const kpisOf = (s: Row["s"]) => s.categories.flatMap((c) => c.measures.filter((m) => m.applicable && m.attainment != null).map((m) => ({ c, m })));
 
 function ScoreBlock({ s, prev, data, company, range }: { s: Row["s"]; prev: Row["prev"]; data: BoardData; company: Company; range: Range }) {
   const drill = useDrill();
@@ -413,48 +299,44 @@ function ScoreBlock({ s, prev, data, company, range }: { s: Row["s"]; prev: Row[
   );
 }
 
-function Matrix({ data, rows, range, view }: { data: BoardData; rows: Row[]; range: Range; view: View }) {
+function Matrix({ data, rows, range }: { data: BoardData; rows: Row[]; range: Range }) {
   const drill = useDrill();
   const withPeriod = useWithPeriod();
-  // Cells keep one width across the rows: as many columns as the longest scorecard.
-  const cols = Math.max(1, ...rows.map((r) => r.s.categories.length));
 
   return (
     <>
-      {/* Laptop: one row per business, its own scorecard's categories across. */}
+      {/* Laptop: one row per business, its KPIs across. */}
       <div className="hidden lg:block">
         <div className="grid grid-cols-[210px_132px_1fr] border-b border-mist-200 text-[11px] text-ink-muted">
           <span className="px-5 pt-3 pb-2 font-semibold tracking-[0.12em] uppercase">Business</span>
           <span className="px-2 pt-3 pb-2 font-semibold tracking-[0.12em] uppercase">Score</span>
-          <span className="px-1 pt-3 pb-2 font-semibold tracking-[0.12em] uppercase">Its scorecard, category by category</span>
+          <span className="px-1 pt-3 pb-2 font-semibold tracking-[0.12em] uppercase">Its KPIs</span>
         </div>
         <ul className="divide-y divide-mist-200">
           {rows.map(({ company, s, prev }) => {
             const Icon = companyIcon(data.companies, company.id);
             return (
-              <li key={company.id} className="grid grid-cols-[210px_132px_1fr] items-center">
-                <div className="px-5 py-3">
+              <li key={company.id} className="grid grid-cols-[210px_132px_1fr] items-start">
+                <div className="px-5 py-4">
                   <Link to={withPeriod(`/c/${company.slug}`)} className="group flex items-center gap-2.5">
                     <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700">
                       <Icon className="size-4" />
                     </span>
                     <span className="min-w-0">
                       <span className="block truncate font-medium text-ink group-hover:text-brand-700 group-hover:underline">{company.name}</span>
-                      <span className="block truncate text-xs text-ink-muted" title={scorecardFor(data, company.id).scorecard?.name}>
-                        {s.score == null ? "Nothing reported" : `${Math.round(s.coverage)}% reported`}
-                      </span>
+                      <span className="block truncate text-xs text-ink-muted">{scorecardFor(data, company.id).scorecard?.name ?? "KPI scorecard"}</span>
                     </span>
                   </Link>
                 </div>
-                <div className="px-2 py-3">
+                <div className="px-2 py-4">
                   <ScoreBlock s={s} prev={prev} data={data} company={company} range={range} />
                 </div>
-                <div className="grid gap-1.5 py-2.5 pr-4 pl-1" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
-                  {s.categories.map((c) => (
-                    <div key={c.def.code} className="min-w-0">
-                      <Cell c={c} view={view} onOpen={() => drill.open(company.slug, c.def.code)} />
-                      <p className="mt-1 truncate text-center text-[11px] text-ink-muted" title={`${c.def.name} · weight ${Number(c.def.weight)}`}>
-                        {shortName(c.def)}
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-x-1.5 gap-y-2 py-3 pr-4 pl-1">
+                  {kpisOf(s).map(({ c, m }) => (
+                    <div key={m.def.code} className="min-w-0">
+                      <Cell m={m} onOpen={() => drill.open(company.slug, c.def.code)} />
+                      <p className="mt-1 line-clamp-2 text-center text-[11px] leading-tight text-ink-muted" title={m.def.name}>
+                        {m.def.name}
                       </p>
                     </div>
                   ))}
@@ -465,14 +347,14 @@ function Matrix({ data, rows, range, view }: { data: BoardData; rows: Row[]; ran
         </ul>
       </div>
 
-      {/* Phone and tablet: one block per business, its categories three to a row. */}
+      {/* Phone and tablet: one block per business, its KPIs three to a row. */}
       <ul className="divide-y divide-mist-200 lg:hidden">
         {rows.map(({ company, s }) => (
           <li key={company.id} className="px-4 py-4">
             <Link to={withPeriod(`/c/${company.slug}`)} className="mb-3 flex items-center justify-between gap-3">
               <span className="min-w-0">
                 <span className="block truncate font-medium text-ink">{company.name}</span>
-                <span className="block text-xs text-ink-muted">{s.score == null ? "Nothing reported" : `${Math.round(s.coverage)}% reported`}</span>
+                <span className="block text-xs text-ink-muted">{kpisOf(s).length} KPIs</span>
               </span>
               <span className="flex shrink-0 items-center gap-1.5">
                 <span className={cn("size-2 rounded-full", dot[s.status])} aria-hidden />
@@ -480,11 +362,11 @@ function Matrix({ data, rows, range, view }: { data: BoardData; rows: Row[]; ran
                 <ArrowRight className="size-4 text-ink-muted" />
               </span>
             </Link>
-            <div className="grid grid-cols-3 gap-1.5">
-              {s.categories.map((c) => (
-                <div key={c.def.code} className="min-w-0">
-                  <Cell c={c} view={view} compact onOpen={() => drill.open(company.slug, c.def.code)} />
-                  <p className="mt-1 truncate text-center text-[11px] text-ink-muted">{shortName(c.def)}</p>
+            <div className="grid grid-cols-3 gap-x-1.5 gap-y-2">
+              {kpisOf(s).map(({ c, m }) => (
+                <div key={m.def.code} className="min-w-0">
+                  <Cell m={m} compact onOpen={() => drill.open(company.slug, c.def.code)} />
+                  <p className="mt-1 line-clamp-2 text-center text-[11px] leading-tight text-ink-muted">{m.def.name}</p>
                 </div>
               ))}
             </div>
@@ -495,50 +377,81 @@ function Matrix({ data, rows, range, view }: { data: BoardData; rows: Row[]; ran
   );
 }
 
-/** Every measure below target, across the businesses, with what it costs its business's score. Biggest first. */
-function allDrags(rows: Row[]): (Drag & { company: Company })[] {
-  return rows
-    .flatMap(({ company, s }) => drags(s).map((d) => ({ ...d, company })))
-    .filter((d) => (d.measure.attainment ?? 1) < 0.95)
-    .sort((a, b) => b.lost - a.lost);
+interface Drop {
+  company: Company;
+  category: CategoryResult;
+  now: MeasureResult;
+  before: MeasureResult;
+  /** How much worse, as a share of where it was (0.12 = 12% worse); points for percentages. */
+  worse: number;
 }
 
-function Attention({ rows }: { rows: Row[] }) {
+/**
+ * The KPIs that went the wrong way against the period before: down for most,
+ * up for the lower-is-better ones (accidents, spending), further from the aim
+ * for a band. Peso amounts are left out while the month is still running,
+ * because part of a month always reads as a fall.
+ */
+function drops(rows: Row[], running: boolean): Drop[] {
+  const out: Drop[] = [];
+  for (const { company, s, prev } of rows)
+    for (const category of s.categories)
+      for (const now of category.measures) {
+        if (!now.applicable || now.actual == null) continue;
+        if (running && now.def.unit === "php") continue;
+        const before = prev.categories.flatMap((c) => c.measures).find((m) => m.def.code === now.def.code);
+        if (!before || before.actual == null) continue;
+        const a = now.actual;
+        const b = before.actual;
+        let delta: number; // > 0 = worse
+        if (now.def.direction === "lower") delta = a - b;
+        else if (now.def.direction === "band") delta = Math.abs(a - (now.target ?? 0)) - Math.abs(b - (before.target ?? 0));
+        else delta = b - a;
+        if (delta <= 0) continue;
+        const worse = now.def.unit === "pct" ? delta / 100 : b ? delta / Math.abs(b) : delta;
+        if (worse < 0.005) continue;
+        out.push({ company, category, now, before, worse });
+      }
+  return out.sort((x, y) => y.worse - x.worse);
+}
+
+function Attention({ rows, vs, running }: { rows: Row[]; vs: string; running: boolean }) {
   const drill = useDrill();
-  const items = allDrags(rows).slice(0, 8);
+  const items = drops(rows, running).slice(0, 10);
 
   return (
     <Card>
-      <CardHeader
-        title="Needs attention"
-        description="Measures below target, the one costing the score the most first. A miss in a heavy category costs more than the same miss in a light one."
-      />
+      <CardHeader title="Needs attention" description={`The KPIs that went the wrong way against ${vs}, the biggest fall first.`} />
       {items.length ? (
         <ul className="divide-y divide-mist-200">
-          {items.map(({ company, category, measure: m, lost }) => (
-            <li key={`${company.id}:${m.def.code}`}>
-              <button
-                type="button"
-                onClick={() => drill.open(company.slug, category.def.code)}
-                className="flex w-full cursor-pointer items-center gap-3 px-5 py-3 text-left transition-colors hover:bg-mist-50"
-              >
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium text-ink">{m.def.name}</span>
-                  <span className="block truncate text-xs text-ink-muted">
-                    {company.name} · {valueVsTarget(m)}
+          {items.map(({ company, category, now, before }) => {
+            const pts = now.def.unit === "pct";
+            const diff = pts ? now.actual! - before.actual! : before.actual ? ((now.actual! - before.actual) / Math.abs(before.actual)) * 100 : 0;
+            return (
+              <li key={`${company.id}:${now.def.code}`}>
+                <button
+                  type="button"
+                  onClick={() => drill.open(company.slug, category.def.code)}
+                  className="flex w-full cursor-pointer items-center gap-3 px-5 py-3 text-left transition-colors hover:bg-mist-50"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium text-ink">{now.def.name}</span>
+                    <span className="block truncate text-xs text-ink-muted">
+                      {company.name} · {unitValue(now.actual, now.def.unit)}, was {unitValue(before.actual, now.def.unit)}
+                    </span>
                   </span>
-                </span>
-                <span className="shrink-0 text-right">
-                  <span className="block font-display text-[15px] text-off tabular-nums">−{lost.toFixed(1)} pts</span>
-                  <span className="block text-[11px] text-ink-muted tabular-nums">{Math.round((m.attainment ?? 0) * 100)}% of target</span>
-                </span>
-              </button>
-            </li>
-          ))}
+                  <span className="shrink-0 font-display text-[15px] text-off tabular-nums">
+                    {diff >= 0 ? "▲" : "▼"} {Math.abs(diff).toFixed(pts ? 1 : 0)}
+                    {pts ? " pts" : "%"}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <p className="flex items-center gap-2 px-5 py-6 text-sm text-ink-muted">
-          <CheckCircle2 className="size-4 text-good" /> Everything reported is on target.
+          <CheckCircle2 className="size-4 text-good" /> No KPI went the wrong way against {vs}.
         </p>
       )}
     </Card>
@@ -549,34 +462,4 @@ function valueVsTarget(m: MeasureResult) {
   const v = unitValue(m.actual, m.def.unit);
   if (m.def.direction === "band") return `${v}, aim within ±${unitValue(m.def.band, m.def.unit)}`;
   return `${v} vs ${unitValue(m.target, m.def.unit)} target`;
-}
-
-function Missing({ rows, range }: { rows: Row[]; range: Range }) {
-  const m = range.to.slice(0, 7);
-  const canRecord = useCanRecord();
-  return (
-    <Card>
-      <CardHeader title="Not reported yet" description={`Categories with no figure for ${rangeNoun(range)}. They don't count against the score, but they hide it.`} />
-      <ul className="divide-y divide-mist-200">
-        {rows.map(({ company, s }) => {
-          const gaps = s.categories.filter((c) => c.applicable && c.points == null);
-          return (
-            <li key={company.id} className="flex items-start gap-3 px-5 py-3">
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-medium text-ink">{company.name}</span>
-                <span className="block text-xs leading-relaxed text-ink-muted">
-                  {gaps.length ? gaps.map((c) => shortName(c.def)).join(" · ") : "Everything is in."}
-                </span>
-              </span>
-              {canRecord && gaps.length > 0 && (
-                <Link to={`/entry?c=${company.slug}&m=${m}`} className="shrink-0 text-sm font-medium text-brand-700 hover:underline">
-                  Record
-                </Link>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </Card>
-  );
 }
