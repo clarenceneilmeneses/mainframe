@@ -21,7 +21,6 @@ import { useAuth, useCanRecord } from "../lib/auth";
 import { DEV_SNAPSHOT, useBoard, type Company } from "../lib/board";
 import { cn } from "../lib/utils";
 import { PeriodPicker, useWithPeriod } from "./board-bits";
-import { useSample } from "../lib/sample";
 import { LegacyDetailLinks } from "./Drilldown";
 import { logoIcon } from "./CompanyLogo";
 
@@ -226,7 +225,6 @@ export default function Layout() {
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
-  const [sample] = useSample();
   const nav = useNav();
   const withPeriod = useWithPeriod();
 
@@ -326,15 +324,7 @@ export default function Layout() {
                   )}
                 </ol>
               </nav>
-              {sample && (
-                <span
-                  title="Made-up figures to show the board full, until the businesses report"
-                  className="rounded-full bg-watch-50 px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-watch ring-1 ring-watch/30 ring-inset"
-                >
-                  Sample data
-                </span>
-              )}
-              {DEV_SNAPSHOT && !sample && (
+              {DEV_SNAPSHOT && (
                 <span className="rounded-full bg-watch-50 px-2.5 py-1 text-[11px] font-medium text-watch ring-1 ring-watch/30 ring-inset">
                   Local preview data
                 </span>

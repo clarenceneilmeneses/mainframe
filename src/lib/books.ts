@@ -1,11 +1,13 @@
-import raw from "./books.json";
+import type { BoardData } from "./board";
 
 /*
- * The businesses' real monthly figures, read from their own income-statement
- * workbooks by scripts/import-books.mjs (src/lib/books.json). For a business
- * with books, a month in the books shows the real figure; a month before its
- * books shows nothing (no made-up history); a month after them still shows the
- * sample until that month is reported.
+ * Each business's real monthly figures. Two sources, both from the database
+ * through board_data() (so only members and view-link holders ever get them):
+ *  - the businesses' own income-statement workbooks, read by
+ *    scripts/import-books.mjs into company_books (supabase/04_books.sql);
+ *  - NAM Supply's own system, synced into its scorecard results
+ *    (scripts/sync-nam-supply.mjs): sales, and gross income from the margin.
+ * A month with no figure shows nothing; there are no made-up figures anywhere.
  *
  * Where a workbook could be read two ways the importer picked one; `notes`
  * says which, and the board shows them as "To confirm".
@@ -31,42 +33,104 @@ export interface BookMonth {
 export interface BookBusiness {
   file: string;
   months: Record<string, BookMonth>;
-  /** Monthly targets from the workbooks, by figure code. A figure without one has no target. */
+  /** Monthly targets, by figure code. A figure without one has no target. */
   targets: Record<string, number>;
   notes: string[];
 }
 
-const BOOKS = raw as unknown as { source: string; businesses: Record<string, BookBusiness> };
-
 export const NOT_ITEMISED = "Not itemised";
 export const NOT_SPLIT = "Not broken down";
+const OTHER_CUSTOMERS = "Other customers";
+
+let BOOKS: Record<string, BookBusiness> = {};
+const spans = new Map<string, { first: string; last: string } | null>();
+const customerLists = new Map<string, string[]>();
+
+const num = (v: unknown) => (v == null || v === "" ? null : Number.isFinite(Number(v)) ? Number(v) : null);
+
+/** NAM Supply's months from its synced results: sales, gross income (from the margin's detail), its biggest clients. */
+function fromSync(data: BoardData, slug: string): BookBusiness | null {
+  const company = data.companies.find((c) => c.slug === slug);
+  if (!company) return null;
+  const rows = data.actuals.filter((a) => a.company_id === company.id);
+  const sales = rows.filter((a) => a.measure_code === "sales_vs_target");
+  if (!sales.length) return null;
+  const months: Record<string, BookMonth> = {};
+  for (const s of sales) {
+    const amount = num(s.actual);
+    if (amount == null) continue;
+    const gm = rows.find((a) => a.measure_code === "gross_margin" && a.period === s.period);
+    const detail = (gm?.detail ?? {}) as { income?: unknown };
+    const income = num(detail.income);
+    const rate = income != null && amount ? income / amount : null;
+    const customers: Record<string, BookCustomer> = {};
+    const top = ((s.detail as { breakdowns?: { title: string; rows: { label: string; value: number }[] }[] } | null)?.breakdowns ?? []).find((b) => /client/i.test(b.title));
+    let listed = 0;
+    for (const r of top?.rows ?? []) {
+      const v = num(r.value) ?? 0;
+      listed += v;
+      customers[r.label] = { revenue: v, income: rate != null ? v * rate : 0 };
+    }
+    if (amount - listed > 0.5) customers[top ? OTHER_CUSTOMERS : NOT_ITEMISED] = { revenue: amount - listed, income: rate != null ? (amount - listed) * rate : 0 };
+    months[s.period] = { sales: amount, gross_income: income, gross_margin: num(gm?.actual), customers };
+  }
+  const target = num(data.companyMeasures.find((cm) => cm.company_id === company.id && cm.measure_code === "sales_vs_target")?.target);
+  return {
+    file: "NAM Supply's own system",
+    months,
+    targets: target != null ? { sales: target } : {},
+    notes: [
+      "Synced from NAM Supply's own sales system: gross sales and gross income (from the gross margin). It keeps no net income, so that figure stays empty until NAM Supply sends its income statement.",
+    ],
+  };
+}
+
+/** Called with every board load: the books, plus the synced months for a business that has no books. */
+export function setBooks(data: BoardData) {
+  const next: Record<string, BookBusiness> = { ...((data.books ?? {}) as Record<string, BookBusiness>) };
+  for (const c of data.companies) {
+    if (next[c.slug]) continue;
+    const synced = fromSync(data, c.slug);
+    if (synced) next[c.slug] = synced;
+  }
+  BOOKS = next;
+  spans.clear();
+  customerLists.clear();
+}
 
 export function bookOf(slug: string): BookBusiness | null {
-  return BOOKS.businesses[slug] ?? null;
+  return BOOKS[slug] ?? null;
 }
 
-export function hasBooks(slug: string) {
-  return bookOf(slug) != null;
-}
-
-const spans = new Map<string, { first: string; last: string }>();
-/** The first and last month in a business's books. */
+/** The first and last month a business has figures for. */
 export function bookSpan(slug: string) {
-  const hit = spans.get(slug);
-  if (hit) return hit;
+  if (spans.has(slug)) return spans.get(slug)!;
   const b = bookOf(slug);
-  if (!b) return null;
-  const ps = Object.keys(b.months).sort();
-  const s = { first: ps[0], last: ps[ps.length - 1] };
+  const ps = b ? Object.keys(b.months).sort() : [];
+  const s = ps.length ? { first: ps[0], last: ps[ps.length - 1] } : null;
   spans.set(slug, s);
   return s;
+}
+
+/** The first and last month any business has figures for. */
+export function allSpan() {
+  const ss = Object.keys(BOOKS)
+    .map(bookSpan)
+    .filter((s): s is { first: string; last: string } => s != null);
+  if (!ss.length) return null;
+  return { first: ss.map((s) => s.first).sort()[0], last: ss.map((s) => s.last).sort().reverse()[0] };
+}
+
+/** Every business slug with figures. */
+export function slugsWithBooks() {
+  return Object.keys(BOOKS);
 }
 
 export function bookMonth(slug: string, period: string): BookMonth | null {
   return bookOf(slug)?.months[period] ?? null;
 }
 
-/** A figure from the books: the month's own value, or worked out (gross margin) when the sheet has none. */
+/** A figure from the books: the month's own value, or worked out (gross margin) when it has none. */
 export function bookFigure(m: BookMonth, code: string): number | null {
   const v = (m as unknown as Record<string, unknown>)[code];
   if (typeof v === "number") return v;
@@ -74,18 +138,19 @@ export function bookFigure(m: BookMonth, code: string): number | null {
   return null;
 }
 
-/** Real, sample or none for one business and month. */
-export function monthSource(slug: string, period: string): "books" | "sample" | "none" {
-  const span = bookSpan(slug);
-  if (!span) return "sample";
-  if (bookMonth(slug, period)) return "books";
-  return period < span.first ? "none" : "sample";
+/** A business's customers (or clients), biggest first over everything on record. */
+export function customersOf(slug: string): string[] {
+  const hit = customerLists.get(slug);
+  if (hit) return hit;
+  const sums = new Map<string, number>();
+  for (const m of Object.values(bookOf(slug)?.months ?? {}))
+    for (const [name, c] of Object.entries(m.customers)) sums.set(name, (sums.get(name) ?? 0) + c.revenue);
+  const list = [...sums].sort((a, b) => b[1] - a[1]).map(([name]) => name);
+  customerLists.set(slug, list);
+  return list;
 }
 
-/** Do any of these months, for any of these businesses, come from the books? */
-export function anyBooks(slugs: string[], months: string[]) {
-  return slugs.some((s) => months.some((p) => monthSource(s, p) === "books"));
-}
-export function anySample(slugs: string[], months: string[]) {
-  return slugs.some((s) => months.some((p) => monthSource(s, p) === "sample"));
+/** Does any of these businesses have a figure in any of these months? */
+export function anyFigures(slugs: string[], months: string[]) {
+  return slugs.some((s) => months.some((p) => bookMonth(s, p) != null));
 }

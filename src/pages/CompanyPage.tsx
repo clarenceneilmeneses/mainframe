@@ -24,7 +24,7 @@ import { BoardGate, rangeNoun, useRange } from "../components/board-bits";
 import { useDrill } from "../components/Drilldown";
 import { AmountVsTarget, AttainmentBar, ScoreRing, ScoreTrend, WeightVsEarned } from "../components/viz";
 import { BusinessOverview } from "../components/AtAGlance";
-import { HEADLINES, useSample } from "../lib/sample";
+import { HEADLINES } from "../lib/headlines";
 import { BusinessCharts } from "../components/BusinessCharts";
 import { CompanyLogo } from "../components/CompanyLogo";
 
@@ -35,7 +35,6 @@ export default function CompanyPage() {
   const company = data?.companies.find((c) => c.slug === slug);
   const { role } = useAuth();
   const editable = DEV_SNAPSHOT || canEdit(role);
-  const [sample] = useSample();
 
   return (
     <>
@@ -46,7 +45,7 @@ export default function CompanyPage() {
         description={`${label}${company?.description ? ` · ${company.description}` : ""}`}
         actions={
           <>
-            {editable && company && !sample && (
+            {editable && company && (
               <Link
                 to={`/entry?c=${company.slug}&m=${range.to.slice(0, 7)}`}
                 className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand-700 px-4 text-sm font-medium text-mist-50 shadow-level-1 hover:bg-brand-700/90"

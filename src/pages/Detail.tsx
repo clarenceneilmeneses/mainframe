@@ -1,7 +1,7 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, SearchX } from "lucide-react";
 import { monthsIn, scorecardFor, shortName, useBoard, type BoardData, type Company, type Range } from "../lib/board";
-import { findHeadline } from "../lib/sample";
+import { findHeadline } from "../lib/headlines";
 import { EmptyState, PageHeader, Tabs } from "../components/ui";
 import { BoardGate, rangeLabel, useRange, useWithPeriod } from "../components/board-bits";
 import { CategoryView, ScoreView } from "../components/Drilldown";

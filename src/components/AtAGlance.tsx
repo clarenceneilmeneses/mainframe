@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { format, parseISO, subYears } from "date-fns";
 import { ChevronRight } from "lucide-react";
 import { monthsEnding, monthsIn, previousRange, thisMonth, type BoardData, type Range } from "../lib/board";
-import { HEADLINES, headlineBreakdowns, headlineMonth, headlineValue, type BusinessHeadlines, type HeadlineDef } from "../lib/sample";
+import { HEADLINES, headlineBreakdowns, headlineMonth, headlineValue, type BusinessHeadlines, type HeadlineDef } from "../lib/headlines";
 import { unitValue } from "../lib/format";
 import { cn } from "../lib/utils";
 import { Card, Tabs } from "./ui";
@@ -15,9 +15,9 @@ import { BookNotes, SourceBadge } from "./SourceBadge";
 
 /*
  * "At a glance": each business's top four numbers, for reading on a phone.
- * Tap a number for its charts and breakdowns (FigureDetail). The figures are
- * samples until each business sends its own four (src/lib/sample.ts); the
- * badge says so.
+ * Tap a number for its charts and breakdowns (FigureDetail). The figures come
+ * from each business's own books (src/lib/books.ts); a month without them
+ * stays empty.
  */
 
 const SEGMENT = ["bg-brand-800", "bg-brand-600", "bg-brand-300", "bg-brand-200"];

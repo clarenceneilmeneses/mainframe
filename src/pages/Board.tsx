@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDownRight, ArrowRight, ArrowUpRight, CheckCircle2, CircleHelp, ClipboardPen, FlaskConical } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, CheckCircle2, CircleHelp, ClipboardPen } from "lucide-react";
 import { companyScore, DEV_SNAPSHOT, monthsIn, previousRange, scorecardFor, thisMonth, trendMonths, type BoardData, type Company, type Range } from "../lib/board";
 import { statusOf, type CategoryResult, type MeasureResult } from "../lib/scoring";
 import { unitValue } from "../lib/format";
@@ -15,7 +15,6 @@ import { CompanyLogo } from "../components/CompanyLogo";
 import { AtAGlance } from "../components/AtAGlance";
 import { GroupCharts } from "../components/GroupCharts";
 import { ExecutiveBanner, bannerButton } from "../components/ExecutiveBanner";
-import { useSample } from "../lib/sample";
 import { groupKpis, type BusinessKpis } from "../lib/group-kpi";
 import { figureSource } from "../components/SourceBadge";
 
@@ -35,12 +34,9 @@ const dot = { on: "bg-good", watch: "bg-watch", off: "bg-off", none: "bg-mist-30
  */
 export default function Board() {
   const { range, label, months } = useRange();
-  const { session, role } = useAuth();
+  const { role } = useAuth();
   const editable = DEV_SNAPSHOT || canEdit(role);
-  // Viewing needs no sign-in; only the people who record results ever sign in, so only they get the real/sample switch.
-  const member = DEV_SNAPSHOT || Boolean(session);
   const [howOpen, setHowOpen] = useState(false);
-  const [sample, setSample] = useSample();
 
   return (
     <>
@@ -52,18 +48,7 @@ export default function Board() {
             <button type="button" className={bannerButton} onClick={() => setHowOpen(true)}>
               <CircleHelp className="size-4" /> How it's scored
             </button>
-            {member && (
-            <button
-              type="button"
-              className={bannerButton}
-              onClick={() => setSample(!sample)}
-              aria-pressed={sample}
-              title="Fill the whole board with made-up results, to see how it reads with every business reporting"
-            >
-              <FlaskConical className="size-4" /> {sample ? "Show real results" : "Show sample board"}
-            </button>
-            )}
-            {editable && !sample && (
+            {editable && (
               <Link
                 to={`/entry?m=${range.to.slice(0, 7)}`}
                 className="inline-flex h-9 items-center gap-2 rounded-xl bg-white px-3.5 text-[13px] font-medium text-navy shadow-level-1 hover:bg-white/90"

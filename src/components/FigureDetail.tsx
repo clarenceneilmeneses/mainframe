@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { format, parseISO, startOfYear, subYears } from "date-fns";
 import { monthsEnding, monthsIn, previousRange, useBoard, type Range } from "../lib/board";
-import { headlineBreakdowns, headlineMonth, headlineValue, type BusinessHeadlines, type HeadlineDef } from "../lib/sample";
+import { headlineBreakdowns, headlineMonth, headlineValue, type BusinessHeadlines, type HeadlineDef } from "../lib/headlines";
 import { unitValue } from "../lib/format";
 import { cn } from "../lib/utils";
 import { rangeNoun, useRange, useWithPeriod } from "./board-bits";

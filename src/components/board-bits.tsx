@@ -2,11 +2,11 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { addMonths, format, parseISO, startOfMonth, startOfQuarter, startOfYear, subMonths, subQuarters, subYears, endOfQuarter } from "date-fns";
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Database, Lock } from "lucide-react";
-import { dataSpan, defaultPeriod, monthsIn, PrivateBoardError, shiftRange, useBoard, type BoardData, type Range } from "../lib/board";
+import { dataSpan, defaultRange, monthsIn, PrivateBoardError, shiftRange, useBoard, type BoardData, type Range } from "../lib/board";
 import { isMissingSchema, errorMessage } from "../lib/supabase";
 import { cn } from "../lib/utils";
 import { bookSpan } from "../lib/books";
-import { HEADLINES } from "../lib/sample";
+import { HEADLINES } from "../lib/headlines";
 
 const BOOKED = HEADLINES.map((b) => b.slug);
 import { EmptyState, ErrorBox, Spinner } from "./ui";
@@ -93,8 +93,7 @@ export function useRange() {
   } else if (okYm(m)) {
     range = { from: `${m}-01`, to: `${m}-01` };
   } else {
-    const d = defaultPeriod(data);
-    range = { from: d, to: d };
+    range = defaultRange(data);
   }
 
   const write = (fn: (next: URLSearchParams) => void) =>

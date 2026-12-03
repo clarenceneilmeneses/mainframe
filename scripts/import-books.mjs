@@ -1,9 +1,14 @@
 #!/usr/bin/env node
 /*
- * Reads the businesses' own income-statement workbooks and writes the monthly
- * figures the board shows (src/lib/books.json).
+ * Reads the businesses' own income-statement workbooks into the monthly
+ * figures the board shows, and saves them to the database (company_books,
+ * supabase/04_books.sql), never into the site's code: these are real books.
  *
- *   node scripts/import-books.mjs --builders "<ALM … 2025.xlsx>" --opc "<NAM Trading IS … 2025.xlsx>" --alm "<ASCOM_Income Statement … 2025.xlsx>"
+ *   node scripts/import-books.mjs --builders "<ALM … 2025.xlsx>" --opc "<NAM Trading IS … 2025.xlsx>" --alm "<ASCOM_Income Statement … 2025.xlsx>" [--write] [--out data/books.json]
+ *
+ * Without --write it only prints the yearly totals (a dry run). --write saves
+ * them with SUPABASE_SECRET_KEY from .env.local. --out also writes a local
+ * copy (keep it out of git; data/ is ignored), e.g. for the dev snapshot.
  *
  * The workbooks keep the old owners' names: the file called "ALM" is NAM
  * Builders, the one called "ASCOM" is ALM Management, "NAM Trading" is NAM OPC.
@@ -23,7 +28,7 @@
  * (e.g. another project's node_modules/xlsx) or `npm i --no-save xlsx`.
  */
 import { createRequire } from "node:module";
-import { writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
@@ -263,6 +268,7 @@ function opc(file) {
 function alm(file) {
   const out = {};
   for (const [sheet, year] of [
+    ["IS-2023", 2023],
     ["IS-2024", 2024],
     ["IS-2025", 2025],
   ]) {
@@ -310,7 +316,6 @@ function alm(file) {
 }
 
 const books = {
-  source: "The businesses' own income statements, December 2025 workbooks",
   businesses: {
     "nam-builders": {
       file: path.basename(args.builders),
@@ -345,9 +350,6 @@ const books = {
   },
 };
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const dest = path.join(here, "..", "src", "lib", "books.json");
-writeFileSync(dest, JSON.stringify(books, null, 1) + "\n");
 
 for (const [slug, b] of Object.entries(books.businesses)) {
   const ms = Object.entries(b.months);
@@ -363,4 +365,32 @@ for (const [slug, b] of Object.entries(books.businesses)) {
   }
   console.log(slug, by);
 }
-console.log("wrote", path.relative(process.cwd(), dest));
+
+if (args.out) {
+  writeFileSync(args.out, JSON.stringify(books.businesses, null, 1) + "\n");
+  console.log("wrote", args.out);
+}
+
+if (process.argv.includes("--write")) {
+  const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const envFile = path.join(root, ".env.local");
+  if (existsSync(envFile))
+    for (const line of readFileSync(envFile, "utf8").split(/\r?\n/)) {
+      const m = line.match(/^([A-Z0-9_]+)=(.*)$/);
+      if (m && !(m[1] in process.env)) process.env[m[1]] = m[2].trim();
+    }
+  const url = process.env.VITE_SUPABASE_URL;
+  const key = process.env.SUPABASE_SECRET_KEY;
+  if (!url || !key) throw new Error("--write needs VITE_SUPABASE_URL and SUPABASE_SECRET_KEY in .env.local");
+  const rows = Object.entries(books.businesses).map(([company_slug, data]) => ({ company_slug, data, updated_at: new Date().toISOString() }));
+  const res = await fetch(`${url}/rest/v1/company_books?on_conflict=company_slug`, {
+    method: "POST",
+    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" },
+    body: JSON.stringify(rows),
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(/company_books/.test(text) ? `No company_books table yet: run supabase/04_books.sql first. (${res.status})` : `${res.status} ${text}`);
+  }
+  console.log(`saved ${rows.length} businesses to company_books`);
+} else console.log("dry run: add --write to save to the database");

@@ -16,7 +16,10 @@ import {
   type Biz,
   type Measure,
 } from "../lib/analytics";
-import { HISTORY_START } from "../lib/sample";
+import { allSpan } from "../lib/books";
+
+/** The first month any business has figures for. */
+const historyStart = () => allSpan()?.first ?? "2023-01-01";
 import { useRange, useWithPeriod } from "./board-bits";
 import { figureSource } from "./SourceBadge";
 import { ChartCard, Donut, Lines, RankBars, StackedMonths } from "./charts";
@@ -40,7 +43,7 @@ import {
  * The four businesses together, on the board. Every chart has its own
  * Filters, made for what that chart shows, and drills down inside itself:
  * business › customer › product line, a month into its split, a year into
- * its months. Sample figures from src/lib/analytics.ts.
+ * its months. Figures from the businesses' books (src/lib/analytics.ts).
  */
 
 const amount = (months: string[], measure: Measure, f: { biz?: string; customer?: string; line?: string; customers?: string[]; lines?: string[] } = {}) =>
@@ -74,7 +77,7 @@ function hierarchy(o: ChartOptions, months: string[], path: Step[]) {
   if (!at || !b)
     return {
       level: "Business",
-      rows: shownBiz(o).map((x) => ({ key: x.slug, label: x.name, value: amount(months, o.measure, { biz: x.slug }), color: x.color })),
+      rows: shownBiz(o).filter((x) => facts(months, { biz: x.slug }).length).map((x) => ({ key: x.slug, label: x.name, value: amount(months, o.measure, { biz: x.slug }), color: x.color })),
     };
   if (!at.customer)
     return {
@@ -276,7 +279,7 @@ function ThisYear({ range }: { range: Range }) {
   const each = opts.pick("lines") === "each";
   const bs = buckets(lastNMonths(range.to, o.window), opts.pick("group"));
   const sumShown = (ms: string[]) => shownBiz(o).reduce((a, b) => a + amount(ms, o.measure, { biz: b.slug }), 0);
-  const lastOf = (ms: string[]) => (ms.some((m) => yearAgo(m) < HISTORY_START) ? null : sumShown(ms.map(yearAgo)));
+  const lastOf = (ms: string[]) => (ms.some((m) => yearAgo(m) < historyStart()) ? null : sumShown(ms.map(yearAgo)));
   const data = bs.map((bk) => {
     const row: Record<string, number | string | null> = { period: bk.period, label: o.window > 12 && bk.months.length === 1 ? format(parseISO(bk.period), "MMM yy") : bk.label };
     if (each) shownBiz(o).forEach((b) => (row[b.slug] = amount(bk.months, o.measure, { biz: b.slug })));
@@ -396,7 +399,7 @@ function Ranked({ range }: { range: Range }) {
 function years(span: string) {
   const now = thisMonth();
   const last = Number(now.slice(0, 4));
-  const first = span === "3" ? last - 2 : Number(HISTORY_START.slice(0, 4));
+  const first = span === "3" ? last - 2 : Number(historyStart().slice(0, 4));
   const list = Array.from({ length: last - first + 1 }, (_, i) => first + i);
   const monthsOf = (y: number) => monthsIn({ from: `${y}-01-01`, to: y === last ? now : `${y}-12-01` });
   const labelOf = (y: number) => (y === last ? `${y} so far` : String(y));
@@ -411,7 +414,7 @@ const YEAR_SECTIONS = (growth: boolean) => [
     { value: "total", label: "One total" },
   ]),
   F.choice("years", "Years", [
-    { value: "all", label: `Since ${HISTORY_START.slice(0, 4)}` },
+    { value: "all", label: `Since ${historyStart().slice(0, 4)}` },
     { value: "3", label: "Last 3" },
   ]),
   ...(growth
@@ -444,7 +447,7 @@ function useYearly(measure: Measure) {
   // Growth compares like with like: this year's finished months against the same months last year.
   const growthOf = (yr: number, key: string) => {
     const ms = y.monthsOf(yr).filter((m) => m < thisMonth());
-    if (!ms.length || ms.some((m) => yearAgo(m) < HISTORY_START)) return null;
+    if (!ms.length || ms.some((m) => yearAgo(m) < historyStart())) return null;
     const before = valueOf(ms.map(yearAgo), key);
     const now = valueOf(ms, key);
     return before && now != null ? ((now - before) / Math.abs(before)) * 100 : null;

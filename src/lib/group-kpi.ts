@@ -1,4 +1,4 @@
-import { GROUP_CODES, HEADLINES, headlineTarget, headlineValue, type BusinessHeadlines, type HeadlineDef } from "./sample";
+import { GROUP_CODES, HEADLINES, headlineTarget, headlineValue, type BusinessHeadlines, type HeadlineDef } from "./headlines";
 
 /*
  * The group score, as the CEO set it on 2026-12-03: every business carries

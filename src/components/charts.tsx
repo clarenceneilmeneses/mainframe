@@ -525,7 +525,7 @@ export function Lines({
   const vals = data.flatMap((d) => series.map((s) => d[s.key])).filter((v): v is number => typeof v === "number");
   // Percentages sit near their range, and go below zero when something shrank (growth).
   const low = Math.min(...vals, reference?.value ?? 100);
-  const lo = unit === "pct" ? (low < 0 ? Math.floor(low - 2) : Math.max(0, Math.floor(low - 2))) : 0;
+  const lo = unit === "pct" ? (low < 0 ? Math.floor(low - 2) : Math.max(0, Math.floor(low - 2))) : Math.min(0, ...vals);
   const hi = unit === "pct" ? Math.min(100, Math.ceil(Math.max(...vals, reference?.value ?? 0) + 1)) : "auto";
   return (
     <div>

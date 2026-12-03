@@ -3,8 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { differenceInCalendarMonths, format, parseISO, startOfMonth, subMonths, addMonths } from "date-fns";
 import { supabase } from "./supabase";
 import { viewToken } from "./view-link";
-import { useSample, withSample } from "./sample";
-import STRUCTURE from "./board-structure.json";
+import { allSpan, setBooks, slugsWithBooks, bookMonth } from "./books";
 import { compute, countsOf, FORMULAS } from "./formulas";
 import {
   pickScorecard,
@@ -39,6 +38,8 @@ export interface BoardData {
   measures: MeasureDef[];
   companyMeasures: CompanyMeasure[];
   actuals: Actual[];
+  /** Each business's books (supabase/04_books.sql), by slug; empty on a database from before it. */
+  books?: Record<string, unknown>;
 }
 
 /** A span of whole months, both ends inclusive, as "yyyy-MM-01". A single month has from === to. */
@@ -54,17 +55,12 @@ export const BOARD_KEY = ["board"] as const;
 
 export class PrivateBoardError extends Error {}
 
-async function fetchBoard(sample: boolean): Promise<BoardData> {
+async function fetchBoard(): Promise<BoardData> {
   if (DEV_SNAPSHOT) {
     const res = await fetch("/dev-snapshot.json");
     if (!res.ok) throw new Error("No dev snapshot. Run: npm run sync:nam -- --snapshot");
     return normalise((await res.json()) as BoardData);
   }
-  // Sample figures need only the scorecards and targets, which ship with the
-  // app (src/lib/board-structure.json, a copy of the live ones without any
-  // results). So the sample board opens at once: no sign-in, no link, no
-  // round trip, and no real figure leaves the database.
-  if (sample) return normalise({ ...(STRUCTURE as unknown as Omit<BoardData, "actuals">), actuals: [] });
   // One call for everything. Members read as themselves; anyone else needs the
   // private view link's token (supabase/02_view_links.sql).
   const { data, error } = await supabase.rpc("board_data", { p_token: viewToken() });
@@ -83,7 +79,7 @@ function normalise(raw: BoardData): BoardData {
       for (const k of keys) if (o[k] != null) (o as Record<keyof T, unknown>)[k] = Number(o[k]);
       return o;
     });
-  return {
+  const out: BoardData = {
     scorecards: raw.scorecards ?? [],
     companies: raw.companies,
     categories: num(raw.categories, ["weight", "sort"]),
@@ -93,7 +89,10 @@ function normalise(raw: BoardData): BoardData {
       quarter_targets: cm.quarter_targets ? cm.quarter_targets.map((t) => (t == null ? (null as unknown as number) : Number(t))) : null,
     })),
     actuals: num(raw.actuals, ["actual", "target"]),
+    books: raw.books ?? {},
   };
+  setBooks(out);
+  return out;
 }
 
 /** The scorecard a business is judged on, with just its categories and measures. */
@@ -141,15 +140,13 @@ export function headlineMeasure(data: BoardData, companyId: string): MeasureDef 
   );
 }
 
-/** The board as everyone sees it; with sample mode on, the real results are swapped for sample ones (src/lib/sample.ts). */
+/** The board as everyone sees it: real results and books only. */
 export function useBoard() {
-  const [sample] = useSample();
   return useQuery({
-    queryKey: [...BOARD_KEY, sample ? "sample" : "real"],
-    queryFn: () => fetchBoard(sample),
+    queryKey: [...BOARD_KEY, "real"],
+    queryFn: fetchBoard,
     staleTime: 60_000,
     retry: (n, e) => !(e instanceof PrivateBoardError) && n < 1,
-    select: sample ? withSample : undefined,
   });
 }
 
@@ -187,6 +184,29 @@ export function dataSpan(data: BoardData | undefined) {
  * The month still running is skipped while an earlier one exists, because ten
  * days of sales against a whole month's target reads as a collapse.
  */
+/**
+ * The period the board opens on: the newest year in which the most businesses
+ * have figures, as a whole year (to its last month with any). So it opens on a
+ * year everyone reported, not on one business's latest month.
+ */
+export function defaultRange(data: BoardData | undefined): Range {
+  const span = allSpan();
+  if (!span) {
+    const d = defaultPeriod(data);
+    return { from: d, to: d };
+  }
+  const now = thisMonth();
+  let best: { year: number; count: number } | null = null;
+  for (let y = Number(span.first.slice(0, 4)); y <= Number(span.last.slice(0, 4)); y++) {
+    const months = monthsIn({ from: `${y}-01-01`, to: `${y}-12-01` });
+    const count = slugsWithBooks().filter((s) => months.some((p) => bookMonth(s, p))).length;
+    if (!best || count >= best.count) best = { year: y, count };
+  }
+  const y = best!.year;
+  const months = monthsIn({ from: `${y}-01-01`, to: `${y}-12-01` }).filter((p) => p <= now && slugsWithBooks().some((s) => bookMonth(s, p)));
+  return { from: `${y}-01-01`, to: months[months.length - 1] ?? `${y}-12-01` };
+}
+
 export function defaultPeriod(data: BoardData | undefined) {
   const span = dataSpan(data);
   if (!span) return thisMonth();

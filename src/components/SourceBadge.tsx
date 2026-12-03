@@ -1,26 +1,27 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { HEADLINES } from "../lib/sample";
-import { bookOf, monthSource } from "../lib/books";
+import { HEADLINES } from "../lib/headlines";
+import { bookMonth, bookOf } from "../lib/books";
 import { cn } from "../lib/utils";
 
 /*
- * Says where the figures on screen come from: the businesses' own books
- * (src/lib/books.ts), the sample, or both, for the businesses and months shown.
+ * Says where the figures on screen come from: each business's own books
+ * (src/lib/books.ts), and which businesses have nothing for the months shown.
  */
 
 const ALL = HEADLINES.map((b) => b.slug);
 const nameOf = (slug: string) => HEADLINES.find((b) => b.slug === slug)?.name ?? slug;
 
 export function figureSource(months: string[], slugs: string[] = ALL) {
-  const real = slugs.filter((s) => months.some((p) => monthSource(s, p) === "books"));
-  const sample = slugs.filter((s) => months.some((p) => monthSource(s, p) === "sample"));
-  if (!real.length) return { kind: "sample" as const, label: "Sample figures", sentence: "Sample figures." };
-  if (!sample.length) return { kind: "books" as const, label: "From the books", sentence: "From each business's own income statement." };
-  const names = sample.filter((s) => !real.includes(s)).map(nameOf);
-  const partly = sample.filter((s) => real.includes(s)).length > 0;
-  const tail = [names.length ? `${names.join(" and ")} ${names.length > 1 ? "are" : "is"} sample` : "", partly ? "months after the books are sample" : ""].filter(Boolean).join("; ");
-  return { kind: "mixed" as const, label: "Books + sample", sentence: `From the businesses' income statements; ${tail}.` };
+  const real = slugs.filter((s) => months.some((p) => bookMonth(s, p)));
+  if (!real.length) return { kind: "none" as const, label: "No figures", sentence: "No figures for this period yet." };
+  const missing = slugs.filter((s) => !real.includes(s)).map(nameOf);
+  if (!missing.length) return { kind: "books" as const, label: "From the books", sentence: "From each business's own books." };
+  return {
+    kind: "partial" as const,
+    label: "From the books",
+    sentence: `From each business's own books; ${missing.join(" and ")} ${missing.length > 1 ? "have" : "has"} no figures for this period.`,
+  };
 }
 
 export function SourceBadge({ months, slugs, className }: { months: string[]; slugs?: string[]; className?: string }) {
@@ -30,7 +31,7 @@ export function SourceBadge({ months, slugs, className }: { months: string[]; sl
       title={s.sentence}
       className={cn(
         "rounded-full px-2.5 py-0.5 text-[11px] font-medium ring-1 ring-inset",
-        s.kind === "sample" ? "bg-watch-50 text-watch ring-watch/30" : "bg-brand-50 text-brand-700 ring-brand-200",
+        s.kind === "none" ? "bg-watch-50 text-watch ring-watch/30" : "bg-brand-50 text-brand-700 ring-brand-200",
         className,
       )}
     >
@@ -43,7 +44,7 @@ export function SourceBadge({ months, slugs, className }: { months: string[]; sl
 export function BookNotes({ slug, months, className }: { slug: string; months: string[]; className?: string }) {
   const [open, setOpen] = useState(false);
   const books = bookOf(slug);
-  if (!books || !months.some((p) => monthSource(slug, p) === "books")) return null;
+  if (!books || !books.notes.length || !months.some((p) => bookMonth(slug, p))) return null;
   return (
     <div className={cn("rounded-2xl border border-watch/30 bg-watch-50/60 px-4 py-3 text-sm", className)}>
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center gap-2 text-left">
