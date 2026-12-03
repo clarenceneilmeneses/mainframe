@@ -78,7 +78,7 @@ export function AtAGlance({ data, range }: { data: BoardData; range: Range }) {
         </ul>
       </Card>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
+      <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 2xl:grid-cols-4">
         {HEADLINES.map((b) => (
           <BusinessCard key={b.slug} b={b} data={data} range={range} months={months} before={before} vs={vs} running={running} />
         ))}
