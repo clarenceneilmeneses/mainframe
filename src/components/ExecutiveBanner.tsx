@@ -42,12 +42,8 @@ export function ExecutiveBanner({ range, period, actions }: { range: Range; peri
 
   return (
     <header className="relative mb-6 overflow-hidden rounded-3xl bg-navy text-white shadow-level-2">
-      {/* Depth: a lit corner, a fine grid, and the NAM mark as a watermark. */}
+      {/* Depth: a lit corner and the NAM mark as a watermark. */}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_0%_0%,oklch(0.46_0.13_255/0.75),transparent_60%)]" aria-hidden />
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(white_1px,transparent_1px),linear-gradient(90deg,white_1px,transparent_1px)] [background-size:32px_32px] [mask-image:linear-gradient(90deg,transparent,black_70%)]"
-        aria-hidden
-      />
       <img
         src="/nam-mark.svg"
         alt=""
