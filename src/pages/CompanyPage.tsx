@@ -26,6 +26,7 @@ import { AmountVsTarget, AttainmentBar, ScoreRing, ScoreTrend, WeightVsEarned } 
 import { BusinessOverview } from "../components/AtAGlance";
 import { HEADLINES, useSample } from "../lib/sample";
 import { BusinessCharts } from "../components/BusinessCharts";
+import { CompanyLogo } from "../components/CompanyLogo";
 
 export default function CompanyPage() {
   const { slug } = useParams();
@@ -41,6 +42,7 @@ export default function CompanyPage() {
       <PageHeader
         eyebrow="Scorecard"
         title={company?.name ?? "Business"}
+        logo={company ? <CompanyLogo slug={company.slug} name={company.name} className="size-16 shadow-level-1 sm:size-[72px]" /> : undefined}
         description={`${label}${company?.description ? ` · ${company.description}` : ""}`}
         actions={
           <>

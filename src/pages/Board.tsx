@@ -11,7 +11,7 @@ import { BoardGate, rangeNoun, useRange, useWithPeriod } from "../components/boa
 import { useDrill } from "../components/Drilldown";
 import { HowItScoresSteps } from "../components/HowItScores";
 import { ScoreRing, Sparkbars } from "../components/viz";
-import { companyIcon } from "../components/Layout";
+import { CompanyLogo } from "../components/CompanyLogo";
 import { AtAGlance } from "../components/AtAGlance";
 import { GroupCharts } from "../components/GroupCharts";
 import { useSample } from "../lib/sample";
@@ -181,7 +181,10 @@ function BusinessPie({ x, data }: { x: BusinessKpis; data: BoardData }) {
   return (
     <Link to={withPeriod(`/c/${x.b.slug}`)} className={tileBtn}>
       <Card className="lift flex h-full flex-col items-center gap-2 p-4 text-center transition-shadow hover:shadow-level-3">
-        <p className="w-full truncate text-sm font-medium text-ink">{company?.name ?? x.b.name}</p>
+        <span className="flex w-full min-w-0 items-center justify-center gap-2">
+          <CompanyLogo slug={x.b.slug} name={company?.name ?? x.b.name} className="size-6" />
+          <span className="truncate text-sm font-medium text-ink">{company?.name ?? x.b.name}</span>
+        </span>
         <ScoreRing score={x.score} status={statusOf(x.score)} size={76} stroke={8} />
         <ul className="w-full space-y-0.5 text-[11px]">
           {x.kpis.map((k) => (
@@ -314,14 +317,11 @@ function Matrix({ data, rows, range }: { data: BoardData; rows: Row[]; range: Ra
         </div>
         <ul className="divide-y divide-mist-200">
           {rows.map(({ company, s, prev }) => {
-            const Icon = companyIcon(data.companies, company.id);
             return (
               <li key={company.id} className="grid grid-cols-[210px_132px_1fr] items-start">
                 <div className="px-5 py-4">
                   <Link to={withPeriod(`/c/${company.slug}`)} className="group flex items-center gap-2.5">
-                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700">
-                      <Icon className="size-4" />
-                    </span>
+                    <CompanyLogo slug={company.slug} name={company.name} className="size-9" />
                     <span className="min-w-0">
                       <span className="block truncate font-medium text-ink group-hover:text-brand-700 group-hover:underline">{company.name}</span>
                       <span className="block truncate text-xs text-ink-muted">{scorecardFor(data, company.id).scorecard?.name ?? "KPI scorecard"}</span>
@@ -352,9 +352,12 @@ function Matrix({ data, rows, range }: { data: BoardData; rows: Row[]; range: Ra
         {rows.map(({ company, s }) => (
           <li key={company.id} className="px-4 py-4">
             <Link to={withPeriod(`/c/${company.slug}`)} className="mb-3 flex items-center justify-between gap-3">
-              <span className="min-w-0">
-                <span className="block truncate font-medium text-ink">{company.name}</span>
-                <span className="block text-xs text-ink-muted">{kpisOf(s).length} KPIs</span>
+              <span className="flex min-w-0 items-center gap-2.5">
+                <CompanyLogo slug={company.slug} name={company.name} className="size-8" />
+                <span className="min-w-0">
+                  <span className="block truncate font-medium text-ink">{company.name}</span>
+                  <span className="block text-xs text-ink-muted">{kpisOf(s).length} KPIs</span>
+                </span>
               </span>
               <span className="flex shrink-0 items-center gap-1.5">
                 <span className={cn("size-2 rounded-full", dot[s.status])} aria-hidden />

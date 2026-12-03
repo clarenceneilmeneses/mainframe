@@ -23,6 +23,7 @@ import { cn } from "../lib/utils";
 import { PeriodPicker, useWithPeriod } from "./board-bits";
 import { useSample } from "../lib/sample";
 import { LegacyDetailLinks } from "./Drilldown";
+import { logoIcon } from "./CompanyLogo";
 
 /**
  * The frame, after Malaya OBS: a floating white sidebar with foldable groups,
@@ -33,7 +34,7 @@ import { LegacyDetailLinks } from "./Drilldown";
 interface Tab {
   to: string;
   label: string;
-  icon: LucideIcon;
+  icon: LucideIcon | ReturnType<typeof logoIcon>;
 }
 
 // Fourth: ALM Management, a manpower business.
@@ -43,10 +44,15 @@ const PILL = ["/", "/scorecard", "/guide"];
 const COLLAPSE_KEY = "mainframe:sidebar-collapsed";
 const GROUPS_KEY = "mainframe:nav-folded";
 
+/** A business's logo as a menu icon; the old line icons only for a business with no logo file. */
 export function companyIcon(companies: Company[] | undefined, id: string) {
   const i = companies?.findIndex((c) => c.id === id) ?? 0;
-  return COMPANY_ICONS[Math.max(0, i) % COMPANY_ICONS.length];
+  const c = companies?.[i];
+  return c && HAS_LOGO.has(c.slug) ? logoIcon(c.slug) : COMPANY_ICONS[Math.max(0, i) % COMPANY_ICONS.length];
 }
+
+/** The businesses with a file in public/logos. */
+const HAS_LOGO = new Set(["nam-builders", "nam-supply", "nam-trading", "alm-management"]);
 
 function useNav(): { label: string; tabs: Tab[] }[] {
   const { data } = useBoard();
@@ -58,7 +64,7 @@ function useNav(): { label: string; tabs: Tab[] }[] {
       tabs: (data?.companies ?? []).map((c, i) => ({
         to: `/c/${c.slug}`,
         label: c.name,
-        icon: COMPANY_ICONS[i % COMPANY_ICONS.length],
+        icon: HAS_LOGO.has(c.slug) ? logoIcon(c.slug) : COMPANY_ICONS[i % COMPANY_ICONS.length],
       })),
     },
     {

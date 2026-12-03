@@ -411,18 +411,24 @@ export function PageHeader({
   eyebrow,
   description,
   actions,
+  logo,
 }: {
   title: string;
   eyebrow?: string;
   description?: ReactNode;
   actions?: ReactNode;
+  /** A business's logo, shown big beside the title. */
+  logo?: ReactNode;
 }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        {eyebrow && <p className="eyebrow mb-1">{eyebrow}</p>}
-        <h1 className="font-display text-2xl font-medium text-ink sm:text-[28px]">{title}</h1>
-        {description && <p className="mt-1 text-sm text-ink-muted">{description}</p>}
+      <div className="flex min-w-0 items-center gap-4">
+        {logo}
+        <div className="min-w-0">
+          {eyebrow && <p className="eyebrow mb-1">{eyebrow}</p>}
+          <h1 className="font-display text-2xl font-medium text-ink sm:text-[28px]">{title}</h1>
+          {description && <p className="mt-1 text-sm text-ink-muted">{description}</p>}
+        </div>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>

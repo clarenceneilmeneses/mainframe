@@ -9,7 +9,7 @@ import { cn } from "../lib/utils";
 import { Card, Tabs } from "./ui";
 import { BreakdownBars, ThisYearVsLast } from "./viz";
 import { rangeLabel, rangeNoun, useRange, useWithPeriod } from "./board-bits";
-import { companyIcon } from "./Layout";
+import { CompanyLogo } from "./CompanyLogo";
 import { useFigure } from "./FigureDetail";
 
 /*
@@ -109,12 +109,9 @@ export function BusinessCard({
 }) {
   const withPeriod = useWithPeriod();
   const company = data.companies.find((c) => c.slug === b.slug);
-  const Icon = companyIcon(data.companies, company?.id ?? "");
   const head = (
     <>
-      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700">
-        <Icon className="size-4" />
-      </span>
+      <CompanyLogo slug={b.slug} name={company?.name ?? b.name} className="size-9" />
       <span className="min-w-0 flex-1 truncate font-medium text-ink">{company?.name ?? b.name}</span>
       {linked && company && <ChevronRight className="size-4 shrink-0 text-ink-muted" />}
     </>
