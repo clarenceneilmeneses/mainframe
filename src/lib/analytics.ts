@@ -118,6 +118,8 @@ export interface Fact {
   line: string;
   revenue: number;
   income: number;
+  /** Net income: gross income less the indirect costs, spread like gross income. */
+  net: number;
 }
 
 const defOf = (slug: string, code: string) => HEADLINES.find((h) => h.slug === slug)?.figures.find((f) => f.code === code) ?? null;
@@ -132,6 +134,8 @@ function factsFor(b: Biz, month: string): Fact[] {
   const incDef = defOf(b.slug, "gross_income");
   const rev = revDef ? headlineMonth(b.slug, revDef, month) : null;
   const inc = incDef ? headlineMonth(b.slug, incDef, month) : null;
+  const netDef = defOf(b.slug, "net_income");
+  const net = netDef ? headlineMonth(b.slug, netDef, month) : null;
   if (rev == null || inc == null) {
     factCache.set(key, []);
     return [];
@@ -147,14 +151,29 @@ function factsFor(b: Biz, month: string): Fact[] {
       const m = (0.75 + rand(`${b.slug}|mc|${customer}`) * 0.5) * (0.65 + rand(`${b.slug}|ml|${line}`) * 0.7);
       const income = revenue * m;
       rawIncome += income;
-      cells.push({ biz: b.slug, month, customer, line, revenue, income });
+      cells.push({ biz: b.slug, month, customer, line, revenue, income, net: 0 });
     }),
   );
   const scale = rawIncome ? inc / rawIncome : 0;
-  cells.forEach((c) => (c.income *= scale));
+  const netShare = inc && net != null ? net / inc : 0;
+  cells.forEach((c) => {
+    c.income *= scale;
+    c.net = c.income * netShare;
+  });
   factCache.set(key, cells);
   return cells;
 }
+
+/** What a money chart adds up: gross sales, gross income or net income. */
+export type Measure = "revenue" | "income" | "net";
+
+export const MEASURES: { value: Measure; label: string }[] = [
+  { value: "revenue", label: "Gross sales" },
+  { value: "income", label: "Gross income" },
+  { value: "net", label: "Net income" },
+];
+
+export const measureLabel = (m: Measure) => MEASURES.find((x) => x.value === m)?.label ?? m;
 
 export interface Filter {
   biz?: string | null;
@@ -175,12 +194,12 @@ export function facts(months: string[], f: Filter = {}): Fact[] {
   return out;
 }
 
-export function total(rows: Fact[], key: "revenue" | "income") {
+export function total(rows: Fact[], key: Measure) {
   return rows.reduce((a, r) => a + r[key], 0);
 }
 
 /** Adds up a measure by one dimension, biggest first, "Everything else" last. */
-export function sumBy(rows: Fact[], dim: "biz" | "customer" | "line", key: "revenue" | "income") {
+export function sumBy(rows: Fact[], dim: "biz" | "customer" | "line", key: Measure) {
   const m = new Map<string, number>();
   rows.forEach((r) => m.set(r[dim], (m.get(r[dim]) ?? 0) + r[key]));
   const list = [...m].map(([label, value]) => ({ label, value }));
@@ -195,7 +214,7 @@ export function topN(rows: { label: string; value: number }[], n = 8) {
 }
 
 /** A total, or null when the month has no figures (before the sample starts). */
-export function totalOrNull(rows: Fact[], key: "revenue" | "income") {
+export function totalOrNull(rows: Fact[], key: Measure) {
   return rows.length ? total(rows, key) : null;
 }
 
