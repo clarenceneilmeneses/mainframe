@@ -33,7 +33,7 @@ export function businessKpis(b: BusinessHeadlines, months: string[]): BusinessKp
     .filter((d): d is HeadlineDef => Boolean(d))
     .map((def) => {
       const actual = headlineValue(b.slug, def, months);
-      const target = headlineTarget(def, months);
+      const target = headlineTarget(def, months, b.slug);
       const pct = actual != null && target ? (actual / target) * 100 : null;
       return { def, actual, target, pct, scored: pct == null ? null : Math.min(100, Math.max(0, pct)) };
     });

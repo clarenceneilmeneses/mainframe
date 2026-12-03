@@ -18,6 +18,7 @@ import {
 } from "../lib/analytics";
 import { HISTORY_START } from "../lib/sample";
 import { useRange, useWithPeriod } from "./board-bits";
+import { figureSource } from "./SourceBadge";
 import { ChartCard, Donut, Lines, RankBars, StackedMonths } from "./charts";
 import {
   DataTable,
@@ -119,7 +120,7 @@ export function GroupCharts({ range }: { range: Range }) {
           The group in charts
         </h2>
         <p className="text-xs text-ink-muted">
-          Sample figures. Each chart has its own <b className="font-medium text-ink-soft">Filters</b>, made for what it shows. Tap a slice, bar or year to drill
+          {figureSource(monthsIn(range)).sentence} Each chart has its own <b className="font-medium text-ink-soft">Filters</b>, made for what it shows. Tap a slice, bar or year to drill
           down; the path above the chart steps back up.
         </p>
       </div>
@@ -433,14 +434,20 @@ function useYearly(measure: Measure) {
   const growth = opts.pick("as") === "growth" && year == null;
   const series =
     o.split === "total" ? [{ key: "total", label: "All shown", color: "#1d5ba4" }] : shownBiz(o).map((b) => ({ key: b.slug, label: b.name, color: b.color }));
+  // A business with no figures in a year (before its books start) gets a gap, not a zero.
   const valueOf = (ms: string[], key: string) =>
-    key === "total" ? shownBiz(o).reduce((a, b) => a + amount(ms, o.measure, { biz: b.slug }), 0) : amount(ms, o.measure, { biz: key });
+    key === "total"
+      ? shownBiz(o).reduce((a, b) => a + amount(ms, o.measure, { biz: b.slug }), 0)
+      : facts(ms, { biz: key }).length
+        ? amount(ms, o.measure, { biz: key })
+        : null;
   // Growth compares like with like: this year's finished months against the same months last year.
   const growthOf = (yr: number, key: string) => {
     const ms = y.monthsOf(yr).filter((m) => m < thisMonth());
     if (!ms.length || ms.some((m) => yearAgo(m) < HISTORY_START)) return null;
     const before = valueOf(ms.map(yearAgo), key);
-    return before ? ((valueOf(ms, key) - before) / Math.abs(before)) * 100 : null;
+    const now = valueOf(ms, key);
+    return before && now != null ? ((now - before) / Math.abs(before)) * 100 : null;
   };
   const rows =
     year == null
@@ -451,7 +458,7 @@ function useYearly(measure: Measure) {
         })
       : y.monthsOf(year).map((m) => {
           const r: Record<string, number | string> = { period: m, label: format(parseISO(m), "MMM") };
-          series.forEach((s) => (r[s.key] = valueOf([m], s.key)));
+          series.forEach((s) => (r[s.key] = valueOf([m], s.key) ?? 0));
           return r as { period: string; label: string } & Record<string, number>;
         });
   const pick = (p: string) => {

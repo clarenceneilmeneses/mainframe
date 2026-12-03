@@ -18,6 +18,7 @@ import {
   rand,
   weights,
 } from "./sample";
+import { bookMonth, monthSource, NOT_SPLIT } from "./books";
 
 /*
  * The analytics pages' sample figures: a small "cube" of revenue and income by
@@ -53,7 +54,7 @@ export const BIZ: Biz[] = [
     name: "NAM Builders",
     color: "#1d5ba4",
     revenueCode: "sales",
-    customerNoun: "Project",
+    customerNoun: "Client",
     lineNoun: "Type of work",
     customers: PROJECTS,
     lines: WORK_TYPES,
@@ -139,6 +140,22 @@ function factsFor(b: Biz, month: string): Fact[] {
   if (rev == null || inc == null) {
     factCache.set(key, []);
     return [];
+  }
+  // A month in the business's books: its real customers. The books don't split by line.
+  const book = monthSource(b.slug, month) === "books" ? bookMonth(b.slug, month) : null;
+  if (book) {
+    const cells: Fact[] = Object.entries(book.customers).map(([customer, c]) => ({
+      biz: b.slug,
+      month,
+      customer,
+      line: NOT_SPLIT,
+      revenue: c.revenue,
+      income: c.income,
+      // Net income spread like gross income, so the customers add up to the month's net.
+      net: inc ? ((net ?? 0) * c.income) / inc : 0,
+    }));
+    factCache.set(key, cells);
+    return cells;
   }
   const wc = weights(`${b.slug}|an|cust`, b.customers, [month]);
   const wl = weights(`${b.slug}|an|line`, b.lines, [month]);
@@ -391,6 +408,15 @@ export function projects(month: string): Project[] {
 export function headcount(month: string) {
   const def = defOf("alm-management", "headcount");
   const total = def ? (headlineMonth("alm-management", def, month) ?? 0) : 0;
+  const book = monthSource("alm-management", month) === "books" ? bookMonth("alm-management", month) : null;
+  if (book?.headcount_by_client) {
+    const rows = Object.entries(book.headcount_by_client)
+      .map(([label, value]) => ({ label, value: Math.round(value) }))
+      .filter((r) => r.value > 0)
+      .sort((a, b) => b.value - a.value);
+    const rest = rows.slice(5).reduce((a, r) => a + r.value, 0);
+    return { total, byRole: [{ label: NOT_SPLIT, value: total }], bySite: rest ? [...rows.slice(0, 5), { label: "Other sites", value: rest }] : rows.slice(0, 5) };
+  }
   const wr = weights("alm|hc|role", ROLES, [month]);
   const ws = weights("alm|hc|site", SITES, [month]);
   return {

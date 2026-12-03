@@ -32,6 +32,7 @@ import { COST_TYPES, OWED_AGE, PIPE_STAGES, PROJECT_STAGES, ROLES } from "../lib
 import { compactMoney, money } from "../lib/format";
 import { cn } from "../lib/utils";
 import { useRange } from "./board-bits";
+import { figureSource } from "./SourceBadge";
 import { StatusBadge } from "./ui";
 import { ThisYearVsLast } from "./viz";
 import {
@@ -89,6 +90,7 @@ function Row({ children, wide = "even" }: { children: ReactNode; wide?: "even" |
 }
 
 export function BusinessCharts({ slug }: { slug: string }) {
+  const { range } = useRange();
   const b = bizBySlug(slug);
   if (!b) return null;
   return (
@@ -96,7 +98,7 @@ export function BusinessCharts({ slug }: { slug: string }) {
       <div>
         <h2 className="font-display text-xl font-medium text-ink">The numbers behind it</h2>
         <p className="mt-1 mb-3 text-sm text-ink-muted">
-          Sample figures. Tap any slice, bar, month or cell to drill in; every chart below follows.
+          {figureSource(monthsIn(range), [slug]).sentence} Tap any slice, bar, month or cell to drill in; every chart below follows.
         </p>
         <FilterBar biz={b} noBusiness />
       </div>

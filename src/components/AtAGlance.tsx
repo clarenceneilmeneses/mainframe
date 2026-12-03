@@ -11,6 +11,7 @@ import { BreakdownBars, ThisYearVsLast } from "./viz";
 import { rangeLabel, rangeNoun, useRange, useWithPeriod } from "./board-bits";
 import { CompanyLogo } from "./CompanyLogo";
 import { useFigure } from "./FigureDetail";
+import { BookNotes, SourceBadge } from "./SourceBadge";
 
 /*
  * "At a glance": each business's top four numbers, for reading on a phone.
@@ -34,6 +35,8 @@ export function AtAGlance({ data, range }: { data: BoardData; range: Range }) {
     return { b, now: def ? headlineValue(b.slug, def, months) : null, prev: def ? headlineValue(b.slug, def, lastYear) : null };
   });
   const total = incomes.reduce((a, x) => a + (x.now ?? 0), 0);
+  // The bar shows each business's share of the group's profit, so a business at a loss gets no slice.
+  const profit = incomes.reduce((a, x) => a + Math.max(0, x.now ?? 0), 0);
   const totalPrev = incomes.reduce((a, x) => a + (x.prev ?? 0), 0);
 
   return (
@@ -42,12 +45,7 @@ export function AtAGlance({ data, range }: { data: BoardData; range: Range }) {
         <h2 id="glance-title" className="font-display text-lg font-medium text-ink">
           At a glance
         </h2>
-        <span
-          className="rounded-full bg-watch-50 px-2.5 py-0.5 text-[11px] font-medium text-watch ring-1 ring-watch/30 ring-inset"
-          title="Made-up figures to show the layout. Each business's real top four replace them."
-        >
-          Sample figures
-        </span>
+        <SourceBadge months={months} />
         <p className="w-full text-xs text-ink-muted">
           Each business's top numbers for {rangeLabel(range)}
           {running ? " (month to date)" : ""}, against {vs}. Tap a number for its charts and breakdowns.
@@ -64,7 +62,7 @@ export function AtAGlance({ data, range }: { data: BoardData; range: Range }) {
         </div>
         <div className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-mist-100" aria-hidden>
           {incomes.map(({ b, now }, i) => (
-            <span key={b.slug} className={cn("h-full", SEGMENT[i % SEGMENT.length], i > 0 && "border-l-2 border-white")} style={{ width: `${total ? ((now ?? 0) / total) * 100 : 0}%` }} />
+            <span key={b.slug} className={cn("h-full", SEGMENT[i % SEGMENT.length], i > 0 && "border-l-2 border-white")} style={{ width: `${profit ? (Math.max(0, now ?? 0) / profit) * 100 : 0}%` }} />
           ))}
         </div>
         <ul className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs sm:grid-cols-4">
@@ -194,7 +192,8 @@ function Change({
   compact?: boolean;
 }) {
   if (now == null || before == null || before === 0) return <span className="text-[11px] text-ink-muted">—</span>;
-  const diff = def.unit === "pct" ? now - before : ((now - before) / before) * 100;
+  // Against the size of the period before, so a smaller loss reads as up.
+  const diff = def.unit === "pct" ? now - before : ((now - before) / Math.abs(before)) * 100;
   const flat = Math.abs(diff) < 0.5;
   const text = def.unit === "pct" ? `${Math.abs(diff).toFixed(1)} pts` : `${Math.abs(diff).toFixed(0)}%`;
   return (
@@ -254,9 +253,10 @@ export function BusinessOverview({ b, data, range }: { b: BusinessHeadlines; dat
         <h2 id="overview-title" className="font-display text-lg font-medium text-ink">
           Top numbers
         </h2>
-        <span className="rounded-full bg-watch-50 px-2.5 py-0.5 text-[11px] font-medium text-watch ring-1 ring-watch/30 ring-inset">Sample figures</span>
+        <SourceBadge months={months} slugs={[b.slug]} />
         <p className="w-full text-xs text-ink-muted">Tap a number for everything behind it.</p>
       </div>
+      <BookNotes slug={b.slug} months={months} />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <BusinessCard
           b={b}

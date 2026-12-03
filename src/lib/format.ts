@@ -8,11 +8,13 @@ export function money(n: number | null | undefined) {
   return peso.format(Number.isFinite(v) ? v : 0);
 }
 
+/** ₱1.17M, ₱607k; a loss reads −₱607k. */
 export function compactMoney(n: number) {
   const abs = Math.abs(n);
-  if (abs >= 1_000_000) return `₱${(n / 1_000_000).toFixed(abs >= 10_000_000 ? 1 : 2)}M`;
-  if (abs >= 1_000) return `₱${(n / 1_000).toFixed(abs >= 10_000 ? 0 : 1)}k`;
-  return `₱${Math.round(n)}`;
+  const sign = n < 0 && Math.round(abs) > 0 ? "−" : "";
+  if (abs >= 1_000_000) return `${sign}₱${(abs / 1_000_000).toFixed(abs >= 10_000_000 ? 1 : 2)}M`;
+  if (abs >= 1_000) return `${sign}₱${(abs / 1_000).toFixed(abs >= 10_000 ? 0 : 1)}k`;
+  return `${sign}₱${Math.round(abs)}`;
 }
 
 /** A measure's value in its own unit: ₱1.17M, 95.1%, 3.2×, 4.6 / 5. */

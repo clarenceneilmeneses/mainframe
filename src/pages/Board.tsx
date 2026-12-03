@@ -17,6 +17,7 @@ import { GroupCharts } from "../components/GroupCharts";
 import { ExecutiveBanner, bannerButton } from "../components/ExecutiveBanner";
 import { useSample } from "../lib/sample";
 import { groupKpis, type BusinessKpis } from "../lib/group-kpi";
+import { figureSource } from "../components/SourceBadge";
 
 const tint = {
   on: "bg-good-50 hover:ring-good/40",
@@ -111,7 +112,7 @@ function Body({ data, range }: { data: BoardData; range: Range }) {
           <h2 id="kpi-target" className="font-display text-lg font-medium text-ink">
             KPI target
           </h2>
-          <p className="text-xs text-ink-muted">Gross sales, gross income and net income against target: 4 businesses × 3 = 12 KPIs. Sample figures.</p>
+          <p className="text-xs text-ink-muted">Gross sales, gross income and net income against target: 4 businesses × 3 = 12 KPIs. {figureSource(monthsIn(range)).sentence}</p>
         </div>
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
           <button type="button" onClick={() => setGroupOpen(true)} className={cn(tileBtn, "col-span-2 lg:col-span-1")}>

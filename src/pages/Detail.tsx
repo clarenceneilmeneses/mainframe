@@ -1,11 +1,12 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, SearchX } from "lucide-react";
-import { scorecardFor, shortName, useBoard, type BoardData, type Company, type Range } from "../lib/board";
+import { monthsIn, scorecardFor, shortName, useBoard, type BoardData, type Company, type Range } from "../lib/board";
 import { findHeadline } from "../lib/sample";
 import { EmptyState, PageHeader, Tabs } from "../components/ui";
 import { BoardGate, rangeLabel, useRange, useWithPeriod } from "../components/board-bits";
 import { CategoryView, ScoreView } from "../components/Drilldown";
 import { FigureView } from "../components/FigureDetail";
+import { BookNotes, SourceBadge } from "../components/SourceBadge";
 
 /*
  * The detail pages, full screen: one of a business's top four numbers
@@ -51,7 +52,7 @@ export function FigurePage() {
         description={
           <span className="inline-flex items-center gap-2">
             Top four
-            <span className="rounded-full bg-watch-50 px-2 py-0.5 text-[11px] font-medium text-watch ring-1 ring-watch/30 ring-inset">Sample figures</span>
+            <SourceBadge months={monthsIn(range)} slugs={[hit.b.slug]} />
           </span>
         }
         actions={<Back company={company} />}
@@ -62,6 +63,7 @@ export function FigurePage() {
         onChange={(c) => navigate(withPeriod(`/c/${hit.b.slug}/top/${c}`), { replace: true })}
         items={hit.b.figures.map((f) => ({ value: f.code, label: f.label }))}
       />
+      <BookNotes slug={hit.b.slug} months={monthsIn(range)} className="mb-4" />
       <FigureView b={hit.b} def={hit.def} range={range} />
     </>
   );

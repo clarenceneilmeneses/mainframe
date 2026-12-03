@@ -1,0 +1,3315 @@
+{
+ "source": "The businesses' own income statements, December 2025 workbooks",
+ "businesses": {
+  "nam-builders": {
+   "file": "ALM Income Statement and CDB for the year ended December 31, 2025 (18).xlsx",
+   "months": {
+    "2025-01-01": {
+     "sales": 264792,
+     "gross_income": 114199,
+     "net_income": -151414,
+     "po_income": 51328,
+     "customers": {
+      "Amcor": {
+       "revenue": 132192,
+       "income": 77165
+      },
+      "ASTI Manufacturing": {
+       "revenue": 32600,
+       "income": 12509
+      },
+      "Kinpo Electronics": {
+       "revenue": 100000,
+       "income": 24525
+      }
+     },
+     "_sheet_net": -123374
+    },
+    "2025-02-01": {
+     "sales": 93042,
+     "gross_income": 28349,
+     "net_income": -245803,
+     "po_income": 21530,
+     "customers": {
+      "Fort Wayne": {
+       "revenue": 18146,
+       "income": 10369
+      },
+      "NAM OPC (group)": {
+       "revenue": 21324,
+       "income": 5983
+      },
+      "Kinpo Electronics": {
+       "revenue": 53571,
+       "income": 11996
+      }
+     },
+     "_sheet_net": -245803
+    },
+    "2025-03-01": {
+     "sales": 1249075,
+     "gross_income": 353015,
+     "net_income": 85776,
+     "po_income": 272376,
+     "customers": {
+      "Kinpo Electronics": {
+       "revenue": 1025861,
+       "income": 326734
+      },
+      "POSCO": {
+       "revenue": 223214,
+       "income": 26281
+      }
+     },
+     "_sheet_net": 110338
+    },
+    "2025-04-01": {
+     "sales": 769702,
+     "gross_income": 224652,
+     "net_income": -80260,
+     "po_income": 224452,
+     "customers": {
+      "Amplefield": {
+       "revenue": 261368,
+       "income": 112179
+      },
+      "Kinpo Electronics": {
+       "revenue": 370853,
+       "income": 79795
+      },
+      "Foz One": {
+       "revenue": 104470,
+       "income": 28149
+      },
+      "NAM OPC (group)": {
+       "revenue": 33011,
+       "income": 4529
+      }
+     },
+     "_sheet_net": -30030
+    },
+    "2025-05-01": {
+     "sales": 3197851,
+     "gross_income": 607193,
+     "net_income": 322199,
+     "po_income": 552376,
+     "customers": {
+      "Kinpo Electronics": {
+       "revenue": 458000,
+       "income": 50795
+      },
+      "ASTI Manufacturing": {
+       "revenue": 1504757,
+       "income": 340389
+      },
+      "Amplefield": {
+       "revenue": 608369,
+       "income": 45827
+      },
+      "K&K": {
+       "revenue": 31170,
+       "income": 20885
+      },
+      "Eco Verde": {
+       "revenue": 510000,
+       "income": 118069
+      },
+      "Amcor": {
+       "revenue": 8200,
+       "income": 5700
+      },
+      "Littelfuse": {
+       "revenue": 77356,
+       "income": 25528
+      }
+     },
+     "_sheet_net": 269369
+    },
+    "2025-06-01": {
+     "sales": 1091489,
+     "gross_income": 250519,
+     "net_income": -89584,
+     "po_income": 209418,
+     "customers": {
+      "Eco Verde": {
+       "revenue": 55000,
+       "income": 0
+      },
+      "Littelfuse": {
+       "revenue": 173604,
+       "income": 46164
+      },
+      "K&K": {
+       "revenue": 37949,
+       "income": 23149
+      },
+      "Amplefield": {
+       "revenue": 119579,
+       "income": 72050
+      },
+      "Uni-President": {
+       "revenue": 705357,
+       "income": 109156
+      }
+     },
+     "_sheet_net": -164225
+    },
+    "2025-07-01": {
+     "sales": 1332248,
+     "gross_income": 387160,
+     "net_income": 19803,
+     "po_income": 254296,
+     "customers": {
+      "Littelfuse": {
+       "revenue": 174528,
+       "income": 45545
+      },
+      "Enkei Phils.": {
+       "revenue": 816961,
+       "income": 212969
+      },
+      "Chiyoda": {
+       "revenue": 36838,
+       "income": 20283
+      },
+      "ASTI Manufacturing": {
+       "revenue": 10921,
+       "income": 681
+      },
+      "Kinpo Electronics": {
+       "revenue": 293000,
+       "income": 107683
+      }
+     },
+     "_sheet_net": 19803
+    },
+    "2025-08-01": {
+     "sales": 1560821,
+     "gross_income": 420217,
+     "net_income": 50915,
+     "po_income": 362561,
+     "customers": {
+      "Uni-President": {
+       "revenue": 784821,
+       "income": 203252
+      },
+      "Kinpo Electronics": {
+       "revenue": 2000,
+       "income": 240
+      },
+      "Pueblo de Oro": {
+       "revenue": 774000,
+       "income": 216725
+      }
+     },
+     "_sheet_net": 55184
+    },
+    "2025-09-01": {
+     "sales": 12173477,
+     "gross_income": 937420,
+     "net_income": 546420,
+     "po_income": 657789,
+     "customers": {
+      "K&K": {
+       "revenue": 282573,
+       "income": 40836
+      },
+      "Enso": {
+       "revenue": 147314,
+       "income": 60168
+      },
+      "Littelfuse": {
+       "revenue": 11743591,
+       "income": 836417
+      }
+     },
+     "_sheet_net": 546420
+    },
+    "2025-10-01": {
+     "sales": 1762238,
+     "gross_income": 330505,
+     "net_income": -185668,
+     "po_income": 327856,
+     "customers": {
+      "K&K": {
+       "revenue": 27000,
+       "income": 4050
+      },
+      "Littelfuse": {
+       "revenue": 346238,
+       "income": 203252
+      },
+      "Maruichi Steel Tube": {
+       "revenue": 794000,
+       "income": 123203
+      },
+      "Malvar Cityhall": {
+       "revenue": 595000,
+       "income": 0
+      }
+     },
+     "_sheet_net": -185668
+    },
+    "2025-11-01": {
+     "sales": 550193,
+     "gross_income": 178160,
+     "net_income": -378023,
+     "po_income": 118952,
+     "customers": {
+      "Littelfuse": {
+       "revenue": 376647,
+       "income": 159710
+      },
+      "Enkei Phils.": {
+       "revenue": 89286,
+       "income": 18449
+      },
+      "POSCO": {
+       "revenue": 84260,
+       "income": 0
+      }
+     },
+     "_sheet_net": -361171
+    },
+    "2025-12-01": {
+     "sales": 2775131,
+     "gross_income": 112019,
+     "net_income": -501560,
+     "po_income": 396465,
+     "customers": {
+      "ASTI Manufacturing": {
+       "revenue": 225608,
+       "income": 14000
+      },
+      "K&K": {
+       "revenue": 140237,
+       "income": 51609
+      },
+      "Uni-President": {
+       "revenue": 2214286,
+       "income": 0
+      },
+      "Naigai": {
+       "revenue": 195000,
+       "income": 46410
+      }
+     },
+     "_sheet_net": -189222
+    }
+   },
+   "targets": {
+    "sales": 250000,
+    "gross_income": 37500
+   },
+   "notes": [
+    "Gross sales is P.O. received (contract value) and gross income is actual income, from the sheet's own monthly summary: the Contract net fee line holds contract value Jan–Jun but only income from July.",
+    "Net income is that income less the office and admin costs: −₱607k for 2025 against the sheet's own −₱298k. Most of the gap is December's Uni-President job, which is in the sheet's revenue line (₱312k) but has no actual income filled in yet.",
+    "Target read as ₱3M a year (₱2M Industrial + ₱1M Housing) at 15%, so ₱250k sales and ₱37.5k income a month. To confirm: per year or per month?"
+   ]
+  },
+  "nam-trading": {
+   "file": "NAM Trading IS as of December 2025 (4).xlsx",
+   "months": {
+    "2024-06-01": {
+     "sales": 47391,
+     "gross_income": 6683,
+     "net_income": -34004,
+     "gross_margin": 14.1,
+     "customers": {
+      "Not itemised": {
+       "revenue": 47391,
+       "income": 6683
+      }
+     }
+    },
+    "2024-07-01": {
+     "sales": 246766,
+     "gross_income": 44015,
+     "net_income": 295,
+     "gross_margin": 17.8,
+     "customers": {
+      "Not itemised": {
+       "revenue": 246766,
+       "income": 44015
+      }
+     }
+    },
+    "2024-08-01": {
+     "sales": 135202,
+     "gross_income": 23062,
+     "net_income": -23049,
+     "gross_margin": 17.1,
+     "customers": {
+      "Not itemised": {
+       "revenue": 135202,
+       "income": 23062
+      }
+     }
+    },
+    "2024-09-01": {
+     "sales": 144092,
+     "gross_income": 30424,
+     "net_income": -48445,
+     "gross_margin": 21.1,
+     "customers": {
+      "Not itemised": {
+       "revenue": 144092,
+       "income": 30424
+      }
+     }
+    },
+    "2024-10-01": {
+     "sales": 196504,
+     "gross_income": 27730,
+     "net_income": -43857,
+     "gross_margin": 14.1,
+     "customers": {
+      "Not itemised": {
+       "revenue": 196504,
+       "income": 27730
+      }
+     }
+    },
+    "2024-11-01": {
+     "sales": 208652,
+     "gross_income": 40807,
+     "net_income": null,
+     "gross_margin": 19.6,
+     "customers": {
+      "Not itemised": {
+       "revenue": 208652,
+       "income": 40807
+      }
+     }
+    },
+    "2024-12-01": {
+     "sales": 86600,
+     "gross_income": 19403,
+     "net_income": -47779,
+     "gross_margin": 22.4,
+     "customers": {
+      "Not itemised": {
+       "revenue": 86600,
+       "income": 19403
+      }
+     }
+    },
+    "2025-01-01": {
+     "sales": 469596,
+     "gross_income": 106247,
+     "net_income": 6667,
+     "gross_margin": 22.6,
+     "customers": {
+      "Not itemised": {
+       "revenue": 469596,
+       "income": 106247
+      }
+     },
+     "_sheet_net": -16813,
+     "_on_hold_commission": 23480
+    },
+    "2025-02-01": {
+     "sales": 131190,
+     "gross_income": 36150,
+     "net_income": -64999,
+     "gross_margin": 27.6,
+     "customers": {
+      "Not itemised": {
+       "revenue": 131190,
+       "income": 36150
+      }
+     },
+     "_sheet_net": -71558,
+     "_on_hold_commission": 6560
+    },
+    "2025-03-01": {
+     "sales": 200687,
+     "gross_income": 46532,
+     "net_income": -63102,
+     "gross_margin": 23.2,
+     "customers": {
+      "Not itemised": {
+       "revenue": 200687,
+       "income": 46532
+      }
+     },
+     "_sheet_net": -69662,
+     "_on_hold_commission": 6560
+    },
+    "2025-04-01": {
+     "sales": 209446,
+     "gross_income": 44552,
+     "net_income": -107617,
+     "gross_margin": 21.3,
+     "customers": {
+      "Sanko Gosei": {
+       "revenue": 17050,
+       "income": 3001
+      },
+      "Youngshin Starlink": {
+       "revenue": 9006,
+       "income": 2349
+      },
+      "ASTI Manufacturing": {
+       "revenue": 21800,
+       "income": 4634
+      },
+      "MyBrush Technology": {
+       "revenue": 12655,
+       "income": 1597
+      },
+      "TE OptoElectronics": {
+       "revenue": 33340,
+       "income": 13522
+      },
+      "Glades International": {
+       "revenue": 99229,
+       "income": 17922
+      },
+      "ENSLP": {
+       "revenue": 3977,
+       "income": 1041
+      },
+      "ALM Management (group)": {
+       "revenue": 7299,
+       "income": 826
+      },
+      "Gaolin Technology": {
+       "revenue": 3000,
+       "income": -756
+      },
+      "Kedica": {
+       "revenue": 1675,
+       "income": 388
+      },
+      "Pasta Maria": {
+       "revenue": 415,
+       "income": 28
+      }
+     },
+     "_sheet_net": -118090,
+     "_on_hold_commission": 10472
+    },
+    "2025-05-01": {
+     "sales": 1500826,
+     "gross_income": 389396,
+     "net_income": 199655,
+     "gross_margin": 25.9,
+     "customers": {
+      "ASTI Manufacturing": {
+       "revenue": 31872,
+       "income": 5482
+      },
+      "ALM Management (group)": {
+       "revenue": 31880,
+       "income": 4295
+      },
+      "ENSLP": {
+       "revenue": 6210,
+       "income": 1743
+      },
+      "Glades International": {
+       "revenue": 56970,
+       "income": 11134
+      },
+      "Changhong Technology": {
+       "revenue": 1345600,
+       "income": 361734
+      },
+      "Sanko Gosei": {
+       "revenue": 4794,
+       "income": 405
+      },
+      "MyBrush Technology": {
+       "revenue": 23500,
+       "income": 4602
+      }
+     },
+     "_sheet_net": 124613,
+     "_on_hold_commission": 75041
+    },
+    "2025-06-01": {
+     "sales": 426567,
+     "gross_income": 108743,
+     "net_income": -132740,
+     "gross_margin": 25.5,
+     "customers": {
+      "ENSLP": {
+       "revenue": 30212,
+       "income": 7389
+      },
+      "MyBrush Technology": {
+       "revenue": 95018,
+       "income": 19634
+      },
+      "ASTI Manufacturing": {
+       "revenue": 85760,
+       "income": 12394
+      },
+      "NAM Builders (group)": {
+       "revenue": 50604,
+       "income": 4646
+      },
+      "Bocheng": {
+       "revenue": 5370,
+       "income": 1149
+      },
+      "Gaolin Technology": {
+       "revenue": 4500,
+       "income": 697
+      },
+      "Philippine Football Federation": {
+       "revenue": 38570,
+       "income": 6425
+      },
+      "ALM Management (group)": {
+       "revenue": 34738,
+       "income": 4019
+      },
+      "Sanko Gosei": {
+       "revenue": 8206,
+       "income": 2614
+      },
+      "TE OptoElectronics": {
+       "revenue": 16215,
+       "income": 6891
+      },
+      "Daiho Phils.": {
+       "revenue": 57375,
+       "income": 42886
+      }
+     },
+     "_sheet_net": -154068,
+     "_on_hold_commission": 21328
+    },
+    "2025-07-01": {
+     "sales": 579607,
+     "gross_income": 114679,
+     "net_income": -90826,
+     "gross_margin": 19.8,
+     "customers": {
+      "MyBrush Technology": {
+       "revenue": 57714,
+       "income": 9150
+      },
+      "Philippine Football Federation": {
+       "revenue": 23965,
+       "income": 4697
+      },
+      "Sansyu Precision": {
+       "revenue": 15200,
+       "income": 2189
+      },
+      "The Junction": {
+       "revenue": 5324,
+       "income": 1646
+      },
+      "ASTI Manufacturing": {
+       "revenue": 91483,
+       "income": 18992
+      },
+      "ALM Management (group)": {
+       "revenue": 2821,
+       "income": 219
+      },
+      "Sanko Gosei": {
+       "revenue": 6724,
+       "income": 1745
+      },
+      "Maruichi Steel Tube": {
+       "revenue": 1948,
+       "income": 434
+      },
+      "ENSLP": {
+       "revenue": 10204,
+       "income": 2628
+      },
+      "TE OptoElectronics": {
+       "revenue": 13250,
+       "income": 3446
+      },
+      "YKK Philippines": {
+       "revenue": 35803,
+       "income": 6501
+      },
+      "C and U": {
+       "revenue": 42000,
+       "income": 5219
+      },
+      "Changhong Technology": {
+       "revenue": 267264,
+       "income": 56526
+      },
+      "Enkei Phils.": {
+       "revenue": 5909,
+       "income": 1287
+      }
+     },
+     "_sheet_net": -119806,
+     "_on_hold_commission": 28980
+    },
+    "2025-08-01": {
+     "sales": 429336,
+     "gross_income": 74879,
+     "net_income": -159297,
+     "gross_margin": 17.4,
+     "customers": {
+      "MyBrush Technology": {
+       "revenue": 49915,
+       "income": 11013
+      },
+      "Daiho Phils.": {
+       "revenue": 21280,
+       "income": 6328
+      },
+      "ALM Management (group)": {
+       "revenue": 29684,
+       "income": 1954
+      },
+      "ENSLP": {
+       "revenue": 6348,
+       "income": 1186
+      },
+      "ASTI Manufacturing": {
+       "revenue": 47331,
+       "income": 8953
+      },
+      "Enkei Phils.": {
+       "revenue": 56917,
+       "income": 8380
+      },
+      "Sanko Gosei": {
+       "revenue": 4348,
+       "income": 1405
+      },
+      "Ezconn Technology": {
+       "revenue": 19794,
+       "income": 3204
+      },
+      "Changhong Technology": {
+       "revenue": 179321,
+       "income": 30718
+      },
+      "YKK Philippines": {
+       "revenue": 14400,
+       "income": 1738
+      }
+     },
+     "_sheet_net": -180764,
+     "_on_hold_commission": 21467
+    },
+    "2025-09-01": {
+     "sales": 470017,
+     "gross_income": 91825,
+     "net_income": -145733,
+     "gross_margin": 19.5,
+     "customers": {
+      "Kinpo Electronics": {
+       "revenue": 157463,
+       "income": 24371
+      },
+      "MyBrush Technology": {
+       "revenue": 13451,
+       "income": 2768
+      },
+      "ENSLP": {
+       "revenue": 12105,
+       "income": 3187
+      },
+      "Ezconn Technology": {
+       "revenue": 17862,
+       "income": 4054
+      },
+      "ASTI Manufacturing": {
+       "revenue": 34239,
+       "income": 7211
+      },
+      "Sanko Gosei": {
+       "revenue": 17025,
+       "income": 2484
+      },
+      "TE OptoElectronics": {
+       "revenue": 38136,
+       "income": 12352
+      },
+      "NAM Builders (group)": {
+       "revenue": 1595,
+       "income": 318
+      },
+      "ALM Management (group)": {
+       "revenue": 7145,
+       "income": 452
+      },
+      "ITC Philippines": {
+       "revenue": 18435,
+       "income": 3539
+      },
+      "Enkei Phils.": {
+       "revenue": 3325,
+       "income": 1651
+      },
+      "Changhong Technology": {
+       "revenue": 149238,
+       "income": 29438
+      }
+     },
+     "_sheet_net": -169234,
+     "_on_hold_commission": 23501
+    },
+    "2025-10-01": {
+     "sales": 1001437,
+     "gross_income": 239704,
+     "net_income": -68022,
+     "gross_margin": 23.9,
+     "customers": {
+      "TE OptoElectronics": {
+       "revenue": 64141,
+       "income": 24530
+      },
+      "ASTI Manufacturing": {
+       "revenue": 50307,
+       "income": 11726
+      },
+      "ENSLP": {
+       "revenue": 15535,
+       "income": 3937
+      },
+      "ITC Philippines": {
+       "revenue": 200809,
+       "income": 63429
+      },
+      "Philippine Football Federation": {
+       "revenue": 19194,
+       "income": 3427
+      },
+      "Enkei Phils.": {
+       "revenue": 17638,
+       "income": 8530
+      },
+      "YKK Philippines": {
+       "revenue": 14400,
+       "income": 3042
+      },
+      "Ezconn Technology": {
+       "revenue": 42405,
+       "income": 15134
+      },
+      "MyBrush Technology": {
+       "revenue": 42870,
+       "income": 4278
+      },
+      "Engineer Robert": {
+       "revenue": 8430,
+       "income": 1568
+      },
+      "Changhong Technology": {
+       "revenue": 132680,
+       "income": 22253
+      },
+      "Kinpo Electronics": {
+       "revenue": 57600,
+       "income": 7606
+      },
+      "Ma'Am Judith": {
+       "revenue": 100,
+       "income": 10
+      },
+      "Littelfuse": {
+       "revenue": 86288,
+       "income": 13810
+      },
+      "Sanko Gosei": {
+       "revenue": 821,
+       "income": 309
+      },
+      "K&K": {
+       "revenue": 27000,
+       "income": 8319
+      },
+      "C and U": {
+       "revenue": 221220,
+       "income": 47796
+      }
+     },
+     "_sheet_net": -118094,
+     "_on_hold_commission": 50072
+    },
+    "2025-11-01": {
+     "sales": 720866,
+     "gross_income": 118989,
+     "net_income": -173956,
+     "gross_margin": 16.5,
+     "customers": {
+      "Philippine Football Federation": {
+       "revenue": 123733,
+       "income": 25863
+      },
+      "Kinpo Electronics": {
+       "revenue": 10150,
+       "income": 676
+      },
+      "Engineer Robert": {
+       "revenue": 3872,
+       "income": 663
+      },
+      "ENSLP": {
+       "revenue": 21460,
+       "income": 4692
+      },
+      "ITC Philippines": {
+       "revenue": 28672,
+       "income": 6472
+      },
+      "Sanko Gosei": {
+       "revenue": 16675,
+       "income": 3711
+      },
+      "ALM Management (group)": {
+       "revenue": 84504,
+       "income": 21595
+      },
+      "Yahorng Electronic": {
+       "revenue": 2696,
+       "income": 435
+      },
+      "YKK Philippines": {
+       "revenue": 24095,
+       "income": 4034
+      },
+      "MyBrush Technology": {
+       "revenue": 4845,
+       "income": 1179
+      },
+      "Ezconn Technology": {
+       "revenue": 50380,
+       "income": 11631
+      },
+      "ASTI Manufacturing": {
+       "revenue": 64514,
+       "income": 13204
+      },
+      "TE OptoElectronics": {
+       "revenue": 20794,
+       "income": 5548
+      },
+      "Covac": {
+       "revenue": 14206,
+       "income": 3968
+      },
+      "AGI": {
+       "revenue": 17605,
+       "income": 2801
+      },
+      "Sumopak": {
+       "revenue": 25217,
+       "income": 5439
+      },
+      "NAM Builders (group)": {
+       "revenue": 207449,
+       "income": 7077
+      }
+     },
+     "_sheet_net": -209999,
+     "_on_hold_commission": 36043
+    },
+    "2025-12-01": {
+     "sales": 364718,
+     "gross_income": 6190,
+     "net_income": -317686,
+     "gross_margin": 1.7,
+     "customers": {
+      "Ezconn Technology": {
+       "revenue": 3267,
+       "income": 329
+      },
+      "Yahorng Electronic": {
+       "revenue": 16761,
+       "income": 697
+      },
+      "Covac": {
+       "revenue": 6115,
+       "income": 373
+      },
+      "TE OptoElectronics": {
+       "revenue": 2781,
+       "income": 120
+      },
+      "NAM Builders (group)": {
+       "revenue": 302918,
+       "income": 2450
+      },
+      "Sumopak": {
+       "revenue": 5374,
+       "income": 990
+      },
+      "MyBrush Technology": {
+       "revenue": 18861,
+       "income": 686
+      },
+      "ASTI Manufacturing": {
+       "revenue": 6940,
+       "income": 401
+      },
+      "Sanko Gosei": {
+       "revenue": 1700,
+       "income": 143
+      }
+     },
+     "_sheet_net": -335922,
+     "_on_hold_commission": 18236
+    }
+   },
+   "targets": {
+    "sales": 1000000,
+    "gross_income": 200000,
+    "net_income": 36630
+   },
+   "notes": [
+    "Commissions are counted once: the second commission line under expenses (marked ON HOLD, ₱321,740 for 2025) is left out. To confirm it was cancelled.",
+    "Customers come from the P.O. list, April on; January to March are not itemised.",
+    "About ₱761k of 2025 sales went to the group's own companies; the group totals still include them.",
+    "Targets from the 2025 TARGET sheet: ₱1M sales, ₱200k gross income, ₱36,630 net income a month."
+   ]
+  },
+  "alm-management": {
+   "file": "10. ASCOM_Income Statement_Dec 2025 (1).xlsx",
+   "months": {
+    "2024-01-01": {
+     "sales": 709844,
+     "gross_income": 707004,
+     "net_income": -93526,
+     "headcount": 715,
+     "working_days": 20.5,
+     "customers": {
+      "Yiking Plastic Production": {
+       "revenue": 35625,
+       "income": 35482
+      },
+      "Changhong Technology": {
+       "revenue": 135275,
+       "income": 134734
+      },
+      "Anlijia Technology": {
+       "revenue": 2236,
+       "income": 2227
+      },
+      "Bocheng": {
+       "revenue": 77119,
+       "income": 76810
+      },
+      "Lixin Plastic And Electronic Company": {
+       "revenue": 22784,
+       "income": 22693
+      },
+      "Atlantic Grains": {
+       "revenue": 86900,
+       "income": 86552
+      },
+      "Kongngai Metal Tooling & Stampling": {
+       "revenue": 154934,
+       "income": 154314
+      },
+      "Voion Packaging": {
+       "revenue": 31903,
+       "income": 31775
+      },
+      "Youngshin Starlink": {
+       "revenue": 32717,
+       "income": 32586
+      },
+      "Advantek Incorporated": {
+       "revenue": 27688,
+       "income": 27577
+      },
+      "Naigai": {
+       "revenue": 22628,
+       "income": 22538
+      },
+      "POSCO": {
+       "revenue": 4240,
+       "income": 4223
+      },
+      "TE OptoElectronics": {
+       "revenue": 4506,
+       "income": 4488
+      },
+      "Fort Wayne": {
+       "revenue": 2969,
+       "income": 2958
+      },
+      "Cpo Electronics": {
+       "revenue": 15026,
+       "income": 14966
+      },
+      "Tomoike Industrial": {
+       "revenue": 2727,
+       "income": 2716
+      },
+      "Other income": {
+       "revenue": 50567,
+       "income": 50365
+      }
+     },
+     "headcount_by_client": {
+      "Yiking Plastic Production": 59,
+      "Changhong Technology": 148.5,
+      "Anlijia Technology": 2,
+      "Bocheng": 117,
+      "Lixin Plastic And Electronic Company": 44,
+      "Atlantic Grains": 55.5,
+      "Kongngai Metal Tooling & Stampling": 148,
+      "Voion Packaging": 22.5,
+      "Youngshin Starlink": 26.5,
+      "Advantek Incorporated": 20,
+      "Naigai": 14,
+      "POSCO": 4,
+      "TE OptoElectronics": 9.5,
+      "Fort Wayne": 2.5,
+      "Cpo Electronics": 23.5,
+      "Tomoike Industrial": 6,
+      "MyBrush Technology": 6,
+      "Veneto Quartz": 6
+     }
+    },
+    "2024-02-01": {
+     "sales": 649897,
+     "gross_income": 647752,
+     "net_income": -161202,
+     "headcount": 666,
+     "working_days": 19.8,
+     "customers": {
+      "Yiking Plastic Production": {
+       "revenue": 29843,
+       "income": 29745
+      },
+      "Changhong Technology": {
+       "revenue": 124068,
+       "income": 123658
+      },
+      "Anlijia Technology": {
+       "revenue": 1350,
+       "income": 1345
+      },
+      "Bocheng": {
+       "revenue": 59862,
+       "income": 59664
+      },
+      "Lixin Plastic And Electronic Company": {
+       "revenue": 29087,
+       "income": 28991
+      },
+      "Atlantic Grains": {
+       "revenue": 76865,
+       "income": 76611
+      },
+      "Kongngai Metal Tooling & Stampling": {
+       "revenue": 115951,
+       "income": 115569
+      },
+      "Voion Packaging": {
+       "revenue": 30012,
+       "income": 29913
+      },
+      "Youngshin Starlink": {
+       "revenue": 36873,
+       "income": 36752
+      },
+      "Advantek Incorporated": {
+       "revenue": 32452,
+       "income": 32345
+      },
+      "Naigai": {
+       "revenue": 19801,
+       "income": 19736
+      },
+      "POSCO": {
+       "revenue": 9784,
+       "income": 9752
+      },
+      "TE OptoElectronics": {
+       "revenue": 9746,
+       "income": 9714
+      },
+      "Fort Wayne": {
+       "revenue": 2969,
+       "income": 2960
+      },
+      "Cpo Electronics": {
+       "revenue": 14531,
+       "income": 14483
+      },
+      "Tomoike Industrial": {
+       "revenue": 8347,
+       "income": 8319
+      },
+      "Other income": {
+       "revenue": 48355,
+       "income": 48196
+      }
+     },
+     "headcount_by_client": {
+      "Yiking Plastic Production": 49,
+      "Changhong Technology": 140,
+      "Anlijia Technology": 1.5,
+      "Bocheng": 108,
+      "Lixin Plastic And Electronic Company": 50.5,
+      "Atlantic Grains": 54.5,
+      "Kongngai Metal Tooling & Stampling": 127,
+      "Voion Packaging": 22.5,
+      "Youngshin Starlink": 31.5,
+      "Advantek Incorporated": 20,
+      "Naigai": 14,
+      "POSCO": 4,
+      "TE OptoElectronics": 8.5,
+      "Fort Wayne": 2.5,
+      "Cpo Electronics": 26.5,
+      "Tomoike Industrial": 6
+     }
+    },
+    "2024-03-01": {
+     "sales": 639358,
+     "gross_income": 630000,
+     "net_income": -191484,
+     "headcount": 652,
+     "working_days": 19.6,
+     "customers": {
+      "Yiking Plastic Production": {
+       "revenue": 32257,
+       "income": 31785
+      },
+      "Changhong Technology": {
+       "revenue": 103715,
+       "income": 102197
+      },
+      "Anlijia Technology": {
+       "revenue": 927,
+       "income": 914
+      },
+      "Bocheng": {
+       "revenue": 56658,
+       "income": 55829
+      },
+      "Lixin Plastic And Electronic Company": {
+       "revenue": 29118,
+       "income": 28692
+      },
+      "Atlantic Grains": {
+       "revenue": 74244,
+       "income": 73158
+      },
+      "Kongngai Metal Tooling & Stampling": {
+       "revenue": 117945,
+       "income": 116219
+      },
+      "Voion Packaging": {
+       "revenue": 32943,
+       "income": 32461
+      },
+      "Youngshin Starlink": {
+       "revenue": 41238,
+       "income": 40634
+      },
+      "Advantek Incorporated": {
+       "revenue": 33010,
+       "income": 32527
+      },
+      "Naigai": {
+       "revenue": 18778,
+       "income": 18503
+      },
+      "POSCO": {
+       "revenue": 9056,
+       "income": 8923
+      },
+      "TE OptoElectronics": {
+       "revenue": 10510,
+       "income": 10356
+      },
+      "Fort Wayne": {
+       "revenue": 5602,
+       "income": 5520
+      },
+      "Cpo Electronics": {
+       "revenue": 16686,
+       "income": 16442
+      },
+      "Tomoike Industrial": {
+       "revenue": 11310,
+       "income": 11145
+      },
+      "Other income": {
+       "revenue": 45360,
+       "income": 44696
+      }
+     },
+     "headcount_by_client": {
+      "Yiking Plastic Production": 55.5,
+      "Changhong Technology": 134,
+      "Anlijia Technology": 1,
+      "Bocheng": 102,
+      "Lixin Plastic And Electronic Company": 56.5,
+      "Atlantic Grains": 53,
+      "Kongngai Metal Tooling & Stampling": 109.5,
+      "Voion Packaging": 21,
+      "Youngshin Starlink": 32,
+      "Advantek Incorporated": 21,
+      "Naigai": 13.5,
+      "POSCO": 4,
+      "TE OptoElectronics": 10,
+      "Fort Wayne": 3,
+      "Cpo Electronics": 28.5,
+      "Tomoike Industrial": 7
+     }
+    },
+    "2024-04-01": {
+     "sales": 656604,
+     "gross_income": 654604,
+     "net_income": -194219,
+     "headcount": 615,
+     "working_days": 19.7,
+     "customers": {
+      "Yiking Plastic Production": {
+       "revenue": 26700,
+       "income": 26619
+      },
+      "Changhong Technology": {
+       "revenue": 122522,
+       "income": 122148
+      },
+      "Anlijia Technology": {
+       "revenue": 414,
+       "income": 412
+      },
+      "Bocheng": {
+       "revenue": 48857,
+       "income": 48708
+      },
+      "Lixin Plastic And Electronic Company": {
+       "revenue": 14531,
+       "income": 14486
+      },
+      "Atlantic Grains": {
+       "revenue": 75239,
+       "income": 75009
+      },
+      "Kongngai Metal Tooling & Stampling": {
+       "revenue": 122286,
+       "income": 121914
+      },
+      "Voion Packaging": {
+       "revenue": 37510,
+       "income": 37396
+      },
+      "Youngshin Starlink": {
+       "revenue": 48656,
+       "income": 48508
+      },
+      "Advantek Incorporated": {
+       "revenue": 34929,
+       "income": 34823
+      },
+      "Naigai": {
+       "revenue": 19426,
+       "income": 19367
+      },
+      "POSCO": {
+       "revenue": 10185,
+       "income": 10154
+      },
+      "TE OptoElectronics": {
+       "revenue": 15015,
+       "income": 14969
+      },
+      "Fort Wayne": {
+       "revenue": 5828,
+       "income": 5810
+      },
+      "Cpo Electronics": {
+       "revenue": 18773,
+       "income": 18715
+      },
+      "Tomoike Industrial": {
+       "revenue": 7182,
+       "income": 7160
+      },
+      "MyBrush Technology": {
+       "revenue": 7,
+       "income": 7
+      },
+      "Veneto Quartz": {
+       "revenue": 1573,
+       "income": 1568
+      },
+      "Other income": {
+       "revenue": 46972,
+       "income": 46829
+      }
+     },
+     "headcount_by_client": {
+      "Yiking Plastic Production": 50.5,
+      "Changhong Technology": 140.5,
+      "Anlijia Technology": 1,
+      "Bocheng": 88.5,
+      "Lixin Plastic And Electronic Company": 35,
+      "Atlantic Grains": 50.5,
+      "Kongngai Metal Tooling & Stampling": 100,
+      "Voion Packaging": 23,
+      "Youngshin Starlink": 34,
+      "Advantek Incorporated": 20,
+      "Naigai": 13,
+      "POSCO": 4,
+      "TE OptoElectronics": 12,
+      "Fort Wayne": 3,
+      "Cpo Electronics": 29.5,
+      "Tomoike Industrial": 8.5,
+      "MyBrush Technology": 1,
+      "Veneto Quartz": 1
+     }
+    },
+    "2024-05-01": {
+     "sales": 712471,
+     "gross_income": 700283,
+     "net_income": -89831,
+     "headcount": 650,
+     "working_days": 20.6,
+     "customers": {
+      "Yiking Plastic Production": {
+       "revenue": 35956,
+       "income": 35341
+      },
+      "Changhong Technology": {
+       "revenue": 130707,
+       "income": 128471
+      },
+      "Bocheng": {
+       "revenue": 58285,
+       "income": 57288
+      },
+      "Lixin Plastic And Electronic Company": {
+       "revenue": 18521,
+       "income": 18204
+      },
+      "Atlantic Grains": {
+       "revenue": 66328,
+       "income": 65194
+      },
+      "Kongngai Metal Tooling & Stampling": {
+       "revenue": 130811,
+       "income": 128574
+      },
+      "Voion Packaging": {
+       "revenue": 41315,
+       "income": 40608
+      },
+      "Youngshin Starlink": {
+       "revenue": 57852,
+       "income": 56863
+      },
+      "Advantek Incorporated": {
+       "revenue": 30794,
+       "income": 30267
+      },
+      "Naigai": {
+       "revenue": 19370,
+       "income": 19039
+      },
+      "POSCO": {
+       "revenue": 10818,
+       "income": 10633
+      },
+      "TE OptoElectronics": {
+       "revenue": 15014,
+       "income": 14757
+      },
+      "Fort Wayne": {
+       "revenue": 5345,
+       "income": 5254
+      },
+      "Cpo Electronics": {
+       "revenue": 19369,
+       "income": 19038
+      },
+      "Tomoike Industrial": {
+       "revenue": 8243,
+       "income": 8102
+      },
+      "MyBrush Technology": {
+       "revenue": 2123,
+       "income": 2087
+      },
+      "Veneto Quartz": {
+       "revenue": 19529,
+       "income": 19195
+      },
+      "Other income": {
+       "revenue": 42090,
+       "income": 41370
+      }
+     },
+     "headcount_by_client": {
+      "Yiking Plastic Production": 57.5,
+      "Changhong Technology": 139.5,
+      "Bocheng": 96,
+      "Lixin Plastic And Electronic Company": 26,
+      "Atlantic Grains": 46,
+      "Kongngai Metal Tooling & Stampling": 105.5,
+      "Voion Packaging": 25,
+      "Youngshin Starlink": 40.5,
+      "Advantek Incorporated": 20,
+      "Naigai": 14.5,
+      "POSCO": 4,
+      "TE OptoElectronics": 14.5,
+      "Fort Wayne": 3,
+      "Cpo Electronics": 31.5,
+      "Tomoike Industrial": 8.5,
+      "MyBrush Technology": 1,
+      "Veneto Quartz": 16.5
+     }
+    },
+    "2024-06-01": {
+     "sales": 731261,
+     "gross_income": 726696,
+     "net_income": -15096,
+     "headcount": 695,
+     "working_days": 17.8,
+     "customers": {
+      "Yiking Plastic Production": {
+       "revenue": 28885,
+       "income": 28704
+      },
+      "Changhong Technology": {
+       "revenue": 141953,
+       "income": 141066
+      },
+      "Bocheng": {
+       "revenue": 47091,
+       "income": 46797
+      },
+      "Lixin Plastic And Electronic Company": {
+       "revenue": 14326,
+       "income": 14237
+      },
+      "Atlantic Grains": {
+       "revenue": 68493,
+       "income": 68065
+      },
+      "Kongngai Metal Tooling & Stampling": {
+       "revenue": 128973,
+       "income": 128168
+      },
+      "Voion Packaging": {
+       "revenue": 37718,
+       "income": 37483
+      },
+      "Youngshin Starlink": {
+       "revenue": 50883,
+       "income": 50565
+      },
+      "Advantek Incorporated": {
+       "revenue": 26987,
+       "income": 26818
+      },
+      "Naigai": {
+       "revenue": 20503,
+       "income": 20375
+      },
+      "POSCO": {
+       "revenue": 9579,
+       "income": 9520
+      },
+      "TE OptoElectronics": {
+       "revenue": 15672,
+       "income": 15574
+      },
+      "Fort Wayne": {
+       "revenue": 5145,
+       "income": 5113
+      },
+      "Cpo Electronics": {
+       "revenue": 27031,
+       "income": 26862
+      },
+      "Tomoike Industrial": {
+       "revenue": 15697,
+       "income": 15599
+      },
+      "MyBrush Technology": {
+       "revenue": 2041,
+       "income": 2028
+      },
+      "Veneto Quartz": {
+       "revenue": 44138,
+       "income": 43863
+      },
+      "Paiteng": {
+       "revenue": 6805,
+       "income": 6763
+      },
+      "Other income": {
+       "revenue": 39341,
+       "income": 39095
+      }
+     },
+     "headcount_by_client": {
+      "Yiking Plastic Production": 52.5,
+      "Changhong Technology": 157,
+      "Bocheng": 83,
+      "Lixin Plastic And Electronic Company": 25.5,
+      "Atlantic Grains": 43.5,
+      "Kongngai Metal Tooling & Stampling": 110.5,
+      "Voion Packaging": 24.5,
+      "Youngshin Starlink": 37.5,
+      "Advantek Incorporated": 19,
+      "Naigai": 14,
+      "POSCO": 4,
+      "TE OptoElectronics": 15.5,
+      "Fort Wayne": 3,
+      "Cpo Electronics": 42.5,
+      "Tomoike Industrial": 15.5,
+      "MyBrush Technology": 1,
+      "Veneto Quartz": 37,
+      "Paiteng": 9.5
+     }
+    },
+    "2024-07-01": {
+     "sales": 805495,
+     "gross_income": 763233,
+     "net_income": -1123713,
+     "headcount": 712,
+     "working_days": 23.9,
+     "customers": {
+      "Yiking Plastic Production": {
+       "revenue": 28874,
+       "income": 27359
+      },
+      "Changhong Technology": {
+       "revenue": 178233,
+       "income": 168881
+      },
+      "Anlijia Technology": {
+       "revenue": 1690,
+       "income": 1601
+      },
+      "Bocheng": {
+       "revenue": 43073,
+       "income": 40813
+      },
+      "Lixin Plastic And Electronic Company": {
+       "revenue": 17777,
+       "income": 16845
+      },
+      "Atlantic Grains": {
+       "revenue": 68587,
+       "income": 64988
+      },
+      "Kongngai Metal Tooling & Stampling": {
+       "revenue": 166275,
+       "income": 157551
+      },
+      "Voion Packaging": {
+       "revenue": 36630,
+       "income": 34708
+      },
+      "Youngshin Starlink": {
+       "revenue": 54122,
+       "income": 51282
+      },
+      "Advantek Incorporated": {
+       "revenue": 29491,
+       "income": 27944
+      },
+      "Naigai": {
+       "revenue": 18893,
+       "income": 17901
+      },
+      "POSCO": {
+       "revenue": 10689,
+       "income": 10128
+      },
+      "TE OptoElectronics": {
+       "revenue": 17061,
+       "income": 16166
+      },
+      "Fort Wayne": {
+       "revenue": 5054,
+       "income": 4789
+      },
+      "Cpo Electronics": {
+       "revenue": 33040,
+       "income": 31306
+      },
+      "Tomoike Industrial": {
+       "revenue": 14488,
+       "income": 13728
+      },
+      "Veneto Quartz": {
+       "revenue": 32825,
+       "income": 31102
+      },
+      "Paiteng": {
+       "revenue": 5287,
+       "income": 5010
+      },
+      "Other income": {
+       "revenue": 43407,
+       "income": 41129
+      }
+     },
+     "headcount_by_client": {
+      "Yiking Plastic Production": 46.5,
+      "Changhong Technology": 177,
+      "Anlijia Technology": 1.5,
+      "Bocheng": 71,
+      "Lixin Plastic And Electronic Company": 24,
+      "Atlantic Grains": 46.5,
+      "Kongngai Metal Tooling & Stampling": 123,
+      "Voion Packaging": 26.5,
+      "Youngshin Starlink": 37.5,
+      "Advantek Incorporated": 16.5,
+      "Naigai": 13,
+      "POSCO": 4,
+      "TE OptoElectronics": 14.5,
+      "Fort Wayne": 3,
+      "Cpo Electronics": 47,
+      "Tomoike Industrial": 17,
+      "Veneto Quartz": 32.5,
+      "Paiteng": 11
+     }
+    },
+    "2024-08-01": {
+     "sales": 743222,
+     "gross_income": 687866,
+     "net_income": -507808,
+     "headcount": 694,
+     "working_days": 19.6,
+     "customers": {
+      "Yiking Plastic Production": {
+       "revenue": 28365,
+       "income": 26253
+      },
+      "Changhong Technology": {
+       "revenue": 163056,
+       "income": 150912
+      },
+      "Anlijia Technology": {
+       "revenue": 4066,
+       "income": 3763
+      },
+      "Bocheng": {
+       "revenue": 39181,
+       "income": 36263
+      },
+      "Lixin Plastic And Electronic Company": {
+       "revenue": 16012,
+       "income": 14820
+      },
+      "Atlantic Grains": {
+       "revenue": 67775,
+       "income": 62728
+      },
+      "Kongngai Metal Tooling & Stampling": {
+       "revenue": 145152,
+       "income": 134341
+      },
+      "Voion Packaging": {
+       "revenue": 29915,
+       "income": 27687
+      },
+      "Youngshin Starlink": {
+       "revenue": 35321,
+       "income": 32691
+      },
+      "Advantek Incorporated": {
+       "revenue": 31976,
+       "income": 29595
+      },
+      "Naigai": {
+       "revenue": 18746,
+       "income": 17350
+      },
+      "POSCO": {
+       "revenue": 9833,
+       "income": 9101
+      },
+      "TE OptoElectronics": {
+       "revenue": 17019,
+       "income": 15752
+      },
+      "Fort Wayne": {
+       "revenue": 5222,
+       "income": 4833
+      },
+      "Cpo Electronics": {
+       "revenue": 35938,
+       "income": 33262
+      },
+      "Tomoike Industrial": {
+       "revenue": 7791,
+       "income": 7210
+      },
+      "Veneto Quartz": {
+       "revenue": 28898,
+       "income": 26746
+      },
+      "Paiteng": {
+       "revenue": 15631,
+       "income": 14467
+      },
+      "Other income": {
+       "revenue": 43321,
+       "income": 40094
+      }
+     },
+     "headcount_by_client": {
+      "Yiking Plastic Production": 43.5,
+      "Changhong Technology": 170.5,
+      "Anlijia Technology": 4,
+      "Bocheng": 61.5,
+      "Lixin Plastic And Electronic Company": 29,
+      "Atlantic Grains": 45,
+      "Kongngai Metal Tooling & Stampling": 120.5,
+      "Voion Packaging": 31.5,
+      "Youngshin Starlink": 32,
+      "Advantek Incorporated": 18.5,
+      "Naigai": 14,
+      "POSCO": 4,
+      "TE OptoElectronics": 15,
+      "Fort Wayne": 3,
+      "Cpo Electronics": 53.5,
+      "Tomoike Industrial": 12.5,
+      "Veneto Quartz": 22,
+      "Paiteng": 14
+     }
+    },
+    "2024-09-01": {
+     "sales": 738823,
+     "gross_income": 728520,
+     "net_income": -591795,
+     "headcount": 724,
+     "working_days": 19,
+     "customers": {
+      "Yiking Plastic Production": {
+       "revenue": 29917,
+       "income": 29500
+      },
+      "Changhong Technology": {
+       "revenue": 171211,
+       "income": 168823
+      },
+      "Anlijia Technology": {
+       "revenue": 2787,
+       "income": 2748
+      },
+      "Bocheng": {
+       "revenue": 42404,
+       "income": 41813
+      },
+      "Lixin Plastic And Electronic Company": {
+       "revenue": 13694,
+       "income": 13503
+      },
+      "Atlantic Grains": {
+       "revenue": 63901,
+       "income": 63010
+      },
+      "Kongngai Metal Tooling & Stampling": {
+       "revenue": 126478,
+       "income": 124714
+      },
+      "Voion Packaging": {
+       "revenue": 36365,
+       "income": 35858
+      },
+      "Youngshin Starlink": {
+       "revenue": 36966,
+       "income": 36450
+      },
+      "Advantek Incorporated": {
+       "revenue": 35786,
+       "income": 35287
+      },
+      "Naigai": {
+       "revenue": 13782,
+       "income": 13590
+      },
+      "POSCO": {
+       "revenue": 10367,
+       "income": 10222
+      },
+      "TE OptoElectronics": {
+       "revenue": 17524,
+       "income": 17280
+      },
+      "Fort Wayne": {
+       "revenue": 5156,
+       "income": 5084
+      },
+      "Cpo Electronics": {
+       "revenue": 43105,
+       "income": 42504
+      },
+      "Tomoike Industrial": {
+       "revenue": 8540,
+       "income": 8421
+      },
+      "Veneto Quartz": {
+       "revenue": 29825,
+       "income": 29409
+      },
+      "Paiteng": {
+       "revenue": 11901,
+       "income": 11735
+      },
+      "Other income": {
+       "revenue": 39113,
+       "income": 38567
+      }
+     },
+     "headcount_by_client": {
+      "Yiking Plastic Production": 48.5,
+      "Changhong Technology": 191.5,
+      "Anlijia Technology": 5,
+      "Bocheng": 73.5,
+      "Lixin Plastic And Electronic Company": 27,
+      "Atlantic Grains": 42.5,
+      "Kongngai Metal Tooling & Stampling": 115,
+      "Voion Packaging": 34,
+      "Youngshin Starlink": 28.5,
+      "Advantek Incorporated": 21,
+      "Naigai": 13.5,
+      "POSCO": 4,
+      "TE OptoElectronics": 13.5,
+      "Fort Wayne": 3,
+      "Cpo Electronics": 55.5,
+      "Tomoike Industrial": 12,
+      "Veneto Quartz": 22.5,
+      "Paiteng": 13.5
+     }
+    },
+    "2024-10-01": {
+     "sales": 872479,
+     "gross_income": 822900,
+     "net_income": -395405,
+     "headcount": 764,
+     "working_days": 23.5,
+     "customers": {
+      "Yiking Plastic Production": {
+       "revenue": 44451,
+       "income": 41925
+      },
+      "Changhong Technology": {
+       "revenue": 217695,
+       "income": 205324
+      },
+      "Anlijia Technology": {
+       "revenue": 3340,
+       "income": 3151
+      },
+      "Bocheng": {
+       "revenue": 63153,
+       "income": 59564
+      },
+      "Lixin Plastic And Electronic Company": {
+       "revenue": 14038,
+       "income": 13241
+      },
+      "Atlantic Grains": {
+       "revenue": 70370,
+       "income": 66371
+      },
+      "Kongngai Metal Tooling & Stampling": {
+       "revenue": 154056,
+       "income": 145302
+      },
+      "Voion Packaging": {
+       "revenue": 38906,
+       "income": 36696
+      },
+      "Youngshin Starlink": {
+       "revenue": 36148,
+       "income": 34094
+      },
+      "Advantek Incorporated": {
+       "revenue": 37602,
+       "income": 35465
+      },
+      "Naigai": {
+       "revenue": 23681,
+       "income": 22335
+      },
+      "POSCO": {
+       "revenue": 10774,
+       "income": 10162
+      },
+      "TE OptoElectronics": {
+       "revenue": 21391,
+       "income": 20175
+      },
+      "Fort Wayne": {
+       "revenue": 5497,
+       "income": 5184
+      },
+      "Cpo Electronics": {
+       "revenue": 39038,
+       "income": 36820
+      },
+      "Tomoike Industrial": {
+       "revenue": 10869,
+       "income": 10251
+      },
+      "Veneto Quartz": {
+       "revenue": 28905,
+       "income": 27262
+      },
+      "Paiteng": {
+       "revenue": 14398,
+       "income": 13579
+      },
+      "Other income": {
+       "revenue": 38168,
+       "income": 35999
+      }
+     },
+     "headcount_by_client": {
+      "Yiking Plastic Production": 61,
+      "Changhong Technology": 199.5,
+      "Anlijia Technology": 5,
+      "Bocheng": 93,
+      "Lixin Plastic And Electronic Company": 23,
+      "Atlantic Grains": 41.5,
+      "Kongngai Metal Tooling & Stampling": 113,
+      "Voion Packaging": 32.5,
+      "Youngshin Starlink": 28.5,
+      "Advantek Incorporated": 22,
+      "Naigai": 15,
+      "POSCO": 4,
+      "TE OptoElectronics": 15.5,
+      "Fort Wayne": 3,
+      "Cpo Electronics": 58.5,
+      "Tomoike Industrial": 12.5,
+      "Veneto Quartz": 22.5,
+      "Paiteng": 14
+     }
+    },
+    "2024-11-01": {
+     "sales": 810651,
+     "gross_income": 798185,
+     "net_income": -99032,
+     "headcount": 710,
+     "working_days": 18.4,
+     "customers": {
+      "Yiking Plastic Production": {
+       "revenue": 42348,
+       "income": 41697
+      },
+      "Changhong Technology": {
+       "revenue": 182924,
+       "income": 180111
+      },
+      "Anlijia Technology": {
+       "revenue": 2815,
+       "income": 2772
+      },
+      "Bocheng": {
+       "revenue": 49834,
+       "income": 49067
+      },
+      "Lixin Plastic And Electronic Company": {
+       "revenue": 7829,
+       "income": 7709
+      },
+      "Atlantic Grains": {
+       "revenue": 71368,
+       "income": 70270
+      },
+      "Kongngai Metal Tooling & Stampling": {
+       "revenue": 156025,
+       "income": 153626
+      },
+      "Voion Packaging": {
+       "revenue": 34565,
+       "income": 34034
+      },
+      "Youngshin Starlink": {
+       "revenue": 40422,
+       "income": 39801
+      },
+      "Advantek Incorporated": {
+       "revenue": 37052,
+       "income": 36482
+      },
+      "Naigai": {
+       "revenue": 30837,
+       "income": 30363
+      },
+      "POSCO": {
+       "revenue": 10505,
+       "income": 10343
+      },
+      "TE OptoElectronics": {
+       "revenue": 26083,
+       "income": 25682
+      },
+      "Fort Wayne": {
+       "revenue": 4951,
+       "income": 4875
+      },
+      "Cpo Electronics": {
+       "revenue": 20244,
+       "income": 19932
+      },
+      "Tomoike Industrial": {
+       "revenue": 15403,
+       "income": 15166
+      },
+      "Veneto Quartz": {
+       "revenue": 23210,
+       "income": 22853
+      },
+      "Paiteng": {
+       "revenue": 15449,
+       "income": 15212
+      },
+      "Other income": {
+       "revenue": 38787,
+       "income": 38190
+      }
+     },
+     "headcount_by_client": {
+      "Yiking Plastic Production": 61.5,
+      "Changhong Technology": 188,
+      "Anlijia Technology": 6,
+      "Bocheng": 89.5,
+      "Lixin Plastic And Electronic Company": 11,
+      "Atlantic Grains": 41.5,
+      "Kongngai Metal Tooling & Stampling": 117.5,
+      "Voion Packaging": 29,
+      "Youngshin Starlink": 27.5,
+      "Advantek Incorporated": 22,
+      "Naigai": 19.5,
+      "POSCO": 4,
+      "TE OptoElectronics": 18,
+      "Fort Wayne": 3,
+      "Cpo Electronics": 25,
+      "Tomoike Industrial": 12,
+      "Veneto Quartz": 22,
+      "Paiteng": 13
+     }
+    },
+    "2024-12-01": {
+     "sales": 616742,
+     "gross_income": 600905,
+     "net_income": -395683,
+     "headcount": 271,
+     "working_days": 34.6,
+     "customers": {
+      "Yiking Plastic Production": {
+       "revenue": 28717,
+       "income": 27980
+      },
+      "Changhong Technology": {
+       "revenue": 120120,
+       "income": 117036
+      },
+      "Anlijia Technology": {
+       "revenue": 1673,
+       "income": 1630
+      },
+      "Bocheng": {
+       "revenue": 48541,
+       "income": 47294
+      },
+      "Atlantic Grains": {
+       "revenue": 69857,
+       "income": 68064
+      },
+      "Kongngai Metal Tooling & Stampling": {
+       "revenue": 111202,
+       "income": 108347
+      },
+      "Voion Packaging": {
+       "revenue": 26491,
+       "income": 25811
+      },
+      "Youngshin Starlink": {
+       "revenue": 30800,
+       "income": 30009
+      },
+      "Advantek Incorporated": {
+       "revenue": 39889,
+       "income": 38865
+      },
+      "Naigai": {
+       "revenue": 24110,
+       "income": 23491
+      },
+      "POSCO": {
+       "revenue": 9453,
+       "income": 9210
+      },
+      "TE OptoElectronics": {
+       "revenue": 21146,
+       "income": 20603
+      },
+      "Fort Wayne": {
+       "revenue": 3200,
+       "income": 3118
+      },
+      "Tomoike Industrial": {
+       "revenue": 11328,
+       "income": 11037
+      },
+      "Veneto Quartz": {
+       "revenue": 21868,
+       "income": 21306
+      },
+      "Paiteng": {
+       "revenue": 11616,
+       "income": 11318
+      },
+      "Other income": {
+       "revenue": 36730,
+       "income": 35787
+      }
+     },
+     "headcount_by_client": {
+      "Yiking Plastic Production": 17.7,
+      "Changhong Technology": 15.6,
+      "Anlijia Technology": 11,
+      "Bocheng": 35.5,
+      "Atlantic Grains": 11,
+      "Kongngai Metal Tooling & Stampling": 14.3,
+      "Voion Packaging": 15,
+      "Youngshin Starlink": 16.5,
+      "Advantek Incorporated": 22,
+      "Naigai": 15.3,
+      "POSCO": 16,
+      "TE OptoElectronics": 16.5,
+      "Fort Wayne": 17.7,
+      "Tomoike Industrial": 16,
+      "Veneto Quartz": 16.4,
+      "Paiteng": 14.7
+     }
+    },
+    "2025-01-01": {
+     "sales": 824530,
+     "gross_income": 808354,
+     "net_income": -140819,
+     "headcount": 733,
+     "working_days": 25.4,
+     "customers": {
+      "Yiking Plastic Production": {
+       "revenue": 46499,
+       "income": 45587
+      },
+      "Changhong Technology": {
+       "revenue": 156718,
+       "income": 153643
+      },
+      "Anlijia Technology": {
+       "revenue": 4123,
+       "income": 4042
+      },
+      "Bocheng": {
+       "revenue": 71754,
+       "income": 70346
+      },
+      "Atlantic Grains": {
+       "revenue": 67958,
+       "income": 66625
+      },
+      "Kongngai Metal Tooling & Stampling": {
+       "revenue": 156272,
+       "income": 153206
+      },
+      "Voion Packaging": {
+       "revenue": 35550,
+       "income": 34853
+      },
+      "Youngshin Starlink": {
+       "revenue": 43993,
+       "income": 43130
+      },
+      "Advantek Incorporated": {
+       "revenue": 38415,
+       "income": 37662
+      },
+      "Naigai": {
+       "revenue": 28675,
+       "income": 28113
+      },
+      "POSCO": {
+       "revenue": 10737,
+       "income": 10526
+      },
+      "TE OptoElectronics": {
+       "revenue": 21988,
+       "income": 21557
+      },
+      "Fort Wayne": {
+       "revenue": 2704,
+       "income": 2651
+      },
+      "Tomoike Industrial": {
+       "revenue": 14517,
+       "income": 14232
+      },
+      "Veneto Quartz": {
+       "revenue": 27042,
+       "income": 26512
+      },
+      "Paiteng": {
+       "revenue": 16371,
+       "income": 16050
+      },
+      "Tanauan Medical Clinic": {
+       "revenue": 79243,
+       "income": 77688
+      },
+      "ASTI Manufacturing": {
+       "revenue": 1942,
+       "income": 1904
+      },
+      "Other income": {
+       "revenue": 29,
+       "income": 29
+      }
+     },
+     "headcount_by_client": {
+      "Yiking Plastic Production": 74,
+      "Changhong Technology": 147,
+      "Anlijia Technology": 7.5,
+      "Bocheng": 119.5,
+      "Atlantic Grains": 40,
+      "Kongngai Metal Tooling & Stampling": 120,
+      "Voion Packaging": 28,
+      "Youngshin Starlink": 26.5,
+      "Advantek Incorporated": 22,
+      "Naigai": 22,
+      "POSCO": 4,
+      "TE OptoElectronics": 17,
+      "Fort Wayne": 2.5,
+      "Tomoike Industrial": 12,
+      "Veneto Quartz": 23.5,
+      "Paiteng": 13,
+      "Tanauan Medical Clinic": 44.5,
+      "ASTI Manufacturing": 10
+     }
+    },
+    "2025-02-01": {
+     "sales": 822573,
+     "gross_income": 815413,
+     "net_income": -171187,
+     "headcount": 723,
+     "working_days": 20.7,
+     "customers": {
+      "Yiking Plastic Production": {
+       "revenue": 41502,
+       "income": 41140
+      },
+      "Changhong Technology": {
+       "revenue": 145461,
+       "income": 144195
+      },
+      "Anlijia Technology": {
+       "revenue": 4098,
+       "income": 4062
+      },
+      "Bocheng": {
+       "revenue": 77793,
+       "income": 77116
+      },
+      "Atlantic Grains": {
+       "revenue": 59165,
+       "income": 58650
+      },
+      "Kongngai Metal Tooling & Stampling": {
+       "revenue": 165876,
+       "income": 164432
+      },
+      "Voion Packaging": {
+       "revenue": 38135,
+       "income": 37804
+      },
+      "Youngshin Starlink": {
+       "revenue": 45852,
+       "income": 45453
+      },
+      "Advantek Incorporated": {
+       "revenue": 35300,
+       "income": 34993
+      },
+      "Naigai": {
+       "revenue": 26563,
+       "income": 26332
+      },
+      "POSCO": {
+       "revenue": 10803,
+       "income": 10709
+      },
+      "TE OptoElectronics": {
+       "revenue": 14633,
+       "income": 14505
+      },
+      "Fort Wayne": {
+       "revenue": 4950,
+       "income": 4907
+      },
+      "Tomoike Industrial": {
+       "revenue": 14648,
+       "income": 14520
+      },
+      "Veneto Quartz": {
+       "revenue": 24020,
+       "income": 23811
+      },
+      "Paiteng": {
+       "revenue": 10511,
+       "income": 10419
+      },
+      "Tanauan Medical Clinic": {
+       "revenue": 82541,
+       "income": 81823
+      },
+      "ASTI Manufacturing": {
+       "revenue": 20722,
+       "income": 20541
+      }
+     },
+     "headcount_by_client": {
+      "Yiking Plastic Production": 61.5,
+      "Changhong Technology": 137.5,
+      "Anlijia Technology": 6.5,
+      "Bocheng": 117.5,
+      "Atlantic Grains": 40,
+      "Kongngai Metal Tooling & Stampling": 126,
+      "Voion Packaging": 29,
+      "Youngshin Starlink": 28,
+      "Advantek Incorporated": 21.5,
+      "Naigai": 21.5,
+      "POSCO": 4,
+      "TE OptoElectronics": 13,
+      "Fort Wayne": 3,
+      "Tomoike Industrial": 12,
+      "Veneto Quartz": 20.5,
+      "Paiteng": 13,
+      "Tanauan Medical Clinic": 47,
+      "ASTI Manufacturing": 21.5
+     }
+    },
+    "2025-03-01": {
+     "sales": 856284,
+     "gross_income": 851372,
+     "net_income": -123946,
+     "headcount": 725,
+     "working_days": 21.1,
+     "customers": {
+      "Yiking Plastic Production": {
+       "revenue": 43765,
+       "income": 43514
+      },
+      "Changhong Technology": {
+       "revenue": 147157,
+       "income": 146312
+      },
+      "Anlijia Technology": {
+       "revenue": 6271,
+       "income": 6236
+      },
+      "Bocheng": {
+       "revenue": 96035,
+       "income": 95484
+      },
+      "Atlantic Grains": {
+       "revenue": 55093,
+       "income": 54777
+      },
+      "Kongngai Metal Tooling & Stampling": {
+       "revenue": 191724,
+       "income": 190624
+      },
+      "Voion Packaging": {
+       "revenue": 42969,
+       "income": 42722
+      },
+      "Youngshin Starlink": {
+       "revenue": 32348,
+       "income": 32162
+      },
+      "Advantek Incorporated": {
+       "revenue": 35512,
+       "income": 35308
+      },
+      "Naigai": {
+       "revenue": 35147,
+       "income": 34946
+      },
+      "POSCO": {
+       "revenue": 10518,
+       "income": 10458
+      },
+      "TE OptoElectronics": {
+       "revenue": 11451,
+       "income": 11385
+      },
+      "Fort Wayne": {
+       "revenue": 4938,
+       "income": 4910
+      },
+      "Tomoike Industrial": {
+       "revenue": 3632,
+       "income": 3612
+      },
+      "Veneto Quartz": {
+       "revenue": 23558,
+       "income": 23423
+      },
+      "Paiteng": {
+       "revenue": 16554,
+       "income": 16459
+      },
+      "Tanauan Medical Clinic": {
+       "revenue": 88291,
+       "income": 87784
+      },
+      "ASTI Manufacturing": {
+       "revenue": 9944,
+       "income": 9887
+      },
+      "St John": {
+       "revenue": 1377,
+       "income": 1369
+      }
+     },
+     "headcount_by_client": {
+      "Yiking Plastic Production": 57,
+      "Changhong Technology": 130.5,
+      "Anlijia Technology": 9.5,
+      "Bocheng": 135.5,
+      "Atlantic Grains": 39,
+      "Kongngai Metal Tooling & Stampling": 130.5,
+      "Voion Packaging": 29.5,
+      "Youngshin Starlink": 25.5,
+      "Advantek Incorporated": 21,
+      "Naigai": 25,
+      "POSCO": 4,
+      "TE OptoElectronics": 10,
+      "Fort Wayne": 3.5,
+      "Tomoike Industrial": 6,
+      "Veneto Quartz": 21.5,
+      "Paiteng": 12,
+      "Tanauan Medical Clinic": 47,
+      "ASTI Manufacturing": 17,
+      "St John": 1
+     }
+    },
+    "2025-04-01": {
+     "sales": 756952,
+     "gross_income": 754063,
+     "net_income": -99315,
+     "headcount": 681,
+     "working_days": 18.5,
+     "customers": {
+      "Yiking Plastic Production": {
+       "revenue": 28837,
+       "income": 28727
+      },
+      "Changhong Technology": {
+       "revenue": 112892,
+       "income": 112461
+      },
+      "Anlijia Technology": {
+       "revenue": 7746,
+       "income": 7717
+      },
+      "Bocheng": {
+       "revenue": 72735,
+       "income": 72457
+      },
+      "Atlantic Grains": {
+       "revenue": 43272,
+       "income": 43107
+      },
+      "Kongngai Metal Tooling & Stampling": {
+       "revenue": 177452,
+       "income": 176775
+      },
+      "Voion Packaging": {
+       "revenue": 41358,
+       "income": 41200
+      },
+      "Youngshin Starlink": {
+       "revenue": 15387,
+       "income": 15329
+      },
+      "Advantek Incorporated": {
+       "revenue": 36883,
+       "income": 36742
+      },
+      "Naigai": {
+       "revenue": 34481,
+       "income": 34350
+      },
+      "POSCO": {
+       "revenue": 10760,
+       "income": 10719
+      },
+      "TE OptoElectronics": {
+       "revenue": 15778,
+       "income": 15718
+      },
+      "Fort Wayne": {
+       "revenue": 4634,
+       "income": 4616
+      },
+      "Veneto Quartz": {
+       "revenue": 13258,
+       "income": 13207
+      },
+      "Paiteng": {
+       "revenue": 20195,
+       "income": 20118
+      },
+      "Tanauan Medical Clinic": {
+       "revenue": 103405,
+       "income": 103011
+      },
+      "ASTI Manufacturing": {
+       "revenue": 16553,
+       "income": 16490
+      },
+      "St John": {
+       "revenue": 1324,
+       "income": 1319
+      }
+     },
+     "headcount_by_client": {
+      "Yiking Plastic Production": 48.5,
+      "Changhong Technology": 116.5,
+      "Anlijia Technology": 16.5,
+      "Bocheng": 139.5,
+      "Atlantic Grains": 34,
+      "Kongngai Metal Tooling & Stampling": 126.5,
+      "Voion Packaging": 29.5,
+      "Youngshin Starlink": 18,
+      "Advantek Incorporated": 21,
+      "Naigai": 22.5,
+      "POSCO": 4,
+      "TE OptoElectronics": 11,
+      "Fort Wayne": 3.5,
+      "Veneto Quartz": 12,
+      "Paiteng": 14,
+      "Tanauan Medical Clinic": 47,
+      "ASTI Manufacturing": 15.5,
+      "St John": 1
+     }
+    },
+    "2025-05-01": {
+     "sales": 824224,
+     "gross_income": 821443,
+     "net_income": 15246,
+     "headcount": 664,
+     "working_days": 20.1,
+     "customers": {
+      "Yiking Plastic Production": {
+       "revenue": 31652,
+       "income": 31545
+      },
+      "Changhong Technology": {
+       "revenue": 122582,
+       "income": 122168
+      },
+      "Anlijia Technology": {
+       "revenue": 11116,
+       "income": 11078
+      },
+      "Bocheng": {
+       "revenue": 93122,
+       "income": 92807
+      },
+      "Atlantic Grains": {
+       "revenue": 39396,
+       "income": 39263
+      },
+      "Kongngai Metal Tooling & Stampling": {
+       "revenue": 185030,
+       "income": 184406
+      },
+      "Voion Packaging": {
+       "revenue": 43645,
+       "income": 43498
+      },
+      "Youngshin Starlink": {
+       "revenue": 25674,
+       "income": 25588
+      },
+      "Advantek Incorporated": {
+       "revenue": 37814,
+       "income": 37686
+      },
+      "Naigai": {
+       "revenue": 31042,
+       "income": 30938
+      },
+      "POSCO": {
+       "revenue": 11071,
+       "income": 11034
+      },
+      "TE OptoElectronics": {
+       "revenue": 15816,
+       "income": 15763
+      },
+      "Fort Wayne": {
+       "revenue": 3715,
+       "income": 3703
+      },
+      "Veneto Quartz": {
+       "revenue": 16176,
+       "income": 16121
+      },
+      "Paiteng": {
+       "revenue": 24021,
+       "income": 23940
+      },
+      "Tanauan Medical Clinic": {
+       "revenue": 96436,
+       "income": 96111
+      },
+      "ASTI Manufacturing": {
+       "revenue": 35089,
+       "income": 34970
+      },
+      "St John": {
+       "revenue": 827,
+       "income": 824
+      }
+     },
+     "headcount_by_client": {
+      "Yiking Plastic Production": 45.5,
+      "Changhong Technology": 111,
+      "Anlijia Technology": 22,
+      "Bocheng": 131.5,
+      "Atlantic Grains": 27.5,
+      "Kongngai Metal Tooling & Stampling": 119,
+      "Voion Packaging": 29,
+      "Youngshin Starlink": 18.5,
+      "Advantek Incorporated": 21,
+      "Naigai": 19.5,
+      "POSCO": 4,
+      "TE OptoElectronics": 12.5,
+      "Fort Wayne": 3,
+      "Veneto Quartz": 10.5,
+      "Paiteng": 17,
+      "Tanauan Medical Clinic": 47.5,
+      "ASTI Manufacturing": 23,
+      "St John": 1.5
+     }
+    },
+    "2025-06-01": {
+     "sales": 793206,
+     "gross_income": 786848,
+     "net_income": -41481,
+     "headcount": 575,
+     "working_days": 19.6,
+     "customers": {
+      "Changhong Technology": {
+       "revenue": 123267,
+       "income": 122279
+      },
+      "Anlijia Technology": {
+       "revenue": 9508,
+       "income": 9432
+      },
+      "Bocheng": {
+       "revenue": 67592,
+       "income": 67051
+      },
+      "Atlantic Grains": {
+       "revenue": 40721,
+       "income": 40395
+      },
+      "Kongngai Metal Tooling & Stampling": {
+       "revenue": 175179,
+       "income": 173775
+      },
+      "Voion Packaging": {
+       "revenue": 40748,
+       "income": 40422
+      },
+      "Youngshin Starlink": {
+       "revenue": 26122,
+       "income": 25913
+      },
+      "Advantek Incorporated": {
+       "revenue": 40476,
+       "income": 40151
+      },
+      "Naigai": {
+       "revenue": 33343,
+       "income": 33076
+      },
+      "POSCO": {
+       "revenue": 10511,
+       "income": 10427
+      },
+      "TE OptoElectronics": {
+       "revenue": 22824,
+       "income": 22641
+      },
+      "Fort Wayne": {
+       "revenue": 2656,
+       "income": 2635
+      },
+      "Paiteng": {
+       "revenue": 27437,
+       "income": 27217
+      },
+      "Tanauan Medical Clinic": {
+       "revenue": 93912,
+       "income": 93159
+      },
+      "ASTI Manufacturing": {
+       "revenue": 58684,
+       "income": 58213
+      },
+      "Other income": {
+       "revenue": 20225,
+       "income": 20063
+      }
+     },
+     "headcount_by_client": {
+      "Changhong Technology": 113,
+      "Anlijia Technology": 20,
+      "Bocheng": 109,
+      "Atlantic Grains": 24,
+      "Kongngai Metal Tooling & Stampling": 107,
+      "Voion Packaging": 28,
+      "Youngshin Starlink": 18,
+      "Advantek Incorporated": 21,
+      "Naigai": 21,
+      "POSCO": 4,
+      "TE OptoElectronics": 15,
+      "Fort Wayne": 2,
+      "Paiteng": 17,
+      "Tanauan Medical Clinic": 48,
+      "ASTI Manufacturing": 28
+     }
+    },
+    "2025-07-01": {
+     "sales": 862409,
+     "gross_income": 850923,
+     "net_income": 35025,
+     "headcount": 602,
+     "working_days": 21.6,
+     "customers": {
+      "Changhong Technology": {
+       "revenue": 136997,
+       "income": 135172
+      },
+      "Anlijia Technology": {
+       "revenue": 12508,
+       "income": 12342
+      },
+      "Bocheng": {
+       "revenue": 67196,
+       "income": 66301
+      },
+      "Atlantic Grains": {
+       "revenue": 37574,
+       "income": 37074
+      },
+      "Kongngai Metal Tooling & Stampling": {
+       "revenue": 198818,
+       "income": 196170
+      },
+      "Voion Packaging": {
+       "revenue": 42882,
+       "income": 42311
+      },
+      "Youngshin Starlink": {
+       "revenue": 32383,
+       "income": 31952
+      },
+      "Advantek Incorporated": {
+       "revenue": 37934,
+       "income": 37429
+      },
+      "Naigai": {
+       "revenue": 29575,
+       "income": 29181
+      },
+      "POSCO": {
+       "revenue": 10820,
+       "income": 10676
+      },
+      "TE OptoElectronics": {
+       "revenue": 24216,
+       "income": 23894
+      },
+      "Fort Wayne": {
+       "revenue": 2183,
+       "income": 2154
+      },
+      "Paiteng": {
+       "revenue": 28334,
+       "income": 27957
+      },
+      "Tanauan Medical Clinic": {
+       "revenue": 95443,
+       "income": 94172
+      },
+      "ASTI Manufacturing": {
+       "revenue": 84921,
+       "income": 83790
+      },
+      "Other income": {
+       "revenue": 20624,
+       "income": 20349
+      }
+     },
+     "headcount_by_client": {
+      "Changhong Technology": 114,
+      "Anlijia Technology": 17,
+      "Bocheng": 91,
+      "Atlantic Grains": 26,
+      "Kongngai Metal Tooling & Stampling": 117,
+      "Voion Packaging": 28,
+      "Youngshin Starlink": 22,
+      "Advantek Incorporated": 21,
+      "Naigai": 19,
+      "POSCO": 4,
+      "TE OptoElectronics": 16,
+      "Fort Wayne": 2,
+      "Paiteng": 19,
+      "Tanauan Medical Clinic": 50,
+      "ASTI Manufacturing": 56
+     }
+    },
+    "2025-08-01": {
+     "sales": 775891,
+     "gross_income": 766467,
+     "net_income": -34884,
+     "headcount": 581,
+     "working_days": 19.9,
+     "customers": {
+      "Changhong Technology": {
+       "revenue": 132002,
+       "income": 130399
+      },
+      "Anlijia Technology": {
+       "revenue": 10427,
+       "income": 10300
+      },
+      "Bocheng": {
+       "revenue": 52498,
+       "income": 51860
+      },
+      "Atlantic Grains": {
+       "revenue": 33859,
+       "income": 33448
+      },
+      "Kongngai Metal Tooling & Stampling": {
+       "revenue": 157061,
+       "income": 155154
+      },
+      "Voion Packaging": {
+       "revenue": 41305,
+       "income": 40803
+      },
+      "Youngshin Starlink": {
+       "revenue": 23814,
+       "income": 23524
+      },
+      "Advantek Incorporated": {
+       "revenue": 41827,
+       "income": 41319
+      },
+      "Naigai": {
+       "revenue": 34893,
+       "income": 34470
+      },
+      "POSCO": {
+       "revenue": 10192,
+       "income": 10068
+      },
+      "TE OptoElectronics": {
+       "revenue": 29423,
+       "income": 29065
+      },
+      "Fort Wayne": {
+       "revenue": 2182,
+       "income": 2155
+      },
+      "Paiteng": {
+       "revenue": 27637,
+       "income": 27301
+      },
+      "Tanauan Medical Clinic": {
+       "revenue": 100357,
+       "income": 99138
+      },
+      "ASTI Manufacturing": {
+       "revenue": 64275,
+       "income": 63494
+      },
+      "Other income": {
+       "revenue": 14138,
+       "income": 13966
+      }
+     },
+     "headcount_by_client": {
+      "Changhong Technology": 111,
+      "Anlijia Technology": 16,
+      "Bocheng": 81,
+      "Atlantic Grains": 23,
+      "Kongngai Metal Tooling & Stampling": 105,
+      "Voion Packaging": 29,
+      "Youngshin Starlink": 13,
+      "Advantek Incorporated": 21,
+      "Naigai": 25,
+      "POSCO": 4,
+      "TE OptoElectronics": 21,
+      "Fort Wayne": 2,
+      "Paiteng": 19,
+      "Tanauan Medical Clinic": 50,
+      "ASTI Manufacturing": 61
+     }
+    },
+    "2025-09-01": {
+     "sales": 766928,
+     "gross_income": 760607,
+     "net_income": -47816,
+     "headcount": 603,
+     "working_days": 21.1,
+     "customers": {
+      "Changhong Technology": {
+       "revenue": 148163,
+       "income": 146942
+      },
+      "Anlijia Technology": {
+       "revenue": 10740,
+       "income": 10652
+      },
+      "Bocheng": {
+       "revenue": 65299,
+       "income": 64761
+      },
+      "Atlantic Grains": {
+       "revenue": 29130,
+       "income": 28890
+      },
+      "Kongngai Metal Tooling & Stampling": {
+       "revenue": 122881,
+       "income": 121868
+      },
+      "Voion Packaging": {
+       "revenue": 42800,
+       "income": 42447
+      },
+      "Youngshin Starlink": {
+       "revenue": 45479,
+       "income": 45104
+      },
+      "Advantek Incorporated": {
+       "revenue": 41283,
+       "income": 40943
+      },
+      "Naigai": {
+       "revenue": 37896,
+       "income": 37584
+      },
+      "POSCO": {
+       "revenue": 10674,
+       "income": 10586
+      },
+      "TE OptoElectronics": {
+       "revenue": 32434,
+       "income": 32167
+      },
+      "Fort Wayne": {
+       "revenue": 1971,
+       "income": 1954
+      },
+      "Paiteng": {
+       "revenue": 23969,
+       "income": 23771
+      },
+      "Tanauan Medical Clinic": {
+       "revenue": 95691,
+       "income": 94903
+      },
+      "ASTI Manufacturing": {
+       "revenue": 58518,
+       "income": 58036
+      }
+     },
+     "headcount_by_client": {
+      "Changhong Technology": 124,
+      "Anlijia Technology": 17,
+      "Bocheng": 84,
+      "Atlantic Grains": 21,
+      "Kongngai Metal Tooling & Stampling": 102,
+      "Voion Packaging": 29,
+      "Youngshin Starlink": 35,
+      "Advantek Incorporated": 21,
+      "Naigai": 26,
+      "POSCO": 4,
+      "TE OptoElectronics": 22,
+      "Fort Wayne": 1,
+      "Paiteng": 19,
+      "Tanauan Medical Clinic": 53,
+      "ASTI Manufacturing": 45
+     }
+    },
+    "2025-10-01": {
+     "sales": 875487,
+     "gross_income": 868471,
+     "net_income": 30850,
+     "headcount": 579,
+     "working_days": 22.3,
+     "customers": {
+      "Changhong Technology": {
+       "revenue": 185370,
+       "income": 183884
+      },
+      "Bocheng": {
+       "revenue": 76208,
+       "income": 75597
+      },
+      "Atlantic Grains": {
+       "revenue": 43918,
+       "income": 43566
+      },
+      "Kongngai Metal Tooling & Stampling": {
+       "revenue": 140374,
+       "income": 139249
+      },
+      "Voion Packaging": {
+       "revenue": 56545,
+       "income": 56092
+      },
+      "Youngshin Starlink": {
+       "revenue": 27277,
+       "income": 27059
+      },
+      "Advantek Incorporated": {
+       "revenue": 40240,
+       "income": 39918
+      },
+      "Naigai": {
+       "revenue": 39870,
+       "income": 39551
+      },
+      "POSCO": {
+       "revenue": 11205,
+       "income": 11115
+      },
+      "TE OptoElectronics": {
+       "revenue": 40197,
+       "income": 39875
+      },
+      "Fort Wayne": {
+       "revenue": 1569,
+       "income": 1556
+      },
+      "Paiteng": {
+       "revenue": 29239,
+       "income": 29005
+      },
+      "Tanauan Medical Clinic": {
+       "revenue": 112925,
+       "income": 112020
+      },
+      "ASTI Manufacturing": {
+       "revenue": 70550,
+       "income": 69984
+      }
+     },
+     "headcount_by_client": {
+      "Changhong Technology": 120,
+      "Bocheng": 92,
+      "Atlantic Grains": 24,
+      "Kongngai Metal Tooling & Stampling": 98,
+      "Voion Packaging": 33,
+      "Youngshin Starlink": 20,
+      "Advantek Incorporated": 20,
+      "Naigai": 23,
+      "POSCO": 4,
+      "TE OptoElectronics": 26,
+      "Fort Wayne": 1,
+      "Paiteng": 21,
+      "Tanauan Medical Clinic": 54,
+      "ASTI Manufacturing": 43
+     }
+    },
+    "2025-11-01": {
+     "sales": 814522,
+     "gross_income": 808202,
+     "net_income": -25883,
+     "headcount": 582,
+     "working_days": 21.6,
+     "customers": {
+      "Changhong Technology": {
+       "revenue": 161994,
+       "income": 160737
+      },
+      "Bocheng": {
+       "revenue": 70999,
+       "income": 70448
+      },
+      "Atlantic Grains": {
+       "revenue": 39915,
+       "income": 39605
+      },
+      "Kongngai Metal Tooling & Stampling": {
+       "revenue": 116020,
+       "income": 115120
+      },
+      "Voion Packaging": {
+       "revenue": 48628,
+       "income": 48251
+      },
+      "Youngshin Starlink": {
+       "revenue": 21535,
+       "income": 21368
+      },
+      "Advantek Incorporated": {
+       "revenue": 42602,
+       "income": 42272
+      },
+      "Naigai": {
+       "revenue": 38615,
+       "income": 38316
+      },
+      "POSCO": {
+       "revenue": 10319,
+       "income": 10239
+      },
+      "TE OptoElectronics": {
+       "revenue": 42359,
+       "income": 42031
+      },
+      "Fort Wayne": {
+       "revenue": 2363,
+       "income": 2345
+      },
+      "Paiteng": {
+       "revenue": 23677,
+       "income": 23493
+      },
+      "Tanauan Medical Clinic": {
+       "revenue": 114121,
+       "income": 113235
+      },
+      "ASTI Manufacturing": {
+       "revenue": 81373,
+       "income": 80742
+      }
+     },
+     "headcount_by_client": {
+      "Changhong Technology": 122,
+      "Bocheng": 92,
+      "Atlantic Grains": 24,
+      "Kongngai Metal Tooling & Stampling": 96,
+      "Voion Packaging": 31,
+      "Youngshin Starlink": 18,
+      "Advantek Incorporated": 19,
+      "Naigai": 23,
+      "POSCO": 4,
+      "TE OptoElectronics": 28,
+      "Fort Wayne": 2,
+      "Paiteng": 21,
+      "Tanauan Medical Clinic": 54,
+      "ASTI Manufacturing": 48
+     }
+    },
+    "2025-12-01": {
+     "sales": 666608,
+     "gross_income": 659975,
+     "net_income": -143378,
+     "headcount": 582,
+     "working_days": 16.9,
+     "customers": {
+      "Changhong Technology": {
+       "revenue": 102996,
+       "income": 101971
+      },
+      "Bocheng": {
+       "revenue": 53941,
+       "income": 53404
+      },
+      "Atlantic Grains": {
+       "revenue": 41173,
+       "income": 40763
+      },
+      "Kongngai Metal Tooling & Stampling": {
+       "revenue": 80735,
+       "income": 79932
+      },
+      "Voion Packaging": {
+       "revenue": 45422,
+       "income": 44970
+      },
+      "Youngshin Starlink": {
+       "revenue": 15468,
+       "income": 15314
+      },
+      "Advantek Incorporated": {
+       "revenue": 48629,
+       "income": 48146
+      },
+      "Naigai": {
+       "revenue": 30098,
+       "income": 29799
+      },
+      "POSCO": {
+       "revenue": 9616,
+       "income": 9520
+      },
+      "TE OptoElectronics": {
+       "revenue": 37528,
+       "income": 37155
+      },
+      "Fort Wayne": {
+       "revenue": 2749,
+       "income": 2722
+      },
+      "Paiteng": {
+       "revenue": 21608,
+       "income": 21393
+      },
+      "Tanauan Medical Clinic": {
+       "revenue": 112612,
+       "income": 111491
+      },
+      "ASTI Manufacturing": {
+       "revenue": 64033,
+       "income": 63396
+      }
+     },
+     "headcount_by_client": {
+      "Changhong Technology": 118,
+      "Bocheng": 94,
+      "Atlantic Grains": 25,
+      "Kongngai Metal Tooling & Stampling": 94,
+      "Voion Packaging": 35,
+      "Youngshin Starlink": 17,
+      "Advantek Incorporated": 20,
+      "Naigai": 22,
+      "POSCO": 4,
+      "TE OptoElectronics": 29,
+      "Fort Wayne": 2,
+      "Paiteng": 20,
+      "Tanauan Medical Clinic": 54,
+      "ASTI Manufacturing": 48
+     }
+    }
+   },
+   "targets": {},
+   "notes": [
+    "Taken from the IS-2025 sheet (all 12 months, net loss ₱738,524). The IS-2025 with income sheet shows a profit of ₱767,823 for January to October because it counts separation pay, health cards and tax balances collected as income. To confirm which is official.",
+    "No target in the workbook yet."
+   ]
+  }
+ }
+}

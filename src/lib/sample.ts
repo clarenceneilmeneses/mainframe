@@ -3,6 +3,7 @@ import { addMonths, differenceInCalendarMonths, format, getDaysInMonth, parseISO
 import { targetFor, type Actual, type Unit } from "./scoring";
 import { FORMULAS } from "./formulas";
 import type { BoardData } from "./board";
+import { bookFigure, bookMonth, bookOf, monthSource } from "./books";
 
 /*
  * Sample figures, so the board can be seen full before every business reports.
@@ -187,21 +188,21 @@ export const HEADLINES: BusinessHeadlines[] = [
     slug: "nam-builders",
     name: "NAM Builders",
     figures: [
-      sales(6_800_000, 0.012, 0.16, 1.02, [share("By project", PROJECTS), share("By type of work", WORK_TYPES)]),
-      grossIncome(1_700_000, 0.013, 0.18, 0.98, [share("By project", PROJECTS), share("By type of work", WORK_TYPES)]),
-      netIncome(1_050_000, 0.014, 0.2, 1.06, [share("By project", PROJECTS), share("By type of work", WORK_TYPES)]),
-      { code: "po_income", label: "Estimated income (PO received)", unit: "php", agg: "sum", base: 1_400_000, growth: 0.012, noise: 0.24, help: "The income expected from the purchase orders received.", splits: [share("By project", PROJECTS), share("By type of work", WORK_TYPES)] },
-      { code: "pipeline_next", label: "Project pipeline, next month", unit: "php", agg: "last", base: 9_500_000, growth: 0.01, noise: 0.14, help: "Contract value of the projects lined up to start the month after.", splits: [share("By project", PROJECTS), share("By type of work", WORK_TYPES)] },
+      sales(1_300_000, 0.004, 0.35, 1.02, [share("By client", PROJECTS), share("By type of work", WORK_TYPES)]),
+      grossIncome(320_000, 0.004, 0.3, 0.98, [share("By client", PROJECTS), share("By type of work", WORK_TYPES)]),
+      netIncome(-40_000, 0, 1.5, 1.06, [share("By client", PROJECTS), share("By type of work", WORK_TYPES)]),
+      { code: "po_income", label: "Estimated income (PO received)", unit: "php", agg: "sum", base: 270_000, growth: 0.004, noise: 0.3, help: "The income expected from the purchase orders received.", splits: [share("By client", PROJECTS), share("By type of work", WORK_TYPES)] },
+      { code: "pipeline_next", label: "Project pipeline, next month", unit: "php", agg: "last", base: 2_500_000, growth: 0.005, noise: 0.2, help: "Contract value of the projects lined up to start the month after.", splits: [share("By client", PROJECTS), share("By type of work", WORK_TYPES)] },
     ],
   },
   {
     slug: "nam-trading",
     name: "NAM OPC",
     figures: [
-      sales(3_300_000, 0.015, 0.14, 0.97, [share("By customer", TRADE_CUSTOMERS), share("By product line", TRADE_LINES)]),
-      grossIncome(580_000, 0.014, 0.17, 1.05, [share("By product line", TRADE_LINES), share("By customer", TRADE_CUSTOMERS)]),
-      netIncome(330_000, 0.012, 0.2, 0.99, [share("By product line", TRADE_LINES), share("By customer", TRADE_CUSTOMERS)]),
-      { code: "gross_margin", label: "Gross margin", unit: "pct", agg: "avg", base: 17.5, growth: 0.04, noise: 1.6, help: "Gross income as a share of gross sales.", splits: [rate("By product line", TRADE_LINES.slice(0, 5))] },
+      sales(520_000, 0.006, 0.3, 0.97, [share("By customer", TRADE_CUSTOMERS), share("By product line", TRADE_LINES)]),
+      grossIncome(110_000, 0.006, 0.3, 1.05, [share("By product line", TRADE_LINES), share("By customer", TRADE_CUSTOMERS)]),
+      netIncome(-50_000, 0, 1.3, 0.99, [share("By product line", TRADE_LINES), share("By customer", TRADE_CUSTOMERS)]),
+      { code: "gross_margin", label: "Gross margin", unit: "pct", agg: "avg", base: 21, growth: 0, noise: 2.5, help: "Gross income as a share of gross sales.", splits: [rate("By product line", TRADE_LINES.slice(0, 5))] },
     ],
   },
   {
@@ -218,11 +219,11 @@ export const HEADLINES: BusinessHeadlines[] = [
     slug: "alm-management",
     name: "ALM Management",
     figures: [
-      sales(4_000_000, 0.012, 0.09, 1.01, [share("By client", ALM_CLIENTS), share("By role", ROLES)]),
-      grossIncome(900_000, 0.013, 0.13, 0.99, [share("By client", ALM_CLIENTS), share("By role", ROLES)]),
-      netIncome(560_000, 0.013, 0.15, 1.05, [share("By client", ALM_CLIENTS), share("By role", ROLES)]),
-      { code: "headcount", label: "Headcount", unit: "count", agg: "last", base: 172, growth: 0.011, noise: 0.025, help: "People deployed at the month end.", splits: [share("By client site", SITES), share("By role", ROLES)] },
-      { code: "working_days", label: "Working days", unit: "count", agg: "sum", base: 25, growth: 0, noise: 0.04, help: "Days worked by the deployed people's shifts in the month.", splits: [] },
+      sales(820_000, 0, 0.07, 1.01, [share("By client", ALM_CLIENTS), share("By role", ROLES)]),
+      grossIncome(805_000, 0, 0.07, 0.99, [share("By client", ALM_CLIENTS), share("By role", ROLES)]),
+      netIncome(-40_000, 0, 1.6, 1.05, [share("By client", ALM_CLIENTS), share("By role", ROLES)]),
+      { code: "headcount", label: "Headcount", unit: "count", agg: "last", base: 590, growth: 0, noise: 0.03, help: "People deployed at the month end.", splits: [share("By client site", SITES), share("By role", ROLES)] },
+      { code: "working_days", label: "Working days", unit: "count", agg: "avg", base: 21, growth: 0, noise: 0.05, help: "Average days each deployed person worked in the month.", splits: [] },
     ],
   },
 ];
@@ -238,8 +239,19 @@ const SAMPLE_START = "2025-01-01";
 /** The first month with any sample, so the yearly charts have a few years to show. */
 export const HISTORY_START = "2022-01-01";
 
-/** One figure for one month; null before the history starts or after the month running. */
+/**
+ * One figure for one month; null before the history starts or after the month
+ * running. A business with books shows its real figure for the months in them,
+ * nothing before them, and the sample after them (src/lib/books.ts).
+ */
 export function headlineMonth(slug: string, def: HeadlineDef, period: string): number | null {
+  const source = monthSource(slug, period);
+  if (source === "books") return bookFigure(bookMonth(slug, period)!, def.code);
+  if (source === "none") return null;
+  return sampleMonth(slug, def, period);
+}
+
+function sampleMonth(slug: string, def: HeadlineDef, period: string): number | null {
   if (period < HISTORY_START || period > nowMonth()) return null;
   const t = differenceInCalendarMonths(parseISO(period), parseISO(SAMPLE_START));
   const r = rand(`${slug}|${def.code}|${period}`) * 2 - 1;
@@ -250,23 +262,34 @@ export function headlineMonth(slug: string, def: HeadlineDef, period: string): n
   }
   let v = def.base * (1 + def.growth) ** t * (1 + def.noise * r + 0.05 * season);
   if (def.agg === "sum") v *= monthDone(period);
-  return def.unit === "count" ? Math.max(0, Math.round(v)) : Math.max(0, Math.round(v / 1000) * 1000);
+  if (def.unit === "count") return Math.max(0, Math.round(v));
+  // Net income can be a loss; everything else stays at zero or above.
+  return def.code === "net_income" ? Math.round(v / 1000) * 1000 : Math.max(0, Math.round(v / 1000) * 1000);
 }
 
 /**
- * The monthly target of a scored figure: its trend without the wobble, times
- * the business's aim. The month still running gets the share done so far, so
- * month-to-date isn't judged against a whole month. Null if it has no target.
+ * The monthly target of a scored figure. A business with books uses the
+ * targets in its workbook (none there = no target). Otherwise it is the
+ * sample trend without the wobble, times the business's aim. The month still
+ * running gets the share done so far, so month-to-date isn't judged against a
+ * whole month. Null if it has no target.
  */
-export function headlineTargetMonth(def: HeadlineDef, period: string): number | null {
-  if (def.target == null || period < HISTORY_START || period > nowMonth()) return null;
+export function headlineTargetMonth(def: HeadlineDef, period: string, slug?: string): number | null {
+  if (period < HISTORY_START || period > nowMonth()) return null;
+  const books = slug ? bookOf(slug) : null;
+  if (books) {
+    if (monthSource(slug!, period) === "none") return null;
+    const t = books.targets[def.code];
+    return t == null ? null : Math.round(t * monthDone(period));
+  }
+  if (def.target == null) return null;
   const t = differenceInCalendarMonths(parseISO(period), parseISO(SAMPLE_START));
   return Math.round((def.base * (1 + def.growth) ** t * def.target * monthDone(period)) / 1000) * 1000;
 }
 
 /** A target over a span: the monthly targets added up. */
-export function headlineTarget(def: HeadlineDef, months: string[]): number | null {
-  const vals = months.map((p) => headlineTargetMonth(def, p)).filter((v): v is number => v != null);
+export function headlineTarget(def: HeadlineDef, months: string[], slug?: string): number | null {
+  const vals = months.map((p) => headlineTargetMonth(def, p, slug)).filter((v): v is number => v != null);
   return vals.length ? vals.reduce((a, b) => a + b, 0) : null;
 }
 
@@ -300,10 +323,74 @@ export interface BreakdownRows {
   rows: { label: string; value: number }[];
 }
 
+const OTHER = "Everything else";
+const isCustomerSplit = (s: Split) => /client|customer|project/i.test(s.title);
+
+/** The biggest `n` parts by size, the rest folded into "Everything else". */
+function topRows(rows: { label: string; value: number }[], n = 8) {
+  const sorted = rows.filter((r) => Math.round(r.value) !== 0).sort((x, y) => y.value - x.value);
+  const rest = sorted.slice(n).reduce((a, r) => a + r.value, 0);
+  const out = sorted.slice(0, n).map((r) => ({ label: r.label, value: Math.round(r.value / 1000) * 1000 }));
+  return Math.round(rest / 1000) ? [...out, { label: OTHER, value: Math.round(rest / 1000) * 1000 }] : out;
+}
+
+/**
+ * Breakdowns from the books: by customer (or client) for sales and gross
+ * income, the customers' margins for gross margin, heads by client for
+ * headcount. The workbooks don't split by product line, type of work or role,
+ * nor net income by customer, so those have none. Sample months in the same
+ * span are added as one "Sample months" part.
+ */
+function bookBreakdowns(b: BusinessHeadlines, def: HeadlineDef, months: string[]): BreakdownRows[] {
+  const real = months.filter((p) => monthSource(b.slug, p) === "books");
+  const sampled = months.filter((p) => monthSource(b.slug, p) === "sample");
+  const split = def.splits.find(isCustomerSplit);
+  if (!split) return [];
+  const sums = new Map<string, { revenue: number; income: number }>();
+  for (const p of real)
+    for (const [name, c] of Object.entries(bookMonth(b.slug, p)!.customers)) {
+      const s = sums.get(name) ?? { revenue: 0, income: 0 };
+      s.revenue += c.revenue;
+      s.income += c.income;
+      sums.set(name, s);
+    }
+
+  if (def.code === "sales" || def.code === "gross_income") {
+    const key = def.code === "sales" ? "revenue" : "income";
+    const rows = [...sums].map(([label, s]) => ({ label, value: s[key] }));
+    const rest = sampled.length ? combine(def, sampled.map((p) => sampleMonth(b.slug, def, p)).filter((v): v is number => v != null)) : null;
+    const out = topRows(rows);
+    if (rest) out.push({ label: "Sample months", value: Math.round(rest / 1000) * 1000 });
+    return [{ title: split.title, unit: "php", rows: out }];
+  }
+  if (def.code === "gross_margin") {
+    const rows = [...sums]
+      .filter(([label, s]) => label !== "Not itemised" && s.revenue > 0)
+      .sort((x, y) => y[1].revenue - x[1].revenue)
+      .slice(0, 6)
+      .map(([label, s]) => ({ label, value: Math.round((s.income / s.revenue) * 1000) / 10 }))
+      .sort((x, y) => y.value - x.value);
+    return rows.length ? [{ title: "By customer, biggest six", unit: "pct", rows }] : [];
+  }
+  if (def.code === "headcount") {
+    const last = real[real.length - 1];
+    const heads = last ? bookMonth(b.slug, last)!.headcount_by_client ?? {} : {};
+    const rows = Object.entries(heads)
+      .map(([label, value]) => ({ label, value: Math.round(value) }))
+      .filter((r) => r.value > 0)
+      .sort((x, y) => y.value - x.value);
+    const top = rows.slice(0, 8);
+    const rest = rows.slice(8).reduce((a, r) => a + r.value, 0);
+    return top.length ? [{ title: "By client site", unit: "count", rows: rest ? [...top, { label: "Other sites", value: rest }] : top }] : [];
+  }
+  return [];
+}
+
 /** The breakdowns of a figure over a span of months. */
 export function headlineBreakdowns(b: BusinessHeadlines, def: HeadlineDef, months: string[]): BreakdownRows[] {
   const total = headlineValue(b.slug, def, months);
   if (total == null) return [];
+  if (months.some((p) => monthSource(b.slug, p) === "books")) return bookBreakdowns(b, def, months);
   return def.splits.map((s) => {
     const key = `${b.slug}|${def.code}|${s.title}`;
     if (s.kind === "rate") {

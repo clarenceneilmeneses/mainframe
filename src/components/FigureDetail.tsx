@@ -174,7 +174,8 @@ export function Diff({
   className?: string;
 }) {
   if (now == null || before == null || before === 0) return <span className={cn("text-ink-muted", className)}>—</span>;
-  const d = def.unit === "pct" ? now - before : ((now - before) / before) * 100;
+  // Against the size of the month before, so a smaller loss reads as up.
+  const d = def.unit === "pct" ? now - before : ((now - before) / Math.abs(before)) * 100;
   const flat = Math.abs(d) < 0.5;
   const text = def.unit === "pct" ? `${Math.abs(d).toFixed(1)} pts` : `${Math.abs(d).toFixed(0)}%`;
   return (
