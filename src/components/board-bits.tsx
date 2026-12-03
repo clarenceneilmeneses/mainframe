@@ -5,6 +5,10 @@ import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Database, Lock } 
 import { dataSpan, defaultPeriod, monthsIn, PrivateBoardError, shiftRange, useBoard, type BoardData, type Range } from "../lib/board";
 import { isMissingSchema, errorMessage } from "../lib/supabase";
 import { cn } from "../lib/utils";
+import { bookSpan } from "../lib/books";
+import { HEADLINES } from "../lib/sample";
+
+const BOOKED = HEADLINES.map((b) => b.slug);
 import { EmptyState, ErrorBox, Spinner } from "./ui";
 
 /*
@@ -49,8 +53,10 @@ function resolvePreset(p: Preset, data: BoardData | undefined): Range {
       return { from: iso(startOfYear(y)), to: iso(addMonths(startOfYear(y), 11)) };
     }
     case "all": {
+      // From the earliest result or book month to the month running.
       const span = dataSpan(data);
-      return span ? { from: span.first, to: span.last } : { from: iso(now), to: iso(now) };
+      const firsts = [span?.first, ...BOOKED.map((s) => bookSpan(s)?.first)].filter((p): p is string => !!p).sort();
+      return { from: firsts[0] ?? iso(now), to: iso(now) };
     }
   }
 }
@@ -131,13 +137,11 @@ export function useWithPeriod() {
   };
 }
 
-/** Top-bar period picker: ‹ [This year · Jan – Nov 2026 ▾] ›, presets and a month range in the popover. */
+/** Top-bar period picker: ‹ [This year · Jan – Nov 2026 ▾] ›, presets and a month grid in the popover. */
 export function PeriodPicker({ className }: { className?: string }) {
-  const { data } = useBoard();
   const { range, preset, label, setPreset, setRange } = useRange();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  const span = dataSpan(data);
 
   useEffect(() => {
     if (!open) return;
@@ -174,7 +178,7 @@ export function PeriodPicker({ className }: { className?: string }) {
             {presetLabel && <span className="text-ink-muted">{presetLabel} · </span>}
             <span className="font-medium">{label}</span>
           </span>
-          <ChevronDown className="size-3.5 shrink-0 text-ink-muted" />
+          <ChevronDown className={cn("size-3.5 shrink-0 text-ink-muted transition-transform", open && "rotate-180")} />
         </button>
         <button type="button" className={btn} onClick={() => setRange(shiftRange(range, 1))} disabled={atEnd} aria-label="Later">
           <ChevronRight className="size-4" />
@@ -185,9 +189,9 @@ export function PeriodPicker({ className }: { className?: string }) {
         <div
           role="dialog"
           aria-label="Choose a period"
-          className="absolute top-full right-0 z-50 mt-2 w-[344px] max-w-[calc(100vw-2rem)] rounded-3xl border border-mist-200 bg-white p-3 shadow-level-4 max-sm:left-1/2 max-sm:-translate-x-1/2"
+          className="absolute top-full right-0 z-50 mt-2 w-[352px] max-w-[calc(100vw-2rem)] rounded-3xl border border-mist-200 bg-white p-3 shadow-level-4 max-sm:left-1/2 max-sm:-translate-x-1/2"
         >
-          <div className="grid grid-cols-2 gap-1">
+          <div className="flex flex-wrap gap-1.5">
             {PRESETS.map((x) => (
               <button
                 key={x.key}
@@ -197,49 +201,115 @@ export function PeriodPicker({ className }: { className?: string }) {
                   setOpen(false);
                 }}
                 className={cn(
-                  "cursor-pointer rounded-2xl px-3.5 py-2.5 text-left text-sm transition-colors",
-                  preset === x.key ? "bg-brand-700 font-medium text-mist-50 shadow-level-2" : "text-ink hover:bg-mist-100",
-                  x.key === "all" && "col-span-2",
+                  "h-8 cursor-pointer rounded-full px-3 text-[13px] transition-colors",
+                  preset === x.key ? "bg-brand-700 font-medium text-mist-50 shadow-level-2" : "bg-mist-100 text-ink hover:bg-mist-200",
                 )}
               >
                 {x.label}
               </button>
             ))}
           </div>
-          <div className="mt-3 border-t border-mist-200 px-1 pt-3">
-            <p className="eyebrow">Or pick the months</p>
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              <label className="block text-xs text-ink-muted">
-                From
-                <input
-                  type="month"
-                  value={ym(range.from)}
-                  max={ym(range.to)}
-                  onChange={(e) => okYm(e.target.value) && setRange({ from: `${e.target.value}-01`, to: range.to })}
-                  className="mt-1 h-10 w-full rounded-xl border border-mist-300 bg-white px-2.5 text-sm text-ink focus:border-brand-700 focus:ring-2 focus:ring-brand-700/15 focus:outline-none"
-                />
-              </label>
-              <label className="block text-xs text-ink-muted">
-                To
-                <input
-                  type="month"
-                  value={ym(range.to)}
-                  min={ym(range.from)}
-                  onChange={(e) => okYm(e.target.value) && setRange({ from: range.from, to: `${e.target.value}-01` })}
-                  className="mt-1 h-10 w-full rounded-xl border border-mist-300 bg-white px-2.5 text-sm text-ink focus:border-brand-700 focus:ring-2 focus:ring-brand-700/15 focus:outline-none"
-                />
-              </label>
-            </div>
-            <p className="mt-2 text-xs leading-relaxed text-ink-muted">
-              Showing {label}.{" "}
-              {span
-                ? `Results run from ${format(parseISO(span.first), "MMMM yyyy")} to ${format(parseISO(span.last), "MMMM yyyy")}; months outside that are empty.`
-                : "No results recorded yet."}{" "}
-              Targets are monthly, so a span adds peso targets up and averages the rest.
-            </p>
-          </div>
+          <MonthGrid
+            range={range}
+            onPick={(r, done) => {
+              setRange(r);
+              if (done) setOpen(false);
+            }}
+          />
         </div>
       )}
+    </div>
+  );
+}
+
+const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/**
+ * A year of months to tap: one tap picks that month, a second tap picks the
+ * other end of a range (either way round). "Whole year" takes the year shown.
+ * Months after the one running can't be picked.
+ */
+function MonthGrid({ range, onPick }: { range: Range; onPick: (r: Range, done: boolean) => void }) {
+  const now = iso(startOfMonth(new Date()));
+  const [year, setYear] = useState(() => Number(range.to.slice(0, 4)));
+  /** The first tap of a range, waiting for the second. */
+  const [anchor, setAnchor] = useState<string | null>(null);
+  const [hover, setHover] = useState<string | null>(null);
+  const thisYear = Number(now.slice(0, 4));
+
+  const lo = anchor ? (hover && hover < anchor ? hover : anchor) : range.from;
+  const hi = anchor ? (hover && hover > anchor ? hover : anchor) : range.to;
+
+  const tap = (p: string) => {
+    if (!anchor) {
+      setAnchor(p);
+      onPick({ from: p, to: p }, false);
+      return;
+    }
+    const r = p < anchor ? { from: p, to: anchor } : { from: anchor, to: p };
+    setAnchor(null);
+    onPick(r, true);
+  };
+
+  const wholeYear = () => {
+    const from = `${year}-01-01`;
+    const last = `${year}-12-01`;
+    setAnchor(null);
+    onPick({ from, to: last > now ? now : last }, true);
+  };
+
+  return (
+    <div className="mt-3 border-t border-mist-200 pt-3">
+      <div className="flex items-center justify-between px-1">
+        <button type="button" onClick={() => setYear(year - 1)} className="grid size-8 cursor-pointer place-items-center rounded-full text-ink-muted hover:bg-mist-100 hover:text-ink" aria-label="Year before">
+          <ChevronLeft className="size-4" />
+        </button>
+        <div className="flex items-center gap-2">
+          <span className="font-display text-base font-medium text-ink tabular-nums">{year}</span>
+          <button type="button" onClick={wholeYear} className="cursor-pointer rounded-full px-2 py-0.5 text-xs font-medium text-brand-700 hover:bg-brand-50">
+            Whole year
+          </button>
+        </div>
+        <button
+          type="button"
+          onClick={() => setYear(year + 1)}
+          disabled={year >= thisYear}
+          className="grid size-8 cursor-pointer place-items-center rounded-full text-ink-muted hover:bg-mist-100 hover:text-ink disabled:cursor-not-allowed disabled:opacity-35"
+          aria-label="Year after"
+        >
+          <ChevronRight className="size-4" />
+        </button>
+      </div>
+      <div className="mt-2 grid grid-cols-4 gap-1" onMouseLeave={() => setHover(null)}>
+        {MONTH_NAMES.map((name, i) => {
+          const p = `${year}-${String(i + 1).padStart(2, "0")}-01`;
+          const future = p > now;
+          const ends = p === lo || p === hi;
+          const inside = p > lo && p < hi;
+          return (
+            <button
+              key={p}
+              type="button"
+              disabled={future}
+              onClick={() => tap(p)}
+              onMouseEnter={() => setHover(p)}
+              aria-pressed={ends || inside}
+              className={cn(
+                "h-10 cursor-pointer rounded-xl text-sm tabular-nums transition-colors disabled:cursor-not-allowed disabled:text-ink-muted/40",
+                ends ? "bg-brand-700 font-medium text-mist-50 shadow-level-2" : inside ? "bg-brand-50 text-brand-800" : "text-ink hover:bg-mist-100",
+                p === now && !ends && "ring-1 ring-brand-300 ring-inset",
+              )}
+            >
+              {name}
+            </button>
+          );
+        })}
+      </div>
+      <p className="mt-2 px-1 text-xs leading-relaxed text-ink-muted">
+        {anchor
+          ? `From ${format(parseISO(anchor), "MMMM yyyy")}. Tap the last month, or press Esc to keep just this one.`
+          : "Tap a month, then another to make a range. Targets are monthly, so a span adds peso targets up and averages the rest."}
+      </p>
     </div>
   );
 }
