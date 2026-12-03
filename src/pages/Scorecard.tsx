@@ -146,7 +146,7 @@ function Targets({ data }: { data: BoardData }) {
           }
         />
         {unset.length > 0 && (
-          <p className="mx-5 mb-3 rounded-xl bg-watch-50 px-3.5 py-2.5 text-[13px] text-ink-soft">
+          <p className="mx-5 my-4 rounded-xl bg-watch-50 px-3.5 py-2.5 text-[13px] text-ink-soft">
             <b className="font-semibold text-ink">
               {unset.length} {unset.length === 1 ? "measure has" : "measures have"} no target yet
             </b>

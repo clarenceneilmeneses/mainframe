@@ -260,7 +260,7 @@ function Checklist({ data }: { data: BoardData }) {
         value={company?.slug ?? ""}
         onChange={setSlug}
         items={data.companies.map((c) => ({ value: c.slug, label: c.name }))}
-        className="px-5 pb-3"
+        className="px-5 py-3"
       />
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] text-left text-sm">

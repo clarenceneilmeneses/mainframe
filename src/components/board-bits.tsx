@@ -185,7 +185,7 @@ export function PeriodPicker({ className }: { className?: string }) {
         <div
           role="dialog"
           aria-label="Choose a period"
-          className="absolute top-full right-0 z-50 mt-2 w-[320px] max-w-[calc(100vw-2rem)] rounded-3xl border border-mist-200 bg-white p-3 shadow-level-4 max-sm:left-1/2 max-sm:-translate-x-1/2"
+          className="absolute top-full right-0 z-50 mt-2 w-[344px] max-w-[calc(100vw-2rem)] rounded-3xl border border-mist-200 bg-white p-3 shadow-level-4 max-sm:left-1/2 max-sm:-translate-x-1/2"
         >
           <div className="grid grid-cols-2 gap-1">
             {PRESETS.map((x) => (

@@ -310,7 +310,7 @@ export default function Layout() {
       <div className={cn("transition-[padding] duration-200 lg:py-3 lg:pr-3", collapsed ? "lg:pl-[88px]" : "lg:pl-[272px]")}>
         <div className="flex min-h-screen flex-col lg:h-[calc(100vh-1.5rem)] lg:min-h-0 lg:overflow-hidden lg:rounded-2xl lg:bg-white lg:shadow-level-2">
           {/* No top bar on a phone: the page starts at the top, the nav pill does the rest. */}
-          <header className="hidden border-b border-mist-200/80 bg-white/85 backdrop-blur-xl lg:block">
+          <header className="relative z-30 hidden border-b border-mist-200/80 bg-white/85 backdrop-blur-xl lg:block">
             <div className="flex items-center gap-3 px-4 py-2.5 sm:px-6">
               <img src="/nam-mark.svg" alt="" className="size-8 object-contain lg:hidden" />
               <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
