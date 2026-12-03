@@ -10,6 +10,9 @@ import { CompanyLogo } from "./CompanyLogo";
 import { useWithPeriod } from "./board-bits";
 
 /** What each business does, under its name in the banner. */
+/** Banner artwork; ?art=wide shows the other GPT version for comparing. */
+const BANNER_ART = new URLSearchParams(location.search).get("art") === "wide" ? "/banner/group-dusk-wide.webp" : "/banner/group-dusk.webp";
+
 const SECTOR: Record<string, string> = {
   "nam-builders": "Construction",
   "nam-supply": "Industrial supply",
@@ -42,18 +45,21 @@ export function ExecutiveBanner({ range, period, actions }: { range: Range; peri
 
   return (
     <header className="relative mb-6 overflow-hidden rounded-3xl bg-navy text-white shadow-level-2">
-      {/* Depth: a lit corner and the NAM mark as a watermark. */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_0%_0%,oklch(0.46_0.13_255/0.75),transparent_60%)]" aria-hidden />
+      {/* The group at dusk (GPT artwork, public/banner): building, supply, port and crew. Shaded
+          from the left so the greeting and numbers stay readable. */}
       <img
-        src="/nam-mark.svg"
+        src={BANNER_ART}
         alt=""
         aria-hidden
-        className="pointer-events-none absolute -right-16 -top-20 hidden size-[340px] opacity-[0.06] [filter:brightness(0)_invert(1)] lg:block"
+        className="pointer-events-none absolute inset-0 size-full object-cover object-[right_40%]"
         draggable={false}
       />
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,var(--color-navy)_0%,oklch(0.235_0.045_258/0.8)_32%,transparent_62%)]" aria-hidden />
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(0deg,oklch(0.235_0.045_258/0.7),transparent_35%)]" aria-hidden />
 
-      <div className="relative grid gap-8 p-6 sm:p-8 lg:grid-cols-[1.25fr_1fr] lg:items-end">
-        <div className="min-w-0">
+
+      <div className="relative p-6 sm:p-8">
+        <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="grid size-11 place-items-center rounded-full bg-white shadow-level-1">
               <img src="/nam-mark.svg" alt="NAM Group" className="size-9" draggable={false} />
@@ -63,13 +69,16 @@ export function ExecutiveBanner({ range, period, actions }: { range: Range; peri
               <p className="text-[11px] tracking-[0.16em] text-white/55">EXECUTIVE KPI BOARD</p>
             </div>
           </div>
+          {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+        </div>
 
-          <h1 className="mt-6 font-display text-[28px] font-medium leading-tight sm:text-4xl">{greeting(now)}.</h1>
+        <div className="max-w-xl">
+          <h1 className="mt-8 font-display text-[28px] font-medium leading-tight sm:text-4xl">{greeting(now)}.</h1>
           <p className="mt-1.5 text-sm text-white/70">
             {format(now, "EEEE, d MMMM yyyy")} <span className="text-white/35">·</span> Reporting {period}
           </p>
 
-          <dl className="mt-7 grid max-w-xl grid-cols-3 divide-x divide-white/15">
+          <dl className="mt-7 grid grid-cols-3 divide-x divide-white/15">
             {stats.map((s, i) => (
               <div key={s.label} className={i ? "pl-4 sm:pl-6" : "pr-4 sm:pr-6"}>
                 <dt className="text-[11px] tracking-[0.14em] text-white/55 uppercase">{s.label}</dt>
@@ -82,15 +91,12 @@ export function ExecutiveBanner({ range, period, actions }: { range: Range; peri
           </dl>
         </div>
 
-        <div className="min-w-0">
-          {actions && <div className="mb-4 flex flex-wrap justify-start gap-2 lg:justify-end">{actions}</div>}
-          <p className="mb-2 text-[11px] tracking-[0.14em] text-white/55 uppercase">The group</p>
-          <ul className="grid grid-cols-2 gap-2">
+        <ul className="mt-8 grid grid-cols-2 gap-2 lg:grid-cols-4" aria-label="The group">
             {BIZ.map((b) => (
               <li key={b.slug}>
                 <Link
                   to={withPeriod(`/c/${b.slug}`)}
-                  className="group flex items-center gap-3 rounded-2xl bg-white/[0.07] p-2.5 ring-1 ring-white/10 transition hover:bg-white/[0.12]"
+                  className="group flex items-center gap-3 rounded-2xl bg-navy/45 p-2.5 ring-1 ring-white/15 backdrop-blur-md transition hover:bg-navy/65"
                 >
                   <CompanyLogo slug={b.slug} name={b.name} className="size-10 ring-0" />
                   <span className="min-w-0 flex-1 leading-tight">
@@ -101,8 +107,7 @@ export function ExecutiveBanner({ range, period, actions }: { range: Range; peri
                 </Link>
               </li>
             ))}
-          </ul>
-        </div>
+        </ul>
       </div>
 
       <div className="relative flex h-1.5" aria-hidden>
