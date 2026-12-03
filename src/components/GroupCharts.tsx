@@ -19,21 +19,44 @@ import {
 import { HISTORY_START } from "../lib/sample";
 import { useRange, useWithPeriod } from "./board-bits";
 import { ChartCard, Donut, Lines, RankBars, StackedMonths } from "./charts";
-import { DataTable, DrillPath, FilterMenu, filterNote, shownBiz, useChartOptions, useDrillPath, type ChartOptions } from "./chart-filters";
+import {
+  DataTable,
+  DrillPath,
+  F,
+  FilterMenu,
+  buckets,
+  describe,
+  filterNote,
+  keep,
+  shownBiz,
+  sortRows,
+  useChartOptions,
+  useDrillPath,
+  type ChartOptions,
+} from "./chart-filters";
 
 /**
  * The four businesses together, on the board. Every chart has its own
- * Filters (what to add up, which businesses, months, split, chart or table)
- * and drills down inside itself: business › customer › product line, or
- * year › month. Sample figures from src/lib/analytics.ts.
+ * Filters, made for what that chart shows, and drills down inside itself:
+ * business › customer › product line, a month into its split, a year into
+ * its months. Sample figures from src/lib/analytics.ts.
  */
 
-const short = (m: string) => format(parseISO(m), "MMM");
-const shortYear = (m: string) => format(parseISO(m), "MMM yy");
-const amount = (months: string[], measure: Measure, f: { biz?: string; customer?: string; line?: string } = {}) => total(facts(months, f), measure);
+const amount = (months: string[], measure: Measure, f: { biz?: string; customer?: string; line?: string; customers?: string[]; lines?: string[] } = {}) =>
+  total(facts(months, f), measure);
 
 /** Customer and line colours: fixed by the business's own list order, grey for the rest. */
 const partColor = (list: string[], label: string) => (isOther(label) ? OTHER_COLOR : (PART_COLORS[list.indexOf(label)] ?? OTHER_COLOR));
+
+/** Keeps the biggest `n` slices and folds the rest into "Everything else". */
+function fold<T extends { key: string; label: string; value: number; color: string }>(rows: T[], top: string): T[] {
+  if (top === "all") return rows;
+  const named = rows.filter((r) => !isOther(r.label)).sort((a, b) => b.value - a.value);
+  const n = Number(top);
+  if (named.length <= n) return rows;
+  const rest = [...named.slice(n), ...rows.filter((r) => isOther(r.label))].reduce((a, r) => a + r.value, 0);
+  return [...named.slice(0, n), { ...named[0], key: "Everything else", label: "Everything else", value: rest, color: OTHER_COLOR }];
+}
 
 // ---------------------------------------------------------------------------
 // Business › customer › line: the hierarchy the "by business" charts drill
@@ -63,8 +86,8 @@ function hierarchy(o: ChartOptions, months: string[], path: Step[]) {
   };
 }
 
-function useHierarchy(defaults: Partial<ChartOptions>) {
-  const opts = useChartOptions(defaults);
+function useHierarchy(defaults: Partial<ChartOptions>, extra: Record<string, string>) {
+  const opts = useChartOptions(defaults, extra);
   const drill = useDrillPath<Step>();
   const pick = (key: string) => {
     const at = drill.path[drill.path.length - 1];
@@ -96,8 +119,8 @@ export function GroupCharts({ range }: { range: Range }) {
           The group in charts
         </h2>
         <p className="text-xs text-ink-muted">
-          Sample figures. Each chart has its own <b className="font-medium text-ink-soft">Filters</b>: what to add up, which businesses, how many months, chart or table.
-          Tap a slice, bar or year to drill down; the path above the chart steps back up.
+          Sample figures. Each chart has its own <b className="font-medium text-ink-soft">Filters</b>, made for what it shows. Tap a slice, bar or year to drill
+          down; the path above the chart steps back up.
         </p>
       </div>
       <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-[1fr_1.5fr]">
@@ -116,95 +139,122 @@ export function GroupCharts({ range }: { range: Range }) {
   );
 }
 
-// 1 ---------------------------------------------------------------------------
+// 1 The mix: slices, drilling business › customer › line ----------------------
 
 function MixDonut({ range }: { range: Range }) {
   const { label } = useRange();
-  const { opts, drill, pick, steps, bizNow } = useHierarchy({ measure: "revenue" });
+  const { opts, drill, pick, steps, bizNow } = useHierarchy({ measure: "revenue" }, { top: "all" });
   const o = opts.o;
   const h = hierarchy(o, monthsIn(range), drill.path);
+  const rows = fold(h.rows, opts.pick("top"));
   const atLeaf = drill.path[drill.path.length - 1]?.customer != null;
   return (
     <ChartCard
       title={`${measureLabel(o.measure)} by ${h.level.toLowerCase()}`}
-      description={[label, filterNote(o)].filter(Boolean).join(" · ")}
-      action={<FilterMenu opts={opts} show={["measure", "biz", "view"]} />}
+      description={describe(label, filterNote(o))}
+      action={
+        <FilterMenu
+          opts={opts}
+          sections={[
+            F.measure(),
+            F.biz(),
+            F.choice("top", "Slices", [
+              { value: "3", label: "Biggest 3" },
+              { value: "5", label: "Biggest 5" },
+              { value: "all", label: "All" },
+            ]),
+            F.view(),
+          ]}
+        />
+      }
     >
       <DrillPath root="All businesses" steps={steps} onTo={drill.to} />
       {o.view === "table" ? (
-        <DataTable rows={h.rows.map((r) => ({ key: r.key, label: r.label, values: [r.value] }))} columns={[measureLabel(o.measure)]} onPick={atLeaf ? undefined : pick} />
+        <DataTable rows={rows.map((r) => ({ key: r.key, label: r.label, values: [r.value] }))} columns={[measureLabel(o.measure)]} onPick={atLeaf ? undefined : pick} />
       ) : (
-        <Donut parts={h.rows} onPick={atLeaf ? undefined : pick} />
+        <Donut parts={rows} onPick={atLeaf ? undefined : (k) => !isOther(k) && pick(k)} />
       )}
       <OpenPage b={bizNow} />
     </ChartCard>
   );
 }
 
-// 2 ---------------------------------------------------------------------------
+// 2 Monthly revenue: stacked, split three ways, month or quarter -------------------
 
 function MonthlyStack({ range }: { range: Range }) {
-  const opts = useChartOptions({ measure: "revenue", window: 12, split: "biz" });
+  const opts = useChartOptions({ measure: "revenue", window: 12, split: "biz" }, { group: "month", customers: [], lines: [] });
   const drill = useDrillPath<string>();
   const o = opts.o;
   const one = shownBiz(o).length === 1 ? shownBiz(o)[0] : null;
   const split = one ? o.split : "biz";
-  const months = lastNMonths(range.to, o.window);
+  const cs = opts.picks("customers");
+  const ls = opts.picks("lines");
 
-  // The series: the businesses, or one business's customers or lines.
+  // The series: the businesses, or one business's customers or lines (only the ticked ones).
   const series =
     split === "customer" && one
-      ? one.customers.map((c) => ({ key: c, label: c, color: partColor(one.customers, c) }))
+      ? keep(one.customers, cs, (c) => c).map((c) => ({ key: c, label: c, color: partColor(one.customers, c) }))
       : split === "line" && one
-        ? one.lines.map((l) => ({ key: l, label: l, color: partColor(one.lines, l) }))
+        ? keep(one.lines, ls, (l) => l).map((l) => ({ key: l, label: l, color: partColor(one.lines, l) }))
         : shownBiz(o).map((b) => ({ key: b.slug, label: b.name, color: b.color }));
-  const valueOf = (m: string, key: string) =>
+  const valueOf = (ms: string[], key: string) =>
     split === "customer" && one
-      ? amount([m], o.measure, { biz: one.slug, customer: key })
+      ? amount(ms, o.measure, { biz: one.slug, customer: key })
       : split === "line" && one
-        ? amount([m], o.measure, { biz: one.slug, line: key })
-        : amount([m], o.measure, { biz: key });
-  const data = months.map((m) => {
-    const row: Record<string, number | string> = { period: m, label: o.window > 12 ? shortYear(m) : short(m) };
-    series.forEach((s) => (row[s.key] = valueOf(m, s.key)));
+        ? amount(ms, o.measure, { biz: one.slug, line: key })
+        : amount(ms, o.measure, { biz: key });
+  const bs = buckets(lastNMonths(range.to, o.window), opts.pick("group"));
+  const data = bs.map((bk) => {
+    const row: Record<string, number | string> = { period: bk.period, label: o.window > 12 && bk.months.length === 1 ? format(parseISO(bk.period), "MMM yy") : bk.label };
+    series.forEach((s) => (row[s.key] = valueOf(bk.months, s.key)));
     return row as { period: string; label: string } & Record<string, number>;
   });
-  const month = drill.path[0];
+  const at = drill.path[0];
+  const bucket = at ? bs.find((b) => b.period === at) : null;
+  const unitWord = opts.pick("group") === "quarter" ? "quarter" : "month";
 
   return (
     <ChartCard
-      title={o.measure === "revenue" ? "Monthly revenue" : `Monthly ${measureLabel(o.measure).toLowerCase()}`}
+      title={`${opts.pick("group") === "quarter" ? "Quarterly" : "Monthly"} ${o.measure === "revenue" ? "revenue" : measureLabel(o.measure).toLowerCase()}`}
       description={
-        month
-          ? `${format(parseISO(month), "MMMM yyyy")}, split up.`
-          : [`Last ${o.window} months, stacked. Tap a month to drill into it.`, filterNote(o)].filter(Boolean).join(" · ")
+        bucket
+          ? `${bucket.long}, split up.`
+          : describe(`Last ${o.window} months, stacked. Tap a ${unitWord} to drill into it.`, filterNote(o, [{ label: "customers", values: cs }, { label: "lines", values: ls }]))
       }
       action={
         <FilterMenu
           opts={opts}
-          show={["measure", "biz", "split", "window", "view"]}
-          splits={[
-            { value: "biz", label: "Business" },
-            { value: "customer", label: one?.customerNoun ?? "Customer", disabled: !one },
-            { value: "line", label: one?.lineNoun ?? "Product line", disabled: !one },
+          sections={[
+            F.measure(),
+            F.biz(),
+            F.split([
+              { value: "biz", label: "Business" },
+              { value: "customer", label: one?.customerNoun ?? "Customer", disabled: !one },
+              { value: "line", label: one?.lineNoun ?? "Product line", disabled: !one },
+            ]),
+            ...(one && o.split === "customer" ? [F.picks("customers", `${one.customerNoun}s`, one.customers)] : []),
+            ...(one && o.split === "line" ? [F.picks("lines", `${one.lineNoun}s`, one.lines)] : []),
+            F.months(),
+            F.group(),
+            F.view(),
           ]}
         />
       }
     >
-      <DrillPath root={`Last ${o.window} months`} steps={month ? [format(parseISO(month), "MMM yyyy")] : []} onTo={drill.to} />
+      <DrillPath root={`Last ${o.window} months`} steps={bucket ? [bucket.long] : []} onTo={drill.to} />
       {!one && o.split !== "biz" && <p className="mb-2 text-[11px] text-ink-muted">Pick one business in Filters to split by customer or line.</p>}
-      {month ? (
+      {bucket ? (
         o.view === "table" ? (
-          <DataTable rows={series.map((s) => ({ key: s.key, label: s.label, values: [valueOf(month, s.key)] }))} columns={[measureLabel(o.measure)]} />
+          <DataTable rows={series.map((s) => ({ key: s.key, label: s.label, values: [valueOf(bucket.months, s.key)] }))} columns={[measureLabel(o.measure)]} />
         ) : (
           <RankBars
-            rows={series.map((s) => ({ key: s.key, label: s.label, value: valueOf(month, s.key) })).sort((a, b) => b.value - a.value)}
+            rows={series.map((s) => ({ key: s.key, label: s.label, value: valueOf(bucket.months, s.key) })).sort((a, b) => b.value - a.value)}
             colorOf={(k) => series.find((s) => s.key === k)?.color ?? OTHER_COLOR}
           />
         )
       ) : o.view === "table" ? (
         <DataTable
-          rows={data.map((d) => ({ key: d.period, label: format(parseISO(d.period), "MMM yyyy"), values: series.map((s) => Number(d[s.key])) }))}
+          rows={data.map((d, i) => ({ key: d.period, label: bs[i].long, values: series.map((s) => Number(d[s.key])) }))}
           columns={series.map((s) => s.label)}
           total={false}
           onPick={drill.down}
@@ -216,49 +266,69 @@ function MonthlyStack({ range }: { range: Range }) {
   );
 }
 
-// 3 ---------------------------------------------------------------------------
+// 3 This year against last: one total or a line per business ---------------------------
 
 function ThisYear({ range }: { range: Range }) {
-  const opts = useChartOptions({ measure: "net", window: 12, compare: true });
+  const opts = useChartOptions({ measure: "net", window: 12, compare: true }, { lines: "total", group: "month" });
   const drill = useDrillPath<string>();
   const o = opts.o;
-  const months = lastNMonths(range.to, o.window);
+  const each = opts.pick("lines") === "each";
+  const bs = buckets(lastNMonths(range.to, o.window), opts.pick("group"));
   const sumShown = (ms: string[]) => shownBiz(o).reduce((a, b) => a + amount(ms, o.measure, { biz: b.slug }), 0);
-  const orNull = (m: string) => (m < HISTORY_START ? null : sumShown([m]));
-  const data = months.map((m) => ({ period: m, label: o.window > 12 ? shortYear(m) : short(m), now: sumShown([m]), last: o.compare ? orNull(yearAgo(m)) : null }));
-  const series = [{ key: "now", label: "This year", color: "#1d5ba4" }, ...(o.compare ? [{ key: "last", label: "A year earlier", color: "#9aa1ad" }] : [])];
-  const month = drill.path[0];
-  const byBiz = month
-    ? shownBiz(o).map((b) => ({ key: b.slug, label: b.name, value: amount([month], o.measure, { biz: b.slug }), last: amount([yearAgo(month)], o.measure, { biz: b.slug }) }))
+  const lastOf = (ms: string[]) => (ms.some((m) => yearAgo(m) < HISTORY_START) ? null : sumShown(ms.map(yearAgo)));
+  const data = bs.map((bk) => {
+    const row: Record<string, number | string | null> = { period: bk.period, label: o.window > 12 && bk.months.length === 1 ? format(parseISO(bk.period), "MMM yy") : bk.label };
+    if (each) shownBiz(o).forEach((b) => (row[b.slug] = amount(bk.months, o.measure, { biz: b.slug })));
+    else {
+      row.now = sumShown(bk.months);
+      row.last = o.compare ? lastOf(bk.months) : null;
+    }
+    return row as { period: string; label: string } & Record<string, number | null>;
+  });
+  const series = each
+    ? shownBiz(o).map((b) => ({ key: b.slug, label: b.name, color: b.color }))
+    : [{ key: "now", label: "This year", color: "#1d5ba4" }, ...(o.compare ? [{ key: "last", label: "A year earlier", color: "#9aa1ad" }] : [])];
+  const at = drill.path[0];
+  const bucket = at ? bs.find((b) => b.period === at) : null;
+  const byBiz = bucket
+    ? shownBiz(o).map((b) => ({ key: b.slug, label: b.name, value: amount(bucket.months, o.measure, { biz: b.slug }), last: amount(bucket.months.map(yearAgo), o.measure, { biz: b.slug }) }))
     : [];
 
   return (
     <ChartCard
       title={o.measure === "net" ? "Income this year" : `${measureLabel(o.measure)} this year`}
       description={
-        month
-          ? `${format(parseISO(month), "MMMM yyyy")}, business by business.`
-          : [`${measureLabel(o.measure)}${o.compare ? ", against the same months a year earlier" : ""}. Tap a month to drill into it.`, filterNote(o)].filter(Boolean).join(" · ")
+        bucket
+          ? `${bucket.long}, business by business.`
+          : describe(`${measureLabel(o.measure)}${!each && o.compare ? ", against the same months a year earlier" : each ? ", one line per business" : ""}. Tap a point to drill in.`, filterNote(o))
       }
-      action={<FilterMenu opts={opts} show={["measure", "biz", "window", "compare", "view"]} />}
+      action={
+        <FilterMenu
+          opts={opts}
+          sections={[
+            F.measure(),
+            F.biz(),
+            F.choice("lines", "Lines", [
+              { value: "total", label: "One total" },
+              { value: "each", label: "Each business" },
+            ]),
+            ...(each ? [] : [F.compare()]),
+            F.months(),
+            F.group(),
+            F.view(),
+          ]}
+        />
+      }
     >
-      <DrillPath root={`Last ${o.window} months`} steps={month ? [format(parseISO(month), "MMM yyyy")] : []} onTo={drill.to} />
-      {month ? (
+      <DrillPath root={`Last ${o.window} months`} steps={bucket ? [bucket.long] : []} onTo={drill.to} />
+      {bucket ? (
         o.view === "table" ? (
-          <DataTable
-            rows={byBiz.map((r) => ({ key: r.key, label: r.label, values: [r.value, r.last] }))}
-            columns={[format(parseISO(month), "MMM yyyy"), format(parseISO(yearAgo(month)), "MMM yyyy")]}
-          />
+          <DataTable rows={byBiz.map((r) => ({ key: r.key, label: r.label, values: [r.value, r.last] }))} columns={["This year", "A year earlier"]} />
         ) : (
           <RankBars rows={[...byBiz].sort((a, b) => b.value - a.value)} colorOf={(k) => bizBySlug(k)?.color ?? "#1d5ba4"} />
         )
       ) : o.view === "table" ? (
-        <DataTable
-          rows={data.map((d) => ({ key: d.period, label: format(parseISO(d.period), "MMM yyyy"), values: o.compare ? [d.now, d.last] : [d.now] }))}
-          columns={o.compare ? ["This year", "A year earlier"] : [measureLabel(o.measure)]}
-          total={false}
-          onPick={drill.down}
-        />
+        <DataTable rows={data.map((d, i) => ({ key: d.period, label: bs[i].long, values: series.map((s) => d[s.key] as number | null) }))} columns={series.map((s) => s.label)} total={false} onPick={drill.down} />
       ) : (
         <Lines data={data} series={series} dashedKeys={["last"]} unit="php" onPick={(m) => drill.down(m)} />
       )}
@@ -266,26 +336,54 @@ function ThisYear({ range }: { range: Range }) {
   );
 }
 
-// 4 ---------------------------------------------------------------------------
+// 4 Ranked: amounts or shares, sorted ----------------------------------------------
 
 function Ranked({ range }: { range: Range }) {
   const { label } = useRange();
-  const { opts, drill, pick, steps, bizNow } = useHierarchy({ measure: "net" });
+  const { opts, drill, pick, steps, bizNow } = useHierarchy({ measure: "net" }, { sort: "desc", as: "amount" });
   const o = opts.o;
   const h = hierarchy(o, monthsIn(range), drill.path);
   const atLeaf = drill.path[drill.path.length - 1]?.customer != null;
-  const rows = [...h.rows.filter((r) => !isOther(r.label)).sort((a, b) => b.value - a.value), ...h.rows.filter((r) => isOther(r.label))];
+  const share = opts.pick("as") === "share";
+  const sum = h.rows.reduce((a, r) => a + r.value, 0) || 1;
+  const rows = sortRows(h.rows.map((r) => (share ? { ...r, value: (r.value / sum) * 100 } : r)), opts.pick("sort"));
   return (
     <ChartCard
       title={`${measureLabel(o.measure)} by ${h.level.toLowerCase()}`}
-      description={[label, filterNote(o)].filter(Boolean).join(" · ")}
-      action={<FilterMenu opts={opts} show={["measure", "biz", "view"]} />}
+      description={describe(label, share && "as a share of the total", filterNote(o))}
+      action={
+        <FilterMenu
+          opts={opts}
+          sections={[
+            F.measure(),
+            F.biz(),
+            F.choice("as", "Show as", [
+              { value: "amount", label: "Pesos" },
+              { value: "share", label: "% of total" },
+            ]),
+            F.sort(),
+            F.view(),
+          ]}
+        />
+      }
     >
       <DrillPath root="All businesses" steps={steps} onTo={drill.to} />
       {o.view === "table" ? (
-        <DataTable rows={rows.map((r) => ({ key: r.key, label: r.label, values: [r.value] }))} columns={[measureLabel(o.measure)]} onPick={atLeaf ? undefined : pick} />
+        <DataTable
+          rows={rows.map((r) => ({ key: r.key, label: r.label, values: [r.value] }))}
+          columns={[share ? "% of total" : measureLabel(o.measure)]}
+          unit={share ? "pct" : "php"}
+          onPick={atLeaf ? undefined : pick}
+        />
       ) : (
-        <RankBars rows={rows} colorOf={(k) => rows.find((r) => r.key === k)?.color ?? "#1d5ba4"} onPick={atLeaf ? undefined : pick} />
+        <RankBars
+          rows={rows}
+          unit={share ? "pct" : "php"}
+          share={!share}
+          max={share ? Math.max(...rows.map((r) => r.value), 1) : undefined}
+          colorOf={(k) => rows.find((r) => r.key === k)?.color ?? "#1d5ba4"}
+          onPick={atLeaf ? undefined : pick}
+        />
       )}
       <OpenPage b={bizNow} />
     </ChartCard>
@@ -294,67 +392,89 @@ function Ranked({ range }: { range: Range }) {
 
 // 5 & 6: year by year, drilling into a year's months ------------------------------
 
-function years() {
+function years(span: string) {
   const now = thisMonth();
-  const first = Number(HISTORY_START.slice(0, 4));
   const last = Number(now.slice(0, 4));
+  const first = span === "3" ? last - 2 : Number(HISTORY_START.slice(0, 4));
   const list = Array.from({ length: last - first + 1 }, (_, i) => first + i);
   const monthsOf = (y: number) => monthsIn({ from: `${y}-01-01`, to: y === last ? now : `${y}-12-01` });
   const labelOf = (y: number) => (y === last ? `${y} so far` : String(y));
   return { list, monthsOf, labelOf, last };
 }
 
+const YEAR_SECTIONS = (growth: boolean) => [
+  F.measure(),
+  F.biz(),
+  F.split([
+    { value: "biz", label: "Each business" },
+    { value: "total", label: "One total" },
+  ]),
+  F.choice("years", "Years", [
+    { value: "all", label: `Since ${HISTORY_START.slice(0, 4)}` },
+    { value: "3", label: "Last 3" },
+  ]),
+  ...(growth
+    ? [
+        F.choice("as", "Show as", [
+          { value: "amount", label: "Pesos" },
+          { value: "growth", label: "Growth vs year before" },
+        ]),
+      ]
+    : []),
+  F.view(),
+];
+
 function useYearly(measure: Measure) {
-  const opts = useChartOptions({ measure, split: "biz" });
+  const opts = useChartOptions({ measure, split: "biz" }, { years: "all", as: "amount" });
   const drill = useDrillPath<number>();
   const o = opts.o;
-  const y = years();
+  const y = years(opts.pick("years"));
   const year = drill.path[0];
+  const growth = opts.pick("as") === "growth" && year == null;
   const series =
     o.split === "total" ? [{ key: "total", label: "All shown", color: "#1d5ba4" }] : shownBiz(o).map((b) => ({ key: b.slug, label: b.name, color: b.color }));
   const valueOf = (ms: string[], key: string) =>
     key === "total" ? shownBiz(o).reduce((a, b) => a + amount(ms, o.measure, { biz: b.slug }), 0) : amount(ms, o.measure, { biz: key });
+  // Growth compares like with like: this year's finished months against the same months last year.
+  const growthOf = (yr: number, key: string) => {
+    const ms = y.monthsOf(yr).filter((m) => m < thisMonth());
+    if (!ms.length || ms.some((m) => yearAgo(m) < HISTORY_START)) return null;
+    const before = valueOf(ms.map(yearAgo), key);
+    return before ? ((valueOf(ms, key) - before) / Math.abs(before)) * 100 : null;
+  };
   const rows =
     year == null
       ? y.list.map((yr) => {
-          const r: Record<string, number | string> = { period: `${yr}-01-01`, label: y.labelOf(yr) };
-          series.forEach((s) => (r[s.key] = valueOf(y.monthsOf(yr), s.key)));
-          return r as { period: string; label: string } & Record<string, number>;
+          const r: Record<string, number | string | null> = { period: `${yr}-01-01`, label: y.labelOf(yr) };
+          series.forEach((s) => (r[s.key] = growth ? growthOf(yr, s.key) : valueOf(y.monthsOf(yr), s.key)));
+          return r as { period: string; label: string } & Record<string, number | null>;
         })
       : y.monthsOf(year).map((m) => {
-          const r: Record<string, number | string> = { period: m, label: short(m) };
+          const r: Record<string, number | string> = { period: m, label: format(parseISO(m), "MMM") };
           series.forEach((s) => (r[s.key] = valueOf([m], s.key)));
           return r as { period: string; label: string } & Record<string, number>;
         });
   const pick = (p: string) => {
     if (year == null) drill.down(Number(p.slice(0, 4)));
   };
-  const note = year == null ? `${y.last} is the year so far. Tap a year to see its months.` : `${year} month by month.`;
+  const note = year == null ? (growth ? "% change on the year before. This year counts its finished months against the same months last year." : `${y.last} is the year so far. Tap a year to see its months.`) : `${year} month by month.`;
   const path = <DrillPath root="All years" steps={year == null ? [] : [String(year)]} onTo={drill.to} />;
   const table = (
     <DataTable
-      rows={rows.map((r) => ({ key: r.period, label: year == null ? r.label : format(parseISO(r.period), "MMM yyyy"), values: series.map((s) => Number(r[s.key])) }))}
+      rows={rows.map((r) => ({ key: r.period, label: year == null ? r.label : format(parseISO(r.period), "MMM yyyy"), values: series.map((s) => r[s.key] as number | null) }))}
       columns={series.map((s) => s.label)}
+      unit={growth ? "pct" : "php"}
       total={false}
       onPick={year == null ? pick : undefined}
     />
   );
-  return { opts, o, rows, series, pick, note, path, table };
+  return { opts, o, rows, series, pick, note, path, table, growth };
 }
-
-const YEAR_SPLITS = [
-  { value: "biz", label: "Each business" },
-  { value: "total", label: "One total" },
-];
 
 function YearlyBars() {
   const y = useYearly("revenue");
   return (
-    <ChartCard
-      title={`${measureLabel(y.o.measure)}, year by year`}
-      description={[y.note, filterNote(y.o)].filter(Boolean).join(" · ")}
-      action={<FilterMenu opts={y.opts} show={["measure", "biz", "split", "view"]} splits={YEAR_SPLITS} />}
-    >
+    <ChartCard title={`${measureLabel(y.o.measure)}, year by year`} description={describe(y.note, filterNote(y.o))} action={<FilterMenu opts={y.opts} sections={YEAR_SECTIONS(false)} />}>
       {y.path}
       {y.o.view === "table" ? y.table : <StackedMonths data={y.rows} series={y.series} onPick={y.pick} />}
     </ChartCard>
@@ -365,12 +485,12 @@ function YearlyLines() {
   const y = useYearly("net");
   return (
     <ChartCard
-      title={`${measureLabel(y.o.measure)}, year by year`}
-      description={[y.note, filterNote(y.o)].filter(Boolean).join(" · ")}
-      action={<FilterMenu opts={y.opts} show={["measure", "biz", "split", "view"]} splits={YEAR_SPLITS} />}
+      title={`${measureLabel(y.o.measure)}, ${y.growth ? "growth" : "year by year"}`}
+      description={describe(y.note, filterNote(y.o))}
+      action={<FilterMenu opts={y.opts} sections={YEAR_SECTIONS(true)} />}
     >
       {y.path}
-      {y.o.view === "table" ? y.table : <Lines data={y.rows} series={y.series} unit="php" onPick={y.pick} />}
+      {y.o.view === "table" ? y.table : <Lines data={y.rows} series={y.series} unit={y.growth ? "pct" : "php"} onPick={y.pick} />}
     </ChartCard>
   );
 }

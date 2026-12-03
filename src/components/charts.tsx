@@ -523,7 +523,9 @@ export function Lines({
   dashedKeys?: string[];
 }) {
   const vals = data.flatMap((d) => series.map((s) => d[s.key])).filter((v): v is number => typeof v === "number");
-  const lo = unit === "pct" ? Math.max(0, Math.floor(Math.min(...vals, reference?.value ?? 100) - 2)) : 0;
+  // Percentages sit near their range, and go below zero when something shrank (growth).
+  const low = Math.min(...vals, reference?.value ?? 100);
+  const lo = unit === "pct" ? (low < 0 ? Math.floor(low - 2) : Math.max(0, Math.floor(low - 2))) : 0;
   const hi = unit === "pct" ? Math.min(100, Math.ceil(Math.max(...vals, reference?.value ?? 0) + 1)) : "auto";
   return (
     <div>
@@ -785,8 +787,9 @@ export function Heatmap({
 // ---------------------------------------------------------------------------
 
 /** Ordered stages as narrowing bars, with how many made it to the next. */
-export function Funnel({ stages, colors }: { stages: { label: string; count: number; value: number }[]; colors: string[] }) {
-  const max = Math.max(...stages.map((s) => s.value), 1);
+export function Funnel({ stages, colors, by = "value" }: { stages: { label: string; count: number; value: number }[]; colors: string[]; by?: "value" | "count" }) {
+  const size = (s: { count: number; value: number }) => (by === "count" ? s.count : s.value);
+  const max = Math.max(...stages.map(size), 1);
   return (
     <ol className="space-y-1.5">
       {stages.map((s, i) => (
@@ -796,16 +799,16 @@ export function Funnel({ stages, colors }: { stages: { label: string; count: num
             <div className="flex min-w-0 flex-1 justify-center">
               <div
                 className="flex h-9 items-center justify-center rounded-lg text-[12px] font-medium text-white tabular-nums"
-                style={{ width: `${Math.max(14, (s.value / max) * 100)}%`, background: colors[Math.min(i, colors.length - 1)] }}
+                style={{ width: `${Math.max(14, (size(s) / max) * 100)}%`, background: colors[Math.min(i, colors.length - 1)] }}
                 title={`${s.label}: ${s.count} quotes, ${money(s.value)}`}
               >
-                {compactMoney(s.value)}
+                {by === "count" ? `${s.count.toLocaleString()} quotes` : compactMoney(s.value)}
               </div>
             </div>
-            <span className="w-16 shrink-0 text-right text-xs text-ink-muted tabular-nums">{s.count.toLocaleString()} quotes</span>
+            <span className="w-16 shrink-0 text-right text-xs text-ink-muted tabular-nums">{by === "count" ? compactMoney(s.value) : `${s.count.toLocaleString()} quotes`}</span>
           </div>
           {i < stages.length - 1 && (
-            <p className="py-0.5 text-center text-[11px] text-ink-muted">↓ {stages[i].value ? Math.round((stages[i + 1].value / stages[i].value) * 100) : 0}% move on</p>
+            <p className="py-0.5 text-center text-[11px] text-ink-muted">↓ {size(stages[i]) ? Math.round((size(stages[i + 1]) / size(stages[i])) * 100) : 0}% move on</p>
           )}
         </li>
       ))}

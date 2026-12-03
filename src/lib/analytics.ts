@@ -178,6 +178,9 @@ export const measureLabel = (m: Measure) => MEASURES.find((x) => x.value === m)?
 export interface Filter {
   biz?: string | null;
   customer?: string | null;
+  /** Several customers (or lines) at once, from a chart's own filter; empty or missing = all. */
+  customers?: string[] | null;
+  lines?: string[] | null;
   line?: string | null;
 }
 
@@ -189,6 +192,8 @@ export function facts(months: string[], f: Filter = {}): Fact[] {
       for (const x of factsFor(b, m)) {
         if (f.customer && x.customer !== f.customer) continue;
         if (f.line && x.line !== f.line) continue;
+        if (f.customers?.length && !f.customers.includes(x.customer)) continue;
+        if (f.lines?.length && !f.lines.includes(x.line)) continue;
         out.push(x);
       }
   return out;
