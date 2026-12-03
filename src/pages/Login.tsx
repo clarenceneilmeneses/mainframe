@@ -32,7 +32,7 @@ export default function Login() {
         <div className="pointer-events-none absolute -bottom-32 -left-16 size-[360px] rounded-full bg-brand-700/30 blur-3xl" />
         <div className="relative flex h-full flex-col justify-between p-12 text-ice">
           <span className="grid size-16 place-items-center rounded-full bg-white">
-            <img src="/nam-mark.png" alt="" className="size-12 object-contain" />
+            <img src="/nam-mark.svg" alt="" className="size-12 object-contain" />
           </span>
           <div>
             <p className="text-[11px] font-semibold tracking-[0.28em] text-ice/70 uppercase">Mainframe</p>
@@ -44,7 +44,7 @@ export default function Login() {
 
       <div className="flex items-center justify-center bg-mist-100 p-4 lg:bg-white">
         <div className="w-full max-w-sm rounded-3xl bg-white p-7 shadow-level-3 lg:shadow-none">
-          <img src="/nam-mark.png" alt="" className="mb-5 size-14 object-contain lg:hidden" />
+          <img src="/nam-mark.svg" alt="" className="mb-5 size-14 object-contain lg:hidden" />
           <p className="eyebrow">NAM Group</p>
           <h1 className="mt-1 font-display text-[28px] font-medium text-ink">Welcome back</h1>
           <p className="mt-1 text-sm text-ink-muted">Sign in to open the KPI board.</p>

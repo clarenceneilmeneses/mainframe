@@ -52,7 +52,7 @@ export function companyIcon(companies: Company[] | undefined, id: string) {
 }
 
 /** The businesses with a file in public/logos. */
-const HAS_LOGO = new Set(["nam-builders", "nam-supply", "nam-trading", "alm-management"]);
+const HAS_LOGO = new Set(["nam-builders", "nam-supply", "nam-trading", "alm-management"]); // see CompanyLogo FILES
 
 function useNav(): { label: string; tabs: Tab[] }[] {
   const { data } = useBoard();
@@ -86,7 +86,7 @@ function isActive(to: string, pathname: string) {
 function Wordmark({ compact = false }: { compact?: boolean }) {
   return (
     <Link to="/" className="flex min-w-0 items-center gap-3" aria-label="KPI board">
-      <img src="/nam-mark.png" alt="" className="size-10 shrink-0 object-contain" />
+      <img src="/nam-mark.svg" alt="" className="size-10 shrink-0 object-contain" />
       {!compact && (
         <span className="min-w-0 leading-tight">
           <span className="block font-display text-[15px] tracking-[0.18em] text-ink">NAM GROUP</span>
@@ -312,7 +312,7 @@ export default function Layout() {
           {/* No top bar on a phone: the page starts at the top, the nav pill does the rest. */}
           <header className="hidden border-b border-mist-200/80 bg-white/85 backdrop-blur-xl lg:block">
             <div className="flex items-center gap-3 px-4 py-2.5 sm:px-6">
-              <img src="/nam-mark.png" alt="" className="size-8 object-contain lg:hidden" />
+              <img src="/nam-mark.svg" alt="" className="size-8 object-contain lg:hidden" />
               <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
                 <ol className="flex min-w-0 items-center gap-1.5 text-[15px]">
                   <li className="hidden text-ink-muted sm:block">NAM Group</li>

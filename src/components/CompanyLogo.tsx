@@ -2,18 +2,29 @@ import { forwardRef } from "react";
 import { cn } from "../lib/utils";
 
 /*
- * Each business's own logo, from public/logos/<slug>.png (square, white
- * background). NAM OPC keeps the slug nam-trading. Swap a file to change a
- * logo; nothing else needs touching.
+ * Each business's own logo, from public/logos. The three NAM companies are
+ * the NAM vector mark with the outer ring recoloured (Builders blue, Supply
+ * green, OPC orange, the same as their chart colours); ALM is its own symbol,
+ * redrawn. NAM OPC keeps the slug nam-trading. Full logos with the names are
+ * in the CEO hand-off folder, not served.
  */
 
-export const logoSrc = (slug: string) => `/logos/${slug}.png`;
+const FILES: Record<string, string> = {
+  "nam-builders": "/logos/nam-builders.svg",
+  "nam-supply": "/logos/nam-supply.svg",
+  "nam-trading": "/logos/nam-trading.svg",
+  "alm-management": "/logos/alm-management.png",
+};
+
+export const logoSrc = (slug: string) => FILES[slug] ?? "/nam-mark.svg";
+/** ALM's picture has a wide white margin; it is drawn bigger so it fills its badge like the NAM marks. */
+const FILL: Record<string, string> = { "alm-management": "size-[112%]" };
 
 /** The logo in a round white badge, sized by className (e.g. "size-8"). */
 export function CompanyLogo({ slug, name, className }: { slug: string; name?: string; className?: string }) {
   return (
     <span className={cn("grid shrink-0 place-items-center overflow-hidden rounded-full bg-white ring-1 ring-mist-200", className)}>
-      <img src={logoSrc(slug)} alt={name ? `${name} logo` : ""} className="size-[86%] object-contain" draggable={false} />
+      <img src={logoSrc(slug)} alt={name ? `${name} logo` : ""} className={cn(FILL[slug] ?? "size-[86%]", "max-w-none object-contain")} draggable={false} />
     </span>
   );
 }
