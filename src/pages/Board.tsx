@@ -6,7 +6,7 @@ import { statusOf, type CategoryResult, type MeasureResult } from "../lib/scorin
 import { unitValue } from "../lib/format";
 import { canEdit, useAuth } from "../lib/auth";
 import { cn } from "../lib/utils";
-import { Button, Card, CardHeader, Modal, PageHeader, StatusBadge } from "../components/ui";
+import { Card, CardHeader, Modal, StatusBadge } from "../components/ui";
 import { BoardGate, rangeNoun, useRange, useWithPeriod } from "../components/board-bits";
 import { useDrill } from "../components/Drilldown";
 import { HowItScoresSteps } from "../components/HowItScores";
@@ -14,6 +14,7 @@ import { ScoreRing, Sparkbars } from "../components/viz";
 import { CompanyLogo } from "../components/CompanyLogo";
 import { AtAGlance } from "../components/AtAGlance";
 import { GroupCharts } from "../components/GroupCharts";
+import { ExecutiveBanner, bannerButton } from "../components/ExecutiveBanner";
 import { useSample } from "../lib/sample";
 import { groupKpis, type BusinessKpis } from "../lib/group-kpi";
 
@@ -42,29 +43,29 @@ export default function Board() {
 
   return (
     <>
-      <PageHeader
-        eyebrow="KPI scorecards"
-        title="KPI board"
-        description={`${label}${months > 1 ? ` (${months} months)` : ""} · how each business is tracking against its targets.`}
+      <ExecutiveBanner
+        range={range}
+        period={`${label}${months > 1 ? ` (${months} months)` : ""}`}
         actions={
           <>
-            <Button variant="secondary" onClick={() => setHowOpen(true)}>
+            <button type="button" className={bannerButton} onClick={() => setHowOpen(true)}>
               <CircleHelp className="size-4" /> How it's scored
-            </Button>
+            </button>
             {member && (
-            <Button
-              variant="secondary"
+            <button
+              type="button"
+              className={bannerButton}
               onClick={() => setSample(!sample)}
               aria-pressed={sample}
               title="Fill the whole board with made-up results, to see how it reads with every business reporting"
             >
               <FlaskConical className="size-4" /> {sample ? "Show real results" : "Show sample board"}
-            </Button>
+            </button>
             )}
             {editable && !sample && (
               <Link
                 to={`/entry?m=${range.to.slice(0, 7)}`}
-                className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand-700 px-4 text-sm font-medium text-mist-50 shadow-level-1 hover:bg-brand-700/90"
+                className="inline-flex h-9 items-center gap-2 rounded-xl bg-white px-3.5 text-[13px] font-medium text-navy shadow-level-1 hover:bg-white/90"
               >
                 <ClipboardPen className="size-4" /> Record results
               </Link>
