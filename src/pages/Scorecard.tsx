@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Link, useSearchParams } from "react-router-dom";
-import { Lock } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { BOARD_KEY, DEV_SNAPSHOT, scorecardFor, type BoardData } from "../lib/board";
 import type { MeasureDef } from "../lib/scoring";
 import { errorMessage, supabase } from "../lib/supabase";
 import { unitValue } from "../lib/format";
-import { useAuth } from "../lib/auth";
+import { viewToken } from "../lib/view-link";
 import { cn } from "../lib/utils";
 import { Button, Card, CardHeader, Input, PageHeader, Tabs } from "../components/ui";
 import { HowItScores } from "../components/HowItScores";
@@ -50,8 +49,8 @@ const toNum = (t: string) => {
 };
 
 function Targets({ data }: { data: BoardData }) {
-  const { role, session } = useAuth();
-  const owner = DEV_SNAPSHOT || role === "owner";
+  // Anyone who can open the board can set targets (05_open_editing.sql checks its link).
+  const owner = true;
   const qc = useQueryClient();
   const [params, setParams] = useSearchParams();
   const company = data.companies.find((c) => c.slug === params.get("c")) ?? data.companies[0];
@@ -99,8 +98,9 @@ function Targets({ data }: { data: BoardData }) {
           quarter_targets: quarter_targets?.every((q) => q == null) ? null : quarter_targets,
         };
       });
-      // Upsert: a business added later may not have a row for every measure yet.
-      const { error } = await supabase.from("company_measures").upsert(rows, { onConflict: "company_id,measure_code" });
+      // Through save_targets (05_open_editing.sql): it checks the board's link, so nobody needs to sign in.
+      // It upserts, so a business added later without a row for every measure is fine.
+      const { error } = await supabase.rpc("save_targets", { p_token: viewToken(), p_company: company.id, p_rows: rows });
       if (error) throw error;
       return rows.length;
     },
@@ -146,21 +146,6 @@ function Targets({ data }: { data: BoardData }) {
               : "Only the owner can change targets."
           }
         />
-        {!owner && (
-          <div className="mx-5 mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-mist-200 bg-mist-50 px-3.5 py-2.5 text-[13px] text-ink-soft">
-            <Lock className="size-4 shrink-0 text-ink-muted" />
-            <span className="min-w-0 flex-1">
-              {session
-                ? `Targets are read-only for you: you're signed in as ${session.user.email} (${role ?? "no access"}), and only an owner can change them.`
-                : "Targets are read-only because you're viewing the board without signing in. Only an owner can change them."}
-            </span>
-            {!session && (
-              <Link to="/login" className="shrink-0 font-medium text-brand-700 hover:underline">
-                Sign in to edit
-              </Link>
-            )}
-          </div>
-        )}
         {unset.length > 0 && (
           <p className="mx-5 my-4 rounded-xl bg-watch-50 px-3.5 py-2.5 text-[13px] text-ink-soft">
             <b className="font-semibold text-ink">

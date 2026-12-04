@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
-import { DEV_SNAPSHOT } from "./board";
 
 export type Role = "owner" | "editor" | "viewer";
 
@@ -70,10 +69,14 @@ export function useAuth() {
   return ctx;
 }
 
-export const canEdit = (role: Role | null) => role === "owner" || role === "editor";
+/**
+ * Since 05_open_editing.sql nobody signs in: whoever can open the board (through
+ * its private link) can record results and change targets. The database checks
+ * the link on every save. Kept as a function so the old call sites still read well.
+ */
+export const canEdit = (_role?: Role | null) => true;
 
-/** Recording needs an account and the real board; viewers never see the way in. */
+/** Recording is open to everyone who can see the board. */
 export function useCanRecord() {
-  const { session } = useAuth();
-  return DEV_SNAPSHOT || Boolean(session);
+  return true;
 }

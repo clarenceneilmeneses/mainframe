@@ -1,16 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { KeyRound, Lock, RefreshCw } from "lucide-react";
+import { Lock, RefreshCw } from "lucide-react";
 import { BOARD_KEY, DEV_SNAPSHOT, defaultPeriod, scorecardFor, useBoard, type BoardData, type Company } from "../lib/board";
 import { scoreCompany, statusOf, targetFor, type Actual, type MeasureDef, type MeasureResult } from "../lib/scoring";
 import { compute, countsOf, FORMULAS, JOINER } from "../lib/formulas";
 import { errorMessage, supabase } from "../lib/supabase";
+import { viewToken } from "../lib/view-link";
 import { monthLabel } from "../lib/format";
 import { canEdit, useAuth } from "../lib/auth";
 import { cn } from "../lib/utils";
-import { Button, Card, CardHeader, EmptyState, ErrorBox, Input, PageHeader, StatusBadge, Tabs } from "../components/ui";
+import { Button, Card, CardHeader, Input, PageHeader, StatusBadge, Tabs } from "../components/ui";
 import { BoardGate, MonthSelect } from "../components/board-bits";
 
 const UNIT_HINT: Record<MeasureDef["unit"], string> = {
@@ -49,8 +50,6 @@ export default function Entry() {
       },
       { replace: true },
     );
-  const { session } = useAuth();
-  const location = useLocation();
   const slug = params.get("c") ?? data?.companies[0]?.slug ?? "";
   const company = data?.companies.find((c) => c.slug === slug) ?? data?.companies[0];
   const { role } = useAuth();
@@ -69,23 +68,6 @@ export default function Entry() {
         }
         actions={<MonthSelect value={period} onChange={(p) => setParam("m", p.slice(0, 7))} />}
       />
-      {!DEV_SNAPSHOT && !session ? (
-        <EmptyState
-          icon={<KeyRound />}
-          title="Sign in to record results"
-          action={
-            <Link
-              to="/login"
-              state={{ from: location.pathname + location.search }}
-              className="inline-flex h-10 items-center rounded-xl bg-brand-700 px-4 text-sm font-medium text-mist-50 shadow-level-1 hover:bg-brand-700/90"
-            >
-              Sign in
-            </Link>
-          }
-        >
-          Anyone with the link can look at the board. Changing it needs an account.
-        </EmptyState>
-      ) : (
       <BoardGate>
         {(d) => (
           <div className="space-y-5">
@@ -94,14 +76,10 @@ export default function Entry() {
               onChange={(v) => setParam("c", v)}
               items={d.companies.map((c) => ({ value: c.slug, label: c.name }))}
             />
-            {!editable && (
-              <ErrorBox>Your account can view results but not change them. Ask the owner for editor access.</ErrorBox>
-            )}
             {company && <EntryForm key={`${company.id}:${period}`} data={d} company={company} period={period} editable={editable} />}
           </div>
         )}
       </BoardGate>
-      )}
     </>
   );
 }
@@ -223,19 +201,15 @@ function EntryForm({ data, company, period, editable }: { data: BoardData; compa
           updated_at: new Date().toISOString(),
         });
       }
-      if (upserts.length) {
-        const { error } = await supabase.from("kpi_actuals").upsert(upserts);
-        if (error) throw error;
-      }
-      if (deletes.length) {
-        const { error } = await supabase
-          .from("kpi_actuals")
-          .delete()
-          .eq("company_id", company.id)
-          .eq("period", period)
-          .in("measure_code", deletes);
-        if (error) throw error;
-      }
+      // Through save_results (05_open_editing.sql): it checks the board's link, so nobody needs to sign in.
+      const { error } = await supabase.rpc("save_results", {
+        p_token: viewToken(),
+        p_company: company.id,
+        p_period: period,
+        p_rows: upserts.map(({ measure_code, actual, target, detail }) => ({ measure_code, actual, target, detail })),
+        p_clear: deletes,
+      });
+      if (error) throw error;
       return upserts.length + deletes.length;
     },
     onSuccess: (n) => {
