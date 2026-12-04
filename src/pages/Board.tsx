@@ -312,15 +312,15 @@ function Matrix({ data, rows, range }: { data: BoardData; rows: Row[]; range: Ra
     <>
       {/* Laptop: one row per business, its KPIs across. */}
       <div className="hidden lg:block">
-        <div className="grid grid-cols-[210px_132px_1fr] border-b border-mist-200 text-[11px] text-ink-muted">
+        <div className="grid grid-cols-[210px_184px_1fr] border-b border-mist-200 text-[11px] text-ink-muted">
           <span className="px-5 pt-3 pb-2 font-semibold tracking-[0.12em] uppercase">Business</span>
           <span className="px-2 pt-3 pb-2 font-semibold tracking-[0.12em] uppercase">Score</span>
-          <span className="px-1 pt-3 pb-2 font-semibold tracking-[0.12em] uppercase">Its KPIs</span>
+          <span className="px-3 pt-3 pb-2 font-semibold tracking-[0.12em] uppercase">Its KPIs</span>
         </div>
         <ul className="divide-y divide-mist-200">
           {rows.map(({ company, s, prev }) => {
             return (
-              <li key={company.id} className="grid grid-cols-[210px_132px_1fr] items-start">
+              <li key={company.id} className="grid grid-cols-[210px_184px_1fr] items-start">
                 <div className="px-5 py-4">
                   <Link to={withPeriod(`/c/${company.slug}`)} className="group flex items-center gap-2.5">
                     <CompanyLogo slug={company.slug} name={company.name} className="size-9" />
@@ -333,7 +333,7 @@ function Matrix({ data, rows, range }: { data: BoardData; rows: Row[]; range: Ra
                 <div className="px-2 py-4">
                   <ScoreBlock s={s} prev={prev} data={data} company={company} range={range} />
                 </div>
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-x-1.5 gap-y-2 py-3 pr-4 pl-1">
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-x-1.5 gap-y-2 py-3 pr-4 pl-3">
                   {kpisOf(s).map(({ c, m }) => (
                     <div key={m.def.code} className="min-w-0">
                       <Cell m={m} onOpen={() => drill.open(company.slug, c.def.code)} />
