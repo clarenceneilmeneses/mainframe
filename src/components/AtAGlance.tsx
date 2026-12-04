@@ -34,10 +34,15 @@ export function AtAGlance({ data, range }: { data: BoardData; range: Range }) {
     const def = b.figures.find((f) => f.code === "net_income");
     return { b, now: def ? headlineValue(b.slug, def, months) : null, prev: def ? headlineValue(b.slug, def, lastYear) : null };
   });
-  const total = incomes.reduce((a, x) => a + (x.now ?? 0), 0);
+  // Null when no business reported it: a blank is "not reported", not ₱0 (a reported 0 still counts).
+  const sumOf = (vals: (number | null)[]) => {
+    const got = vals.filter((v): v is number => v != null);
+    return got.length ? got.reduce((a, v) => a + v, 0) : null;
+  };
+  const total = sumOf(incomes.map((x) => x.now));
   // The bar shows each business's share of the group's profit, so a business at a loss gets no slice.
   const profit = incomes.reduce((a, x) => a + Math.max(0, x.now ?? 0), 0);
-  const totalPrev = incomes.reduce((a, x) => a + (x.prev ?? 0), 0);
+  const totalPrev = sumOf(incomes.map((x) => x.prev));
 
   return (
     <section aria-labelledby="glance-title">
@@ -57,6 +62,7 @@ export function AtAGlance({ data, range }: { data: BoardData; range: Range }) {
           <div>
             <p className="eyebrow">Group net income</p>
             <p className="mt-1 font-display text-[28px] leading-none text-ink tabular-nums">{unitValue(total, "php")}</p>
+            {total == null && <p className="mt-1 text-xs text-ink-muted">Not reported for this period yet.</p>}
           </div>
           <Change def={{ unit: "php" }} now={total} before={totalPrev} vs={running ? "the same days last year" : "the same period last year"} />
         </div>

@@ -107,9 +107,11 @@ function Body({ data, range }: { data: BoardData; range: Range }) {
                 <p className="eyebrow">{group.provisional ? "Group score · provisional" : "Group score"}</p>
                 <Delta now={group.score} before={groupPrev.score} vs={vs} className="mt-1.5" />
                 <p className="mt-1 text-xs text-ink-muted">
-                  {group.provisional
-                    ? `${group.ready} of ${group.total} KPIs have a figure and a target, so this averages only those`
-                    : "Each business is 25% of it"}
+                  {group.reason
+                    ? group.reason
+                    : group.provisional
+                      ? `${group.ready} of ${group.total} KPIs have a figure and a target, so this averages only those`
+                      : "Each business is 25% of it"}
                 </p>
               </div>
             </Card>
@@ -119,7 +121,7 @@ function Body({ data, range }: { data: BoardData; range: Range }) {
           ))}
         </div>
       </section>
-      <GroupModal open={groupOpen} onClose={() => setGroupOpen(false)} businesses={group.businesses} score={group.score} />
+      <GroupModal open={groupOpen} onClose={() => setGroupOpen(false)} businesses={group.businesses} score={group.score} reason={group.reason} />
 
       <GroupCharts range={range} />
 
@@ -142,7 +144,7 @@ function Body({ data, range }: { data: BoardData; range: Range }) {
 }
 
 function Delta({ now, before, vs, className }: { now: number | null; before: number | null; vs: string; className?: string }) {
-  if (now == null) return <p className={cn("text-xs text-ink-muted", className)}>Nothing reported</p>;
+  if (now == null) return <p className={cn("text-xs text-ink-muted", className)}>No score yet</p>;
   const diff = before == null ? null : now - before;
   return (
     <p className={cn("flex items-baseline gap-2", className)}>
@@ -177,11 +179,14 @@ function BusinessPie({ x, data }: { x: BusinessKpis; data: BoardData }) {
           <span className="truncate text-sm font-medium text-ink">{company?.name ?? x.b.name}</span>
         </span>
         <ScoreRing score={x.score} status={statusOf(x.score)} size={76} stroke={8} />
+        {x.reason && <p className="text-[11px] leading-snug text-ink-muted">{x.reason}</p>}
         <ul className="w-full space-y-0.5 text-[11px]">
           {x.kpis.map((k) => (
             <li key={k.def.code} className="flex items-center justify-between gap-2">
               <span className="truncate text-ink-muted">{k.def.label}</span>
-              <span className={cn("font-medium tabular-nums", pctTone(k.pct))}>{k.pct == null ? "—" : `${Math.round(k.pct)}%`}</span>
+              <span className={cn("font-medium tabular-nums", pctTone(k.pct))} title={k.reason ?? undefined}>
+                {k.pct == null ? (k.short ?? "—") : `${Math.round(k.pct)}%`}
+              </span>
             </li>
           ))}
         </ul>
@@ -193,13 +198,13 @@ function BusinessPie({ x, data }: { x: BusinessKpis; data: BoardData }) {
 const pctTone = (pct: number | null) => ({ on: "text-good", watch: "text-watch", off: "text-off", none: "text-ink-muted" })[statusOf(pct)];
 
 /** Behind the group score: the twelve KPIs, business by business. */
-function GroupModal({ open, onClose, businesses, score }: { open: boolean; onClose: () => void; businesses: BusinessKpis[]; score: number | null }) {
+function GroupModal({ open, onClose, businesses, score, reason }: { open: boolean; onClose: () => void; businesses: BusinessKpis[]; score: number | null; reason: string | null }) {
   return (
     <Modal
       open={open}
       onClose={onClose}
       title="Group score, KPI by KPI"
-      description="Each KPI counts its % of target, up to 100. A business's score is the average of its three; the group score is the average of the four businesses, 25% each. A dash means no figure or no target yet: until all 12 are in, the score averages only the ones that are, and the board calls it provisional."
+      description="Each KPI counts its % of target, up to 100. A business's score is the average of its three; the group score is the average of the four businesses, 25% each. Where a KPI has no %, the reason is written in its place: until all 12 are in, the score averages only the ones that are, and the board calls it provisional."
       size="lg"
     >
       <div className="-mx-6 -my-5 overflow-x-auto">
@@ -218,14 +223,18 @@ function GroupModal({ open, onClose, businesses, score }: { open: boolean; onClo
                 <td className="px-5 pt-3 pb-1.5 font-medium text-ink" colSpan={3}>
                   {x.b.name}
                 </td>
-                <td className="px-5 pt-3 pb-1.5 text-right font-display text-base tabular-nums">{x.score == null ? "—" : x.score.toFixed(1)}</td>
+                <td className="px-5 pt-3 pb-1.5 text-right font-display text-base tabular-nums">
+                  {x.score == null ? <span className="font-sans text-xs font-normal text-ink-muted">{x.reason ?? "—"}</span> : x.score.toFixed(1)}
+                </td>
               </tr>
               {x.kpis.map((k) => (
                 <tr key={k.def.code}>
                   <td className="px-5 py-2 pl-8 text-ink-soft">{k.def.label}</td>
                   <td className="px-3 py-2 text-right tabular-nums">{unitValue(k.actual, "php")}</td>
                   <td className="px-3 py-2 text-right text-ink-muted tabular-nums">{unitValue(k.target, "php")}</td>
-                  <td className={cn("px-5 py-2 text-right font-medium tabular-nums", pctTone(k.pct))}>{k.pct == null ? "—" : `${Math.round(k.pct)}%`}</td>
+                  <td className={cn("px-5 py-2 text-right font-medium tabular-nums", pctTone(k.pct))}>
+                    {k.pct == null ? <span className="text-xs font-normal">{k.reason ?? "—"}</span> : `${Math.round(k.pct)}%`}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -235,7 +244,9 @@ function GroupModal({ open, onClose, businesses, score }: { open: boolean; onClo
               <td className="px-5 py-3 font-semibold text-ink" colSpan={3}>
                 Group score
               </td>
-              <td className="px-5 py-3 text-right font-display text-lg tabular-nums">{score == null ? "—" : score.toFixed(1)}</td>
+              <td className="px-5 py-3 text-right font-display text-lg tabular-nums">
+                {score == null ? <span className="font-sans text-xs font-normal text-ink-muted">{reason ?? "—"}</span> : score.toFixed(1)}
+              </td>
             </tr>
           </tfoot>
         </table>

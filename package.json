@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
     "preview": "vite preview",
-    "test": "node --test src/lib/scoring.test.ts",
+    "test": "node --test src/lib/scoring.test.ts src/lib/group-score.test.ts",
     "sync:nam": "node scripts/sync-nam-supply.mjs"
   },
   "dependencies": {

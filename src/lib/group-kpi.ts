@@ -1,4 +1,5 @@
 import { GROUP_CODES, HEADLINES, headlineTarget, headlineValue, type BusinessHeadlines, type HeadlineDef } from "./headlines";
+import { scoreBusiness, scoreGroup, scoreKpi, type KpiScore } from "./group-score";
 
 /*
  * The group score, as the CEO set it on 2026-12-03: every business carries
@@ -8,51 +9,31 @@ import { GROUP_CODES, HEADLINES, headlineTarget, headlineValue, type BusinessHea
  *
  * A KPI scores its % of target, capped at 100 so a big month in one can't hide
  * a miss in another. A business's score is the average of its three; the
- * group's is the average of the four businesses (25% each).
+ * group's is the average of the four businesses (25% each). The arithmetic
+ * and the "why is it blank" wording live in group-score.ts.
  */
 
-export interface GroupKpi {
+export interface GroupKpi extends KpiScore {
   def: HeadlineDef;
-  actual: number | null;
-  target: number | null;
-  /** Actual ÷ target × 100, not capped (what the screen shows). */
-  pct: number | null;
-  /** The same, capped at 100 (what the score counts). */
-  scored: number | null;
 }
 
 export interface BusinessKpis {
   b: BusinessHeadlines;
   kpis: GroupKpi[];
-  /** Average of the three scored KPIs, 0–100; null when none has a figure. */
+  /** Average of the scored KPIs, 0–100; null when none can be scored. */
   score: number | null;
+  /** When score is null: why, summed up from its KPIs. */
+  reason: string | null;
 }
 
 export function businessKpis(b: BusinessHeadlines, months: string[]): BusinessKpis {
   const kpis = GROUP_CODES.map((code) => b.figures.find((f) => f.code === code))
     .filter((d): d is HeadlineDef => Boolean(d))
-    .map((def) => {
-      const actual = headlineValue(b.slug, def, months);
-      const target = headlineTarget(def, months, b.slug);
-      const pct = actual != null && target ? (actual / target) * 100 : null;
-      return { def, actual, target, pct, scored: pct == null ? null : Math.min(100, Math.max(0, pct)) };
-    });
-  const scored = kpis.map((k) => k.scored).filter((v): v is number => v != null);
-  return { b, kpis, score: scored.length ? scored.reduce((a, v) => a + v, 0) / scored.length : null };
+    .map((def) => ({ def, ...scoreKpi(headlineValue(b.slug, def, months), headlineTarget(def, months, b.slug)) }));
+  return { b, kpis, ...scoreBusiness(kpis) };
 }
 
 export function groupKpis(months: string[]) {
   const businesses = HEADLINES.map((b) => businessKpis(b, months));
-  const scored = businesses.map((x) => x.score).filter((v): v is number => v != null);
-  // Until every one of the 12 has an actual AND a target, the score is only an
-  // average of what came in, so the board calls it provisional and says how many are in.
-  const ready = businesses.flatMap((x) => x.kpis).filter((k) => k.scored != null).length;
-  const total = HEADLINES.length * GROUP_CODES.length;
-  return {
-    businesses,
-    score: scored.length ? scored.reduce((a, v) => a + v, 0) / scored.length : null,
-    ready,
-    total,
-    provisional: ready < total,
-  };
+  return { businesses, ...scoreGroup(businesses, HEADLINES.length * GROUP_CODES.length) };
 }

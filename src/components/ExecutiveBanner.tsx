@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { ArrowUpRight } from "lucide-react";
-import { monthsIn, type Range } from "../lib/board";
+import { monthsIn, useBoard, type Range } from "../lib/board";
 import { compactMoney } from "../lib/format";
 import { groupKpis } from "../lib/group-kpi";
 import { BIZ } from "../lib/analytics";
@@ -34,18 +34,26 @@ function greeting(now: Date) {
 export function ExecutiveBanner({ range, period, actions }: { range: Range; period: string; actions?: ReactNode }) {
   const withPeriod = useWithPeriod();
   const now = new Date();
+  // Private or still loading: no figures to judge, so show dashes and no
+  // "not reported" reasons (the page under the banner says which it is).
+  const { data } = useBoard();
+  const loaded = Boolean(data);
   const g = groupKpis(monthsIn(range));
-  const sum = (code: string) =>
-    g.businesses.reduce((a, x) => a + (x.kpis.find((k) => k.def.code === code)?.actual ?? 0), 0);
+  /** The group total of a figure; null when no business reported it (a reported 0 still counts). */
+  const sum = (code: string) => {
+    const vals = g.businesses.map((x) => x.kpis.find((k) => k.def.code === code)?.actual).filter((v): v is number => v != null);
+    return vals.length ? vals.reduce((a, v) => a + v, 0) : null;
+  };
+  const money = (v: number | null) => (loaded && v != null ? compactMoney(v) : "—");
   const stats = [
     {
-      label: g.provisional ? "Group score · provisional" : "Group score",
-      value: g.score == null ? "—" : `${Math.round(g.score)}`,
+      label: loaded && g.provisional ? "Group score · provisional" : "Group score",
+      value: loaded && g.score != null ? `${Math.round(g.score)}` : "—",
       unit: "/ 100",
-      note: g.provisional ? `${g.ready} of ${g.total} KPIs in` : undefined,
+      note: loaded ? (g.reason ?? (g.provisional ? `${g.ready} of ${g.total} KPIs in` : undefined)) : undefined,
     },
-    { label: "Gross sales", value: compactMoney(sum("sales")) },
-    { label: "Net income", value: compactMoney(sum("net_income")) },
+    { label: "Gross sales", value: money(sum("sales")) },
+    { label: "Net income", value: money(sum("net_income")) },
   ];
 
   return (
