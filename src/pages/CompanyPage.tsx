@@ -18,14 +18,14 @@ import { statusOf, targetFor } from "../lib/scoring";
 import { canEdit, useAuth } from "../lib/auth";
 import { cn } from "../lib/utils";
 import { useWithPeriod } from "../components/board-bits";
-import { Card, CardHeader, EmptyState, PageHeader, Tabs } from "../components/ui";
+import { Card, CardHeader, EmptyState, PageHeader, PinnedBar, Tabs } from "../components/ui";
 import { BoardGate, rangeNoun, useRange } from "../components/board-bits";
 import { ScoreSummary, useDrill } from "../components/Drilldown";
 import { ScoreLedger } from "../components/ScoreLedger";
 import { AmountVsTarget, ScoreTrend, WeightVsEarned } from "../components/viz";
 import { BusinessOverview } from "../components/AtAGlance";
 import { HEADLINES } from "../lib/headlines";
-import { BusinessCharts } from "../components/BusinessCharts";
+import { BusinessCharts, hasFiguresAround, NoFigures } from "../components/BusinessCharts";
 import { CompanyLogo } from "../components/CompanyLogo";
 
 export default function CompanyPage() {
@@ -90,15 +90,16 @@ function Body({ data, company, range }: { data: BoardData; company: Company; ran
   };
   return (
     <>
-      <Tabs<View>
-        className="-mt-2 mb-5"
-        value={view}
-        onChange={setView}
-        items={[
-          { value: "scorecard", label: "Scorecard" },
-          { value: "numbers", label: "Numbers" },
-        ]}
-      />
+      <PinnedBar title={<><CompanyLogo slug={company.slug} name={company.name} className="size-6" />{company.name}</>}>
+        <Tabs<View>
+          value={view}
+          onChange={setView}
+          items={[
+            { value: "scorecard", label: "Scorecard" },
+            { value: "numbers", label: "Numbers" },
+          ]}
+        />
+      </PinnedBar>
       {view === "scorecard" ? <ScorecardView data={data} company={company} range={range} /> : <NumbersView data={data} company={company} range={range} />}
     </>
   );
@@ -132,7 +133,7 @@ function ScorecardView({ data, company, range }: { data: BoardData; company: Com
         }
       />
 
-      <Card className="overflow-hidden">
+      <Card className="overflow-clip">
         <CardHeader
           title={`${company.name} — ${scorecardName(data, company.id)}`}
           description={`Results for ${rangeNoun(range)}. Click a row to see the figures behind it and where they came from.`}
@@ -194,6 +195,7 @@ function NumbersView({ data, company, range }: { data: BoardData; company: Compa
   }, [data, company.id, range.from, range.to]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const glance = HEADLINES.find((b) => b.slug === company.slug);
+  if (!hasFiguresAround(company.slug, range)) return <NoFigures slug={company.slug} name={company.name} />;
 
   return (
     <div className="space-y-6">

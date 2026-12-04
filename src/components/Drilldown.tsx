@@ -250,7 +250,7 @@ function ScoreBody({
     <div className="space-y-4">
       <ScoreSummary data={data} company={company} s={s} range={range} slug={slug} />
 
-      <section className="overflow-hidden rounded-2xl border border-mist-200 bg-white shadow-level-1">
+      <section className="overflow-clip rounded-2xl border border-mist-200 bg-white shadow-level-1">
         <div className="px-5 pt-4 pb-3">
           <p className="font-display text-base font-medium text-ink">{scorecardFor(data, companyId).scorecard?.name ?? "Scorecard"}, row by row</p>
           <p className="mt-0.5 text-xs text-ink-muted">

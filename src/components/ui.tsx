@@ -2,6 +2,8 @@ import {
   forwardRef,
   useEffect,
   useId,
+  useRef,
+  useState,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
@@ -473,5 +475,39 @@ export function StatTile({
       </p>
       {sub && <p className="relative mt-1 truncate text-xs text-ink-muted">{sub}</p>}
     </div>
+  );
+}
+
+/**
+ * A page's tabs, pinned to the top of the page as it scrolls (like Malaya's
+ * pinned headers). Once the page header has scrolled away, the bar also shows
+ * `title` so you still know where you are. Tables under it pin their column
+ * headers just below it: `top-(--pin)`.
+ */
+export function PinnedBar({ title, children, className }: { title?: ReactNode; children: ReactNode; className?: string }) {
+  const sentinel = useRef<HTMLDivElement>(null);
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setStuck(!e.isIntersecting), { threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <>
+      <div ref={sentinel} aria-hidden className="-mt-2 h-px" />
+      <div
+        className={cn(
+          "sticky top-0 z-20 -mx-4 mb-5 flex h-(--pin) items-center gap-3 px-4 transition-[background-color,box-shadow] sm:-mx-6 sm:px-6",
+          stuck ? "border-b border-mist-200 bg-white/90 shadow-level-1 backdrop-blur-xl" : "bg-transparent",
+          className,
+        )}
+      >
+        {title && stuck && <div className="hidden min-w-0 shrink-0 items-center gap-2 text-sm font-medium text-ink sm:flex">{title}</div>}
+        {title && stuck && <span className="hidden h-5 w-px shrink-0 bg-mist-200 sm:block" aria-hidden />}
+        <div className="min-w-0 flex-1">{children}</div>
+      </div>
+    </>
   );
 }

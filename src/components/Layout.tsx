@@ -260,7 +260,7 @@ export default function Layout() {
   const showPeriod = path !== "/scorecard" && path !== "/entry";
 
   return (
-    <div className="min-h-screen bg-mist-100 [--mobile-nav-space:calc(5.75rem+env(safe-area-inset-bottom))] lg:[--mobile-nav-space:0px]">
+    <div className="min-h-screen bg-mist-100 [--mobile-nav-space:calc(5.75rem+env(safe-area-inset-bottom))] [--pin:3.5rem] lg:[--mobile-nav-space:0px]">
       {/* Desktop sidebar: a floating white card. */}
       <aside
         className={cn(

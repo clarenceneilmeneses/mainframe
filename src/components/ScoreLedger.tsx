@@ -288,7 +288,7 @@ export function ScoreLedger({
 
       {/* Laptop */}
       <table className="hidden w-full text-left text-sm md:table">
-        <thead className="bg-mist-50 text-[11px] tracking-[0.12em] text-ink-muted uppercase">
+        <thead className="sticky top-(--pin) z-10 bg-mist-50 text-[11px] tracking-[0.12em] text-ink-muted uppercase shadow-[0_1px_0_var(--color-mist-200)]">
           <tr>
             <th className="w-11 py-2.5 pr-1 pl-5" />
             <th className="py-2.5 pr-3 font-semibold">KPI / performance area</th>

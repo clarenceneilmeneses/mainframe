@@ -13,15 +13,13 @@ import {
   measureLabel,
   sumBy,
   total,
-  totalOrNull,
   yearAgo,
   type Biz,
   type Filter,
 } from "../lib/analytics";
-import { NOT_ITEMISED } from "../lib/books";
+import { NOT_ITEMISED, anyFigures, bookSpan } from "../lib/books";
 import { useRange } from "./board-bits";
 import { figureSource } from "./SourceBadge";
-import { ThisYearVsLast } from "./viz";
 import {
   ChartCard,
   CustomerTreemap,
@@ -66,9 +64,14 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+/**
+ * Two charts side by side, the same height: each pair is built so its two
+ * halves come out about as tall (lists show their top 8, charts are sized to
+ * match), so neither card is left with a hole. A chart on its own goes full width.
+ */
 function Row({ children, wide = "even" }: { children: ReactNode; wide?: "even" | "left" | "right" }) {
   const cols = wide === "left" ? "lg:grid-cols-[1.5fr_1fr]" : wide === "right" ? "lg:grid-cols-[1fr_1.5fr]" : "lg:grid-cols-2";
-  return <div className={`grid grid-cols-1 items-start gap-4 sm:gap-5 ${cols}`}>{children}</div>;
+  return <div className={`grid grid-cols-1 gap-4 sm:gap-5 ${cols}`}>{children}</div>;
 }
 
 export function BusinessCharts({ slug }: { slug: string }) {
@@ -98,6 +101,7 @@ export function BusinessCharts({ slug }: { slug: string }) {
 const SLICES = F.choice("top", "Show", [
   { value: "3", label: "Top 3" },
   { value: "5", label: "Top 5" },
+  { value: "8", label: "Top 8" },
   { value: "all", label: "All" },
 ]);
 
@@ -108,20 +112,8 @@ function SalesSection({ b }: { b: Biz }) {
   const custItems = b.customers.map((c) => ({ value: c, label: c }));
   const CUST = (label = `${b.customerNoun}s`) => F.picks("customers", label, custItems);
 
-  // Against a year earlier: narrowed to some customers or lines, by month or quarter.
-  const yoyOpts = useChartOptions({ measure: "revenue", window: 12, compare: true }, { group: "month" });
-  const yo = yoyOpts.o;
-  const yoyFilter: Filter = { biz: b.slug, customer: f.customer, customers: yoyOpts.picks("customers") };
-  const yoyB = buckets(lastNMonths(p.to, yo.window), yoyOpts.pick("group"));
-  const yoy = yoyB.map((bk) => ({
-    period: bk.period,
-    label: bk.label,
-    value: total(facts(bk.months, yoyFilter), yo.measure),
-    last: yo.compare ? totalOrNull(facts(bk.months.map(yearAgo), yoyFilter), yo.measure) : null,
-  }));
-
   // Top customers: how many, buying what, in what order.
-  const custOpts = useChartOptions({ measure: "revenue" }, { top: "all", sort: "desc" });
+  const custOpts = useChartOptions({ measure: "revenue" }, { top: "8", sort: "desc" });
   const customers = topOf(
     sortRows(sumBy(facts(p.months, { biz: b.slug }), "customer", custOpts.o.measure), custOpts.pick("sort")),
     custOpts.pick("top"),
@@ -139,31 +131,9 @@ function SalesSection({ b }: { b: Biz }) {
     label: c,
     values: heatMonths.map((m) => total(facts([m], { biz: b.slug, customer: c }), heatOpts.o.measure)),
   }));
-  const byWord = yoyOpts.pick("group") === "quarter" ? "quarter" : "month";
 
   return (
     <Section title="Gross sales">
-      <Row wide="left">
-        <ChartCard
-          title={yo.compare ? "Against a year earlier" : `${measureLabel(yo.measure)}, ${byWord} by ${byWord}`}
-          description={describe(
-            `${measureLabel(yo.measure)}, last ${yo.window} months${yo.compare ? "; the dashed line is a year before" : ""}. Tap a bar to drill in.`,
-            filterNote(yo, [{ label: noun + "s", values: yoyOpts.picks("customers") }]),
-          )}
-          action={<FilterMenu opts={yoyOpts} sections={[F.measure(), CUST(), F.months(), F.group(), F.compare(), F.view()]} />}
-        >
-          {yo.view === "table" ? (
-            <DataTable
-              rows={yoy.map((d, i) => ({ key: d.period, label: yoyB[i].long, values: yo.compare ? [d.value, d.last] : [d.value] }))}
-              columns={yo.compare ? ["This year", "A year earlier"] : [measureLabel(yo.measure)]}
-              total={false}
-              onPick={(m) => f.set("mo", m)}
-            />
-          ) : (
-            <ThisYearVsLast data={yoy} unit="php" name={measureLabel(yo.measure)} onPick={(m) => f.set("mo", m)} height={260} />
-          )}
-        </ChartCard>
-      </Row>
       <Row wide="right">
         <ChartCard
           title={`Top ${noun}s`}
@@ -187,7 +157,7 @@ function SalesSection({ b }: { b: Biz }) {
             <CustomerTreemap
               tiles={tree.map((r) => ({ name: r.label, size: r.value, biz: b.slug, color: isOther(r.label) ? OTHER_COLOR : b.color }))}
               onPick={(t) => f.set("c", isOther(t.name) ? null : t.name)}
-              height={300}
+              height={350}
             />
           )}
         </ChartCard>
@@ -241,7 +211,7 @@ function ProfitSection({ b }: { b: Biz }) {
   }));
 
   // Margin by customer, highest or lowest first.
-  const custOpts = useChartOptions({}, { sort: "desc", top: "all" });
+  const custOpts = useChartOptions({}, { sort: "desc", top: "8" });
   const byCust = topOf(
     sortRows(
       marginBy(facts(p.months, { biz: b.slug, customers: custOpts.picks("customers") }), "customer").filter((r) => !isOther(r.label) && r.label !== NOT_ITEMISED && r.revenue > 0),
@@ -379,5 +349,32 @@ function PeopleSection() {
         </ChartCard>
       </Row>
     </Section>
+  );
+}
+
+/** Does this business have any figure in the period or the 12 months the charts look back over? */
+export function hasFiguresAround(slug: string, range: { from: string; to: string }) {
+  return anyFigures([slug], [...new Set([...monthsIn(range), ...lastNMonths(range.to, 12)])]);
+}
+
+/** In place of a page of empty charts: one line saying where this business's figures are, and a button to go there. */
+export function NoFigures({ slug, name }: { slug: string; name: string }) {
+  const { setRange } = useRange();
+  const span = bookSpan(slug);
+  const mon = (p: string) => format(parseISO(p), "MMM yyyy");
+  return (
+    <section className="rounded-2xl border border-dashed border-mist-300 px-5 py-10 text-center">
+      <h2 className="font-display text-lg font-medium text-ink">No figures for {name} in this period</h2>
+      <p className="mt-1 text-sm text-ink-muted">{span ? `Its figures run from ${mon(span.first)} to ${mon(span.last)}.` : "Nothing has come in for it yet."}</p>
+      {span && (
+        <button
+          type="button"
+          onClick={() => setRange({ from: span.first, to: span.last })}
+          className="mt-4 inline-flex h-10 cursor-pointer items-center rounded-xl bg-brand-700 px-4 text-sm font-medium text-mist-50 shadow-level-1 hover:bg-brand-700/90"
+        >
+          Show {mon(span.first)} – {mon(span.last)}
+        </button>
+      )}
+    </section>
   );
 }

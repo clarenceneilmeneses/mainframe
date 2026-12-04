@@ -2,7 +2,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, SearchX } from "lucide-react";
 import { monthsIn, scorecardFor, shortName, useBoard, type BoardData, type Company, type Range } from "../lib/board";
 import { findHeadline } from "../lib/headlines";
-import { EmptyState, PageHeader, Tabs } from "../components/ui";
+import { EmptyState, PageHeader, PinnedBar, Tabs } from "../components/ui";
 import { BoardGate, rangeLabel, useRange, useWithPeriod } from "../components/board-bits";
 import { CategoryView, ScoreView } from "../components/Drilldown";
 import { FigureView } from "../components/FigureDetail";
@@ -57,12 +57,13 @@ export function FigurePage() {
         }
         actions={<Back company={company} />}
       />
-      <Tabs
-        className="-mt-2 mb-5"
-        value={hit.def.code}
-        onChange={(c) => navigate(withPeriod(`/c/${hit.b.slug}/top/${c}`), { replace: true })}
-        items={hit.b.figures.map((f) => ({ value: f.code, label: f.label }))}
-      />
+      <PinnedBar title={company?.name ?? hit.b.name}>
+        <Tabs
+          value={hit.def.code}
+          onChange={(c) => navigate(withPeriod(`/c/${hit.b.slug}/top/${c}`), { replace: true })}
+          items={hit.b.figures.map((f) => ({ value: f.code, label: f.label }))}
+        />
+      </PinnedBar>
       <BookNotes slug={hit.b.slug} months={monthsIn(range)} className="mb-4" />
       <FigureView b={hit.b} def={hit.def} range={range} />
     </>
@@ -97,12 +98,13 @@ function KpiBody({ data, company, category, range }: { data: BoardData; company:
   const cats = scorecardFor(data, company.id).categories;
   return (
     <>
-      <Tabs
-        className="-mt-2 mb-5"
-        value={category}
-        onChange={go}
-        items={[{ value: "score", label: "Score" }, ...cats.map((c) => ({ value: c.code, label: shortName(c) }))]}
-      />
+      <PinnedBar title={company.name}>
+        <Tabs
+          value={category}
+          onChange={go}
+          items={[{ value: "score", label: "Score" }, ...cats.map((c) => ({ value: c.code, label: shortName(c) }))]}
+        />
+      </PinnedBar>
       {category === "score" ? (
         <ScoreView data={data} companyId={company.id} slug={company.slug} range={range} onOpen={(c) => navigate(withPeriod(`/c/${company.slug}/kpi/${c}`))} />
       ) : (
