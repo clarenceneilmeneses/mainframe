@@ -90,6 +90,18 @@ function factsFor(b: Biz, month: string): Fact[] {
   }));
 }
 
+/**
+ * Whether a business has this measure for any of these months. Facts carry
+ * net income as 0 when the business never reported it (NAM Supply's sync has
+ * sales but no net), so a chart must ask this before showing a ₱0 bar.
+ */
+export function reported(slug: string, measure: Measure, months: string[]) {
+  if (!months.some((m) => factsFor(BIZ.find((b) => b.slug === slug)!, m).length)) return false;
+  if (measure !== "net") return true;
+  const def = defOf(slug, "net_income");
+  return def != null && months.some((m) => headlineMonth(slug, def, m) != null);
+}
+
 /** What a money chart adds up: gross sales, gross income or net income. */
 export type Measure = "revenue" | "income" | "net";
 

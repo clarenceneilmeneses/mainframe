@@ -10,6 +10,7 @@ import {
   isOther,
   lastNMonths,
   measureLabel,
+  reported,
   sumBy,
   total,
   yearAgo,
@@ -77,7 +78,7 @@ function hierarchy(o: ChartOptions, months: string[], path: Step[]) {
   if (!at || !b)
     return {
       level: "Business",
-      rows: shownBiz(o).filter((x) => facts(months, { biz: x.slug }).length).map((x) => ({ key: x.slug, label: x.name, value: amount(months, o.measure, { biz: x.slug }), color: x.color })),
+      rows: shownBiz(o).filter((x) => reported(x.slug, o.measure, months)).map((x) => ({ key: x.slug, label: x.name, value: amount(months, o.measure, { biz: x.slug }), color: x.color })),
     };
   if (!at.customer)
     return {
@@ -173,7 +174,9 @@ function MixDonut({ range }: { range: Range }) {
       }
     >
       <DrillPath root="All businesses" steps={steps} onTo={drill.to} />
-      {o.view === "table" ? (
+      {!rows.length ? (
+        <p className="py-10 text-center text-sm text-ink-muted">No business has reported {measureLabel(o.measure).toLowerCase()} for this period yet.</p>
+      ) : o.view === "table" ? (
         <DataTable rows={rows.map((r) => ({ key: r.key, label: r.label, values: [r.value] }))} columns={[measureLabel(o.measure)]} onPick={atLeaf ? undefined : pick} />
       ) : (
         <Donut parts={rows} onPick={atLeaf ? undefined : (k) => !isOther(k) && pick(k)} />
@@ -278,11 +281,16 @@ function ThisYear({ range }: { range: Range }) {
   const o = opts.o;
   const each = opts.pick("lines") === "each";
   const bs = buckets(lastNMonths(range.to, o.window), opts.pick("group"));
-  const sumShown = (ms: string[]) => shownBiz(o).reduce((a, b) => a + amount(ms, o.measure, { biz: b.slug }), 0);
+  // A month nobody reported is a gap in the line, not ₱0 (a reported 0 still plots).
+  const amountOf = (ms: string[], slug: string) => (reported(slug, o.measure, ms) ? amount(ms, o.measure, { biz: slug }) : null);
+  const sumShown = (ms: string[]) => {
+    const vals = shownBiz(o).map((b) => amountOf(ms, b.slug)).filter((v): v is number => v != null);
+    return vals.length ? vals.reduce((a, v) => a + v, 0) : null;
+  };
   const lastOf = (ms: string[]) => (ms.some((m) => yearAgo(m) < historyStart()) ? null : sumShown(ms.map(yearAgo)));
   const data = bs.map((bk) => {
     const row: Record<string, number | string | null> = { period: bk.period, label: o.window > 12 && bk.months.length === 1 ? format(parseISO(bk.period), "MMM yy") : bk.label };
-    if (each) shownBiz(o).forEach((b) => (row[b.slug] = amount(bk.months, o.measure, { biz: b.slug })));
+    if (each) shownBiz(o).forEach((b) => (row[b.slug] = amountOf(bk.months, b.slug)));
     else {
       row.now = sumShown(bk.months);
       row.last = o.compare ? lastOf(bk.months) : null;
@@ -295,7 +303,9 @@ function ThisYear({ range }: { range: Range }) {
   const at = drill.path[0];
   const bucket = at ? bs.find((b) => b.period === at) : null;
   const byBiz = bucket
-    ? shownBiz(o).map((b) => ({ key: b.slug, label: b.name, value: amount(bucket.months, o.measure, { biz: b.slug }), last: amount(bucket.months.map(yearAgo), o.measure, { biz: b.slug }) }))
+    ? shownBiz(o)
+        .filter((b) => reported(b.slug, o.measure, bucket.months))
+        .map((b) => ({ key: b.slug, label: b.name, value: amount(bucket.months, o.measure, { biz: b.slug }), last: amountOf(bucket.months.map(yearAgo), b.slug) }))
     : [];
 
   return (
@@ -372,7 +382,9 @@ function Ranked({ range }: { range: Range }) {
       }
     >
       <DrillPath root="All businesses" steps={steps} onTo={drill.to} />
-      {o.view === "table" ? (
+      {!rows.length ? (
+        <p className="py-10 text-center text-sm text-ink-muted">No business has reported {measureLabel(o.measure).toLowerCase()} for this period yet.</p>
+      ) : o.view === "table" ? (
         <DataTable
           rows={rows.map((r) => ({ key: r.key, label: r.label, values: [r.value] }))}
           columns={[share ? "% of total" : measureLabel(o.measure)]}
