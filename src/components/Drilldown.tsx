@@ -1,7 +1,9 @@
 import { useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, ClipboardPen, RefreshCw } from "lucide-react";
-import { companyScore, DEV_SNAPSHOT, measureSeries, previousRange, type BoardData, type Range } from "../lib/board";
+import { format, parseISO } from "date-fns";
+import { companyScore, DEV_SNAPSHOT, measureSeries, previousRange, scorecardFor, type BoardData, type Range } from "../lib/board";
+import { ORIGINAL_SCORECARDS, ORIGINAL_SOURCE } from "../lib/original-scorecards";
 import { statusOf, type MeasureResult } from "../lib/scoring";
 import { money, unitValue } from "../lib/format";
 import { countsOf, FORMULAS } from "../lib/formulas";
@@ -229,6 +231,25 @@ function ScoreBody({
 }) {
   const s = companyScore(data, companyId, range);
   const before = companyScore(data, companyId, previousRange(range));
+  const company = data.companies.find((c) => c.id === companyId);
+  // The months this business has any scorecard figure for, to say where they are when this period has none.
+  const periods = data.actuals.filter((a) => a.company_id === companyId).map((a) => a.period.slice(0, 7)).sort();
+  const first = periods[0] ?? null;
+  const last = periods[periods.length - 1] ?? null;
+  const monthName = (p: string) => format(parseISO(`${p}-01`), "MMMM yyyy");
+  const span = first && last ? `?from=${first}&to=${last}` : null;
+  const blank =
+    s.score != null
+      ? null
+      : !first
+        ? `No scorecard results have been recorded for ${company?.name ?? "this business"} yet.`
+        : range.to.slice(0, 7) < first
+          ? `${company?.name ?? "This business"}'s scorecard results start in ${monthName(first)}.`
+          : range.from.slice(0, 7) > last!
+            ? `${company?.name ?? "This business"}'s latest scorecard results are for ${monthName(last!)}.`
+            : "Nothing reported for this period.";
+  const outside = s.score == null && first != null && (range.to.slice(0, 7) < first || range.from.slice(0, 7) > last!);
+  const original = ORIGINAL_SCORECARDS[scorecardFor(data, companyId).scorecard?.code ?? ""] ?? null;
   const earned = s.categories.reduce((a, c) => a + (c.points ?? 0), 0);
   const reportedWeight = s.categories.filter((c) => c.points != null).reduce((a, c) => a + Number(c.def.weight), 0);
   const moves = s.categories
@@ -247,9 +268,14 @@ function ScoreBody({
           <StatusBadge status={s.status} />
           <p className="mt-2 leading-snug">
             {s.score == null
-              ? "Nothing reported for this period."
+              ? blank
               : `Earned ${earned.toFixed(2)} of the ${reportedWeight} weight points that have a figure, so the score is ${earned.toFixed(2)} ÷ ${reportedWeight} × 100 = ${s.score.toFixed(1)}.`}
           </p>
+          {outside && span && (
+            <Link to={`/c/${slug}/kpi/score${span}`} className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline">
+              Show {format(parseISO(`${first}-01`), "MMM yyyy")} – {format(parseISO(`${last}-01`), "MMM yyyy")} <ArrowRight className="size-4" />
+            </Link>
+          )}
         </div>
       </div>
 
@@ -296,6 +322,52 @@ function ScoreBody({
       >
         Open the full scorecard <ArrowRight className="size-4" />
       </Link>
+
+      {original && (
+        <section className="overflow-hidden rounded-2xl border border-mist-200 bg-white shadow-level-1 lg:col-span-2">
+          <div className="border-b border-mist-200 px-4 py-3 sm:px-5">
+            <p className="text-[11px] font-semibold tracking-[0.12em] text-ink-muted uppercase">Their scorecard, as sent</p>
+            <p className="mt-0.5 font-display text-base font-medium text-ink">{original.title}</p>
+            <p className="text-xs text-ink-muted">
+              Word for word from the "{original.tab}" tab of {ORIGINAL_SOURCE}, to check the board against.
+            </p>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-mist-50 text-[11px] tracking-[0.12em] text-ink-muted uppercase">
+                <tr>
+                  <th className="px-4 py-2 font-semibold sm:px-5">KPI / performance area</th>
+                  <th className="px-3 py-2 text-right font-semibold">Weight</th>
+                  <th className="px-4 py-2 font-semibold sm:px-5">Performance target</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-mist-100">
+                {original.rows.map((r) => (
+                  <tr key={r.area} className="align-top">
+                    <td className="px-4 py-2.5 font-medium text-ink sm:px-5">{r.area}</td>
+                    <td className="px-3 py-2.5 text-right tabular-nums">{r.weight}%</td>
+                    <td className="px-4 py-2.5 text-ink-soft sm:px-5">{r.target}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot className="border-t border-mist-200 bg-mist-50">
+                <tr>
+                  <td className="px-4 py-2 font-semibold sm:px-5">Total</td>
+                  <td className="px-3 py-2 text-right font-semibold tabular-nums">{original.rows.reduce((a, r) => a + r.weight, 0)}%</td>
+                  <td />
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          {original.notes && (
+            <ul className="space-y-1 border-t border-mist-200 px-4 py-3 text-xs text-ink-soft sm:px-5">
+              {original.notes.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
     </div>
   );
 }
