@@ -19,6 +19,7 @@ import {
 } from "../lib/analytics";
 import { NOT_ITEMISED, anyFigures, bookSpan } from "../lib/books";
 import { useRange } from "./board-bits";
+import { ChartRow } from "./chart-fill";
 import { figureSource } from "./SourceBadge";
 import {
   ChartCard,
@@ -64,15 +65,8 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/**
- * Two charts side by side, the same height: each pair is built so its two
- * halves come out about as tall (lists show their top 8, charts are sized to
- * match), so neither card is left with a hole. A chart on its own goes full width.
- */
-function Row({ children, wide = "even" }: { children: ReactNode; wide?: "even" | "left" | "right" }) {
-  const cols = wide === "left" ? "lg:grid-cols-[1.5fr_1fr]" : wide === "right" ? "lg:grid-cols-[1fr_1.5fr]" : "lg:grid-cols-2";
-  return <div className={`grid grid-cols-1 gap-4 sm:gap-5 ${cols}`}>{children}</div>;
-}
+/** Two charts side by side that share a height (chart-fill.tsx). */
+const Row = ChartRow;
 
 export function BusinessCharts({ slug }: { slug: string }) {
   const { range } = useRange();
@@ -157,7 +151,7 @@ function SalesSection({ b }: { b: Biz }) {
             <CustomerTreemap
               tiles={tree.map((r) => ({ name: r.label, size: r.value, biz: b.slug, color: isOther(r.label) ? OTHER_COLOR : b.color }))}
               onPick={(t) => f.set("c", isOther(t.name) ? null : t.name)}
-              height={350}
+              height={260}
             />
           )}
         </ChartCard>

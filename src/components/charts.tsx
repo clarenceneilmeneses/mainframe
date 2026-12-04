@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { chartFrame, useChartBox, useInChartRow } from "./chart-fill";
 import {
   Area,
   AreaChart,
@@ -169,7 +170,9 @@ export function ChartCard({
   bodyClassName?: string;
 }) {
   return (
-    <Card className={cn("flex min-w-0 flex-col", className)}>
+    // @container: a chart on its own sizes itself off the card's width (chart-fill.tsx).
+    // The body is a column so a chart in a ChartRow can take the height that's left.
+    <Card className={cn("@container flex min-w-0 flex-col", className)}>
       <div className="flex items-start justify-between gap-3 px-5 pt-4 pb-2">
         <div className="min-w-0">
           <h2 className="font-display text-[15px] font-medium text-ink">{title}</h2>
@@ -177,7 +180,7 @@ export function ChartCard({
         </div>
         {action}
       </div>
-      <div className={cn("min-w-0 flex-1 px-5 pb-5", bodyClassName)}>{children}</div>
+      <div className={cn("flex min-w-0 flex-1 flex-col px-5 pb-5", bodyClassName)}>{children}</div>
     </Card>
   );
 }
@@ -388,10 +391,11 @@ export function StackedMonths({
   height?: number;
   target?: number | null;
 }) {
+  const box = useChartBox(height);
   return (
-    <div>
+    <div className={chartFrame}>
       {series.length > 1 && <Legend items={series} />}
-      <div style={{ height }}>
+      <div className={box.className} style={box.style}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} barCategoryGap="22%">
             <CartesianGrid vertical={false} stroke={GRID} />
@@ -459,8 +463,10 @@ export function RankBars({
 }) {
   const max = maxIn ?? Math.max(...rows.map((r) => r.value), target ?? 0, 1);
   const sum = rows.reduce((a, r) => a + r.value, 0);
+  // Beside a taller chart, a short list spreads its rows over the card instead of leaving a gap below.
+  const inRow = useInChartRow();
   return (
-    <ul className="space-y-1">
+    <ul className={inRow ? "flex flex-1 flex-col justify-evenly gap-1" : "space-y-1"}>
       {rows.map((r) => {
         const key = r.key ?? r.label;
         const c = isOther(r.label) ? OTHER_COLOR : (colorOf?.(key) ?? color);
@@ -527,10 +533,11 @@ export function Lines({
   const low = Math.min(...vals, reference?.value ?? 100);
   const lo = unit === "pct" ? (low < 0 ? Math.floor(low - 2) : Math.max(0, Math.floor(low - 2))) : Math.min(0, ...vals);
   const hi = unit === "pct" ? Math.min(100, Math.ceil(Math.max(...vals, reference?.value ?? 0) + 1)) : "auto";
+  const box = useChartBox(height);
   return (
-    <div>
+    <div className={chartFrame}>
       <Legend items={series.map((s) => ({ ...s, dashed: dashedKeys.includes(s.key) }))} />
-      <div style={{ height }}>
+      <div className={box.className} style={box.style}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart
             data={data}
@@ -589,10 +596,11 @@ export function Waterfall({ start, steps, endLabel, height = 280 }: { start: { l
     rows.push({ label: s.label, base: run, value: s.value, kind: "cost" });
   }
   rows.push({ label: endLabel, base: 0, value: run, kind: "total" });
+  const box = useChartBox(height);
   return (
-    <div>
+    <div className={chartFrame}>
       <Legend items={[{ label: "Totals", color: "#1d5ba4" }, { label: "Costs taken off", color: "#eb6834" }]} />
-      <div style={{ height }}>
+      <div className={box.className} style={box.style}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={rows} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} barCategoryGap="18%">
             <CartesianGrid vertical={false} stroke={GRID} />
@@ -639,10 +647,11 @@ interface Tile {
 /** Every customer of every business as a tile sized by sales, coloured by its business. Click to drill in. */
 export function CustomerTreemap({ tiles, onPick, height = 320 }: { tiles: Tile[]; onPick?: (t: Tile) => void; height?: number }) {
   const sum = tiles.reduce((a, t) => a + t.size, 0);
+  const box = useChartBox(height);
   return (
-    <div>
+    <div className={chartFrame}>
       <Legend items={[...new Set(tiles.map((t) => t.biz))].map((slug) => ({ label: bizBySlug(slug)?.name ?? slug, color: bizBySlug(slug)?.color ?? OTHER_COLOR }))} />
-      <div style={{ height }}>
+      <div className={box.className} style={box.style}>
         <ResponsiveContainer width="100%" height="100%">
           <Treemap
             data={tiles}

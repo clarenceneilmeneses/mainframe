@@ -24,6 +24,7 @@ const historyStart = () => allSpan()?.first ?? "2023-01-01";
 import { useRange, useWithPeriod } from "./board-bits";
 import { figureSource } from "./SourceBadge";
 import { ChartCard, Donut, Lines, RankBars, StackedMonths } from "./charts";
+import { ChartRow } from "./chart-fill";
 import {
   DataTable,
   DrillPath,
@@ -128,18 +129,18 @@ export function GroupCharts({ range }: { range: Range }) {
           down; the path above the chart steps back up.
         </p>
       </div>
-      <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 lg:grid-cols-[1fr_1.5fr]">
+      <ChartRow wide="right">
         <MixDonut range={range} />
         <MonthlyStack range={range} />
-      </div>
-      <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 lg:grid-cols-[1.5fr_1fr]">
+      </ChartRow>
+      <ChartRow wide="left">
         <ThisYear range={range} />
         <Ranked range={range} />
-      </div>
-      <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 lg:grid-cols-2">
+      </ChartRow>
+      <ChartRow>
         <YearlyBars />
         <YearlyLines />
-      </div>
+      </ChartRow>
     </section>
   );
 }

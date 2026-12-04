@@ -2,6 +2,7 @@ import { Bar, BarChart, CartesianGrid, ComposedChart, Line, ReferenceLine, Respo
 import type { Status, Unit } from "../lib/scoring";
 import { compactMoney, money, unitValue } from "../lib/format";
 import { cn } from "../lib/utils";
+import { useChartBox } from "./chart-fill";
 
 // Malaya's single-hue rule: one series, one blue. Status is the only other
 // colour on a chart, and it always travels with a word.
@@ -419,8 +420,9 @@ export function ThisYearVsLast({
   const fmt = axisFor(unit);
   const vals = data.flatMap((d) => [d.value, d.last]).filter((v): v is number => v != null);
   const lo = unit === "pct" ? Math.max(0, Math.floor(Math.min(...vals) - 3)) : 0;
+  const box = useChartBox(height);
   return (
-    <div style={{ height }}>
+    <div className={box.className} style={box.style}>
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barCategoryGap="28%">
           <CartesianGrid vertical={false} stroke="#e8eaee" />
