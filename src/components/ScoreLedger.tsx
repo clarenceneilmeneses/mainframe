@@ -130,7 +130,7 @@ function MeasureDetail({ c, m, range }: { c: CategoryResult; m: MeasureResult; r
           No figure for {rangeNoun(range)}{target ? ` (target ${target})` : ""} — left out of the score, not counted as zero.
         </p>
       ) : (
-        <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs">
+        <dl className="mt-1.5 grid grid-cols-[7.5rem_1fr] gap-x-3 gap-y-0.5 text-xs">
           <dt className="text-ink-muted">Result</dt>
           <dd className="text-ink tabular-nums">{unitValue(m.actual, m.def.unit, { full: true })}</dd>
           {how && (
@@ -217,13 +217,13 @@ export function ScoreLedger({
   const earned = s.categories.reduce((a, c) => a + (c.points ?? 0), 0);
 
   const detail = (c: CategoryResult): ReactNode => (
-    <div className="rounded-xl border border-mist-200 bg-mist-50/60 px-4 py-1">
+    <div className="border-l-2 border-brand-700/25 pl-4">
       <ul className="divide-y divide-mist-200">
         {c.measures.map((m) => (
           <MeasureDetail key={m.def.code} c={c} m={m} range={range} />
         ))}
       </ul>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-mist-200 py-2.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-mist-200 pt-2.5 pb-0.5 text-xs">
         <span className="text-ink-muted">
           {c.points == null
             ? "This row earns nothing and costs nothing until a figure is in."
@@ -264,7 +264,7 @@ export function ScoreLedger({
       <table className="hidden w-full text-left text-sm md:table">
         <thead className="bg-mist-50 text-[11px] tracking-[0.12em] text-ink-muted uppercase">
           <tr>
-            <th className="w-8 py-2.5 pl-4" />
+            <th className="w-11 py-2.5 pr-1 pl-5" />
             <th className="py-2.5 pr-3 font-semibold">KPI / performance area</th>
             <th className="px-3 py-2.5 text-right font-semibold">Weight</th>
             <th className="px-3 py-2.5 font-semibold">Performance target</th>
@@ -281,9 +281,9 @@ export function ScoreLedger({
                 <tr
                   onClick={() => toggle(c.def.code)}
                   aria-expanded={isOpen}
-                  className={cn("cursor-pointer align-top transition-colors hover:bg-mist-50", isOpen && "bg-mist-50/70", !c.applicable && "opacity-60")}
+                  className={cn("cursor-pointer align-top transition-colors hover:bg-mist-50", isOpen && "border-b-0 bg-mist-50/70", !c.applicable && "opacity-60")}
                 >
-                  <td className="py-3.5 pl-4">
+                  <td className="py-3.5 pr-1 pl-5">
                     <ChevronRight className={cn("size-4 text-ink-muted transition-transform", isOpen && "rotate-90")} />
                   </td>
                   <td className="py-3.5 pr-3 font-medium text-ink">{o?.area ?? c.def.name}</td>
@@ -299,7 +299,7 @@ export function ScoreLedger({
                 {isOpen && (
                   <tr className="bg-mist-50/70">
                     <td />
-                    <td colSpan={5} className="pr-5 pb-4">
+                    <td colSpan={5} className="pt-1 pr-5 pb-5">
                       {detail(c)}
                     </td>
                   </tr>
@@ -346,7 +346,7 @@ export function ScoreLedger({
                   <Earned c={c} />
                 </span>
               </button>
-              {isOpen && <div className="px-4 pb-4">{detail(c)}</div>}
+              {isOpen && <div className="pr-4 pb-4 pl-10">{detail(c)}</div>}
             </li>
           );
         })}
