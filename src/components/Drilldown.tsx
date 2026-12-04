@@ -1,17 +1,17 @@
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, ClipboardPen, RefreshCw } from "lucide-react";
 import { format, parseISO } from "date-fns";
-import { companyScore, DEV_SNAPSHOT, measureSeries, previousRange, scorecardFor, type BoardData, type Range } from "../lib/board";
-import { ORIGINAL_SCORECARDS, ORIGINAL_SOURCE } from "../lib/original-scorecards";
-import { statusOf, type MeasureResult } from "../lib/scoring";
-import { money, unitValue } from "../lib/format";
+import { companyScore, DEV_SNAPSHOT, lastSync, measureSeries, previousRange, scorecardFor, type BoardData, type Company, type Range } from "../lib/board";
+import { statusOf, type CompanyScore, type MeasureResult } from "../lib/scoring";
+import { money, prettyDateTime, unitValue } from "../lib/format";
 import { countsOf, FORMULAS } from "../lib/formulas";
 import { canEdit, useAuth } from "../lib/auth";
 import { StatusBadge } from "./ui";
 import { cn } from "../lib/utils";
 import { rangeNoun, useRange, useWithPeriod } from "./board-bits";
 import { AttainmentBar, BreakdownBars, MeasureTrend, ScoreRing, WeightVsEarned } from "./viz";
+import { ScoreLedger, scoreSentence } from "./ScoreLedger";
 
 /**
  * The drill-down: click any category anywhere and its page opens with what
@@ -88,7 +88,7 @@ function Body({ data, companyId, slug, categoryCode, range }: { data: BoardData;
   );
 }
 
-function howWorkedOut(mr: MeasureResult): string | null {
+export function howWorkedOut(mr: MeasureResult): string | null {
   const d = mr.row?.detail as Record<string, number> | null | undefined;
   if (!d) return null;
   switch (mr.def.code) {
@@ -215,7 +215,11 @@ function MeasureBlock({
   );
 }
 
-/** A business's score taken apart: each category's weight against what it earned, and what changed. */
+/**
+ * A business's score taken apart: the summary, then their own scorecard with
+ * every row open — each figure, what it was worked out from, the target, the
+ * points and where the figure came from — then what moved since before.
+ */
 function ScoreBody({
   data,
   companyId,
@@ -231,27 +235,7 @@ function ScoreBody({
 }) {
   const s = companyScore(data, companyId, range);
   const before = companyScore(data, companyId, previousRange(range));
-  const company = data.companies.find((c) => c.id === companyId);
-  // The months this business has any scorecard figure for, to say where they are when this period has none.
-  const periods = data.actuals.filter((a) => a.company_id === companyId).map((a) => a.period.slice(0, 7)).sort();
-  const first = periods[0] ?? null;
-  const last = periods[periods.length - 1] ?? null;
-  const monthName = (p: string) => format(parseISO(`${p}-01`), "MMMM yyyy");
-  const span = first && last ? `?from=${first}&to=${last}` : null;
-  const blank =
-    s.score != null
-      ? null
-      : !first
-        ? `No scorecard results have been recorded for ${company?.name ?? "this business"} yet.`
-        : range.to.slice(0, 7) < first
-          ? `${company?.name ?? "This business"}'s scorecard results start in ${monthName(first)}.`
-          : range.from.slice(0, 7) > last!
-            ? `${company?.name ?? "This business"}'s latest scorecard results are for ${monthName(last!)}.`
-            : "Nothing reported for this period.";
-  const outside = s.score == null && first != null && (range.to.slice(0, 7) < first || range.from.slice(0, 7) > last!);
-  const original = ORIGINAL_SCORECARDS[scorecardFor(data, companyId).scorecard?.code ?? ""] ?? null;
-  const earned = s.categories.reduce((a, c) => a + (c.points ?? 0), 0);
-  const reportedWeight = s.categories.filter((c) => c.points != null).reduce((a, c) => a + Number(c.def.weight), 0);
+  const company = data.companies.find((c) => c.id === companyId)!;
   const moves = s.categories
     .map((c) => {
       const b = before.categories.find((x) => x.def.code === c.def.code);
@@ -261,113 +245,120 @@ function ScoreBody({
     .sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff));
 
   return (
-    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <div className="flex items-center gap-4 rounded-2xl border border-mist-200 bg-white p-4 shadow-level-1 sm:p-5 lg:col-start-1">
-        <ScoreRing score={s.score} status={s.status} size={88} stroke={8} />
-        <div className="min-w-0 text-sm text-ink-muted">
-          <StatusBadge status={s.status} />
-          <p className="mt-2 leading-snug">
-            {s.score == null
-              ? blank
-              : `Earned ${earned.toFixed(2)} of the ${reportedWeight} weight points that have a figure, so the score is ${earned.toFixed(2)} ÷ ${reportedWeight} × 100 = ${s.score.toFixed(1)}.`}
-          </p>
-          {outside && span && (
-            <Link to={`/c/${slug}/kpi/score${span}`} className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline">
-              Show {format(parseISO(`${first}-01`), "MMM yyyy")} – {format(parseISO(`${last}-01`), "MMM yyyy")} <ArrowRight className="size-4" />
-            </Link>
-          )}
-        </div>
-      </div>
+    <div className="space-y-4">
+      <ScoreSummary data={data} company={company} s={s} range={range} slug={slug} />
 
-      <section className="rounded-2xl border border-mist-200 bg-white p-4 shadow-level-1 sm:p-5 lg:col-start-2 lg:row-span-3 lg:row-start-1">
-        <p className="mb-3 text-[11px] font-semibold tracking-[0.12em] text-ink-muted uppercase">Weight vs earned · click one to open it</p>
-        <WeightVsEarned
-          onPick={onOpen}
-          rows={s.categories.map((c) => ({
-            code: c.def.code,
-            name: c.def.name,
-            weight: Number(c.def.weight),
-            earned: c.points,
-            status: statusOf(c.attainment == null ? null : c.attainment * 100),
-            applicable: c.applicable,
-          }))}
-        />
+      <section className="overflow-hidden rounded-2xl border border-mist-200 bg-white shadow-level-1">
+        <div className="px-5 pt-4 pb-3">
+          <p className="font-display text-base font-medium text-ink">{scorecardFor(data, companyId).scorecard?.name ?? "Scorecard"}, row by row</p>
+          <p className="mt-0.5 text-xs text-ink-muted">
+            Each row shows the figure behind it, what that figure was worked out from, the target, the points it earned and where the figure came from.
+          </p>
+        </div>
+        <ScoreLedger data={data} company={company} s={s} range={range} openAll />
       </section>
 
-      {moves.length > 0 && (
-        <section className="rounded-2xl border border-mist-200 bg-white p-4 shadow-level-1 sm:p-5 lg:col-start-1">
-          <p className="mb-2 text-[11px] font-semibold tracking-[0.12em] text-ink-muted uppercase">What moved since the period before</p>
-          <ul className="divide-y divide-mist-100">
-            {moves.map(({ c, diff }) => (
-              <li key={c.def.code}>
-                <button
-                  type="button"
-                  onClick={() => onOpen(c.def.code)}
-                  className="flex w-full cursor-pointer items-center justify-between gap-3 py-2 text-left text-sm hover:text-brand-700"
-                >
-                  <span className="min-w-0 truncate text-ink-soft">{c.def.name}</span>
-                  <span className={diff > 0 ? "shrink-0 text-good tabular-nums" : "shrink-0 text-off tabular-nums"}>
-                    {diff > 0 ? "▲" : "▼"} {Math.abs(diff).toFixed(1)} pts
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+        <section className="rounded-2xl border border-mist-200 bg-white p-4 shadow-level-1 sm:p-5">
+          <p className="mb-3 text-[11px] font-semibold tracking-[0.12em] text-ink-muted uppercase">Weight vs earned · click one to open it</p>
+          <WeightVsEarned
+            onPick={onOpen}
+            rows={s.categories.map((c) => ({
+              code: c.def.code,
+              name: c.def.name,
+              weight: Number(c.def.weight),
+              earned: c.points,
+              status: statusOf(c.attainment == null ? null : c.attainment * 100),
+              applicable: c.applicable,
+            }))}
+          />
         </section>
-      )}
-
-      <Link
-        to={`/c/${slug}?from=${range.from.slice(0, 7)}&to=${range.to.slice(0, 7)}`}
-        className="flex items-center justify-center gap-1.5 py-2 text-sm font-medium text-brand-700 hover:underline lg:col-start-1"
-      >
-        Open the full scorecard <ArrowRight className="size-4" />
-      </Link>
-
-      {original && (
-        <section className="overflow-hidden rounded-2xl border border-mist-200 bg-white shadow-level-1 lg:col-span-2">
-          <div className="border-b border-mist-200 px-4 py-3 sm:px-5">
-            <p className="text-[11px] font-semibold tracking-[0.12em] text-ink-muted uppercase">Their scorecard, as sent</p>
-            <p className="mt-0.5 font-display text-base font-medium text-ink">{original.title}</p>
-            <p className="text-xs text-ink-muted">
-              Word for word from the "{original.tab}" tab of {ORIGINAL_SOURCE}, to check the board against.
-            </p>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-mist-50 text-[11px] tracking-[0.12em] text-ink-muted uppercase">
-                <tr>
-                  <th className="px-4 py-2 font-semibold sm:px-5">KPI / performance area</th>
-                  <th className="px-3 py-2 text-right font-semibold">Weight</th>
-                  <th className="px-4 py-2 font-semibold sm:px-5">Performance target</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-mist-100">
-                {original.rows.map((r) => (
-                  <tr key={r.area} className="align-top">
-                    <td className="px-4 py-2.5 font-medium text-ink sm:px-5">{r.area}</td>
-                    <td className="px-3 py-2.5 text-right tabular-nums">{r.weight}%</td>
-                    <td className="px-4 py-2.5 text-ink-soft sm:px-5">{r.target}</td>
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot className="border-t border-mist-200 bg-mist-50">
-                <tr>
-                  <td className="px-4 py-2 font-semibold sm:px-5">Total</td>
-                  <td className="px-3 py-2 text-right font-semibold tabular-nums">{original.rows.reduce((a, r) => a + r.weight, 0)}%</td>
-                  <td />
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-          {original.notes && (
-            <ul className="space-y-1 border-t border-mist-200 px-4 py-3 text-xs text-ink-soft sm:px-5">
-              {original.notes.map((n) => (
-                <li key={n}>{n}</li>
+        <section className="rounded-2xl border border-mist-200 bg-white p-4 shadow-level-1 sm:p-5">
+          <p className="mb-2 text-[11px] font-semibold tracking-[0.12em] text-ink-muted uppercase">What moved since the period before</p>
+          {moves.length ? (
+            <ul className="divide-y divide-mist-100">
+              {moves.map(({ c, diff }) => (
+                <li key={c.def.code}>
+                  <button
+                    type="button"
+                    onClick={() => onOpen(c.def.code)}
+                    className="flex w-full cursor-pointer items-center justify-between gap-3 py-2 text-left text-sm hover:text-brand-700"
+                  >
+                    <span className="min-w-0 truncate text-ink-soft">{c.def.name}</span>
+                    <span className={diff > 0 ? "shrink-0 text-good tabular-nums" : "shrink-0 text-off tabular-nums"}>
+                      {diff > 0 ? "▲" : "▼"} {Math.abs(diff).toFixed(1)} pts
+                    </span>
+                  </button>
+                </li>
               ))}
             </ul>
+          ) : (
+            <p className="text-sm text-ink-muted">Nothing to compare against the period before.</p>
           )}
         </section>
-      )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The score in one card: the ring, the sum written out, how much of the
+ * scorecard has a figure, and where the business's figures start and stop.
+ */
+export function ScoreSummary({
+  data,
+  company,
+  s,
+  range,
+  slug,
+  action,
+}: {
+  data: BoardData;
+  company: Company;
+  s: CompanyScore;
+  range: Range;
+  slug: string;
+  action?: ReactNode;
+}) {
+  const periods = data.actuals.filter((a) => a.company_id === company.id).map((a) => a.period.slice(0, 7)).sort();
+  const first = periods[0] ?? null;
+  const last = periods[periods.length - 1] ?? null;
+  const monthName = (p: string) => format(parseISO(`${p}-01`), "MMMM yyyy");
+  const outside = s.score == null && first != null && (range.to.slice(0, 7) < first || range.from.slice(0, 7) > last!);
+  const blank =
+    s.score != null
+      ? null
+      : !first
+        ? `No scorecard results have been recorded for ${company.name} yet.`
+        : range.to.slice(0, 7) < first
+          ? `${company.name}'s scorecard results start in ${monthName(first)}.`
+          : range.from.slice(0, 7) > last!
+            ? `${company.name}'s latest scorecard results are for ${monthName(last!)}.`
+            : `Nothing reported for ${rangeNoun(range)}.`;
+  const live = s.categories.filter((c) => c.applicable);
+  const withFigure = live.filter((c) => c.points != null);
+  const synced = company.data_source ? lastSync(data, company.id) : null;
+
+  return (
+    <div className="flex flex-col gap-4 rounded-2xl border border-mist-200 bg-white p-4 shadow-level-1 sm:flex-row sm:items-center sm:p-5">
+      <ScoreRing score={s.score} status={s.status} size={96} stroke={9} />
+      <div className="min-w-0 flex-1 text-sm text-ink-muted">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="eyebrow">Weighted score · {rangeNoun(range)}</p>
+          <StatusBadge status={s.status} />
+        </div>
+        <p className="mt-1.5 leading-snug text-ink-soft">{s.score == null ? blank : scoreSentence(s)}</p>
+        <p className="mt-1 text-xs">
+          {withFigure.length} of {live.length} KPI areas have a figure
+          {synced ? ` · synced ${prettyDateTime(synced)}` : ""}
+        </p>
+        {outside && first && last && (
+          <Link to={`/c/${slug}/kpi/score?from=${first}&to=${last}`} className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline">
+            Show {format(parseISO(`${first}-01`), "MMM yyyy")} – {format(parseISO(`${last}-01`), "MMM yyyy")} <ArrowRight className="size-4" />
+          </Link>
+        )}
+      </div>
+      {action}
     </div>
   );
 }
