@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { Lock } from "lucide-react";
 import { toast } from "sonner";
 import { BOARD_KEY, DEV_SNAPSHOT, scorecardFor, type BoardData } from "../lib/board";
 import type { MeasureDef } from "../lib/scoring";
@@ -49,7 +50,7 @@ const toNum = (t: string) => {
 };
 
 function Targets({ data }: { data: BoardData }) {
-  const { role } = useAuth();
+  const { role, session } = useAuth();
   const owner = DEV_SNAPSHOT || role === "owner";
   const qc = useQueryClient();
   const [params, setParams] = useSearchParams();
@@ -145,6 +146,21 @@ function Targets({ data }: { data: BoardData }) {
               : "Only the owner can change targets."
           }
         />
+        {!owner && (
+          <div className="mx-5 mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-mist-200 bg-mist-50 px-3.5 py-2.5 text-[13px] text-ink-soft">
+            <Lock className="size-4 shrink-0 text-ink-muted" />
+            <span className="min-w-0 flex-1">
+              {session
+                ? `Targets are read-only for you: you're signed in as ${session.user.email} (${role ?? "no access"}), and only an owner can change them.`
+                : "Targets are read-only because you're viewing the board without signing in. Only an owner can change them."}
+            </span>
+            {!session && (
+              <Link to="/login" className="shrink-0 font-medium text-brand-700 hover:underline">
+                Sign in to edit
+              </Link>
+            )}
+          </div>
+        )}
         {unset.length > 0 && (
           <p className="mx-5 my-4 rounded-xl bg-watch-50 px-3.5 py-2.5 text-[13px] text-ink-soft">
             <b className="font-semibold text-ink">

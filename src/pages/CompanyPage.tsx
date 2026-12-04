@@ -140,7 +140,7 @@ function ScorecardView({ data, company, range }: { data: BoardData; company: Com
         <ScoreLedger key={`${range.from}-${range.to}`} data={data} company={company} s={s} range={range} highlight={highlight} />
       </Card>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[2fr_3fr]">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[2fr_3fr]">
         <Card>
           <CardHeader title="Weight vs earned" description="Each bar is as long as the area's weight; the fill is what it earned. Click one to open it." />
           <div className="px-5 py-4">
@@ -160,7 +160,11 @@ function ScorecardView({ data, company, range }: { data: BoardData; company: Com
         <Card>
           <CardHeader title="Score by month" description="The dashed line is 95, on target. Click a month to look at just that month." />
           <div className="px-3 pt-4 pb-3">
-            <ScoreTrend data={trend} onPick={pickMonth} />
+            {trend.some((p) => p.score != null) ? (
+              <ScoreTrend data={trend} onPick={pickMonth} />
+            ) : (
+              <p className="px-2 pb-3 text-sm text-ink-muted">No month in this view has a scorecard figure yet, so there is nothing to chart.</p>
+            )}
           </div>
         </Card>
       </div>

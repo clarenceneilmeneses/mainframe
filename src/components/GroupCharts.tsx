@@ -128,15 +128,15 @@ export function GroupCharts({ range }: { range: Range }) {
           down; the path above the chart steps back up.
         </p>
       </div>
-      <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-[1fr_1.5fr]">
+      <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 lg:grid-cols-[1fr_1.5fr]">
         <MixDonut range={range} />
         <MonthlyStack range={range} />
       </div>
-      <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-[1.5fr_1fr]">
+      <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 lg:grid-cols-[1.5fr_1fr]">
         <ThisYear range={range} />
         <Ranked range={range} />
       </div>
-      <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 lg:grid-cols-2">
         <YearlyBars />
         <YearlyLines />
       </div>

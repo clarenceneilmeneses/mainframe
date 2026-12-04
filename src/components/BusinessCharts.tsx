@@ -68,7 +68,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function Row({ children, wide = "even" }: { children: ReactNode; wide?: "even" | "left" | "right" }) {
   const cols = wide === "left" ? "lg:grid-cols-[1.5fr_1fr]" : wide === "right" ? "lg:grid-cols-[1fr_1.5fr]" : "lg:grid-cols-2";
-  return <div className={`grid grid-cols-1 gap-4 sm:gap-5 ${cols}`}>{children}</div>;
+  return <div className={`grid grid-cols-1 items-start gap-4 sm:gap-5 ${cols}`}>{children}</div>;
 }
 
 export function BusinessCharts({ slug }: { slug: string }) {

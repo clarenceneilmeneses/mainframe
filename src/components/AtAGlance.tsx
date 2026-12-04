@@ -263,7 +263,7 @@ export function BusinessOverview({ b, data, range }: { b: BusinessHeadlines; dat
         <p className="w-full text-xs text-ink-muted">Tap a number for everything behind it.</p>
       </div>
       <BookNotes slug={b.slug} months={months} />
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <BusinessCard
           b={b}
           data={data}
