@@ -71,6 +71,12 @@ async function fetchBoard(): Promise<BoardData> {
   return normalise(data as BoardData);
 }
 
+/**
+ * Names the CEO changed that the database row still has the old way. The slug
+ * stays (links, logos and books use it); only the name shown changes, everywhere.
+ */
+const RENAMED: Record<string, string> = { "nam-trading": "NAM OPC" };
+
 /** Numbers come back from Postgres numerics as strings; the snapshot may predate scorecards. */
 function normalise(raw: BoardData): BoardData {
   const num = <T extends object>(rows: T[], keys: (keyof T)[]) =>
@@ -81,7 +87,7 @@ function normalise(raw: BoardData): BoardData {
     });
   const out: BoardData = {
     scorecards: raw.scorecards ?? [],
-    companies: raw.companies,
+    companies: raw.companies.map((c) => (RENAMED[c.slug] ? { ...c, name: RENAMED[c.slug] } : c)),
     categories: num(raw.categories, ["weight", "sort"]),
     measures: num(raw.measures, ["default_target", "band", "sort"]),
     companyMeasures: num(raw.companyMeasures, ["target"]).map((cm) => ({
