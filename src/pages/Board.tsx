@@ -104,9 +104,13 @@ function Body({ data, range }: { data: BoardData; range: Range }) {
             <Card className="lift flex h-full items-center gap-4 p-5 lg:flex-col lg:items-start">
               <ScoreRing score={group.score} status={statusOf(group.score)} size={84} stroke={8} />
               <div className="min-w-0">
-                <p className="eyebrow">Group score</p>
+                <p className="eyebrow">{group.provisional ? "Group score · provisional" : "Group score"}</p>
                 <Delta now={group.score} before={groupPrev.score} vs={vs} className="mt-1.5" />
-                <p className="mt-1 text-xs text-ink-muted">Each business is 25% of it</p>
+                <p className="mt-1 text-xs text-ink-muted">
+                  {group.provisional
+                    ? `${group.ready} of ${group.total} KPIs have a figure and a target, so this averages only those`
+                    : "Each business is 25% of it"}
+                </p>
               </div>
             </Card>
           </button>
@@ -195,7 +199,7 @@ function GroupModal({ open, onClose, businesses, score }: { open: boolean; onClo
       open={open}
       onClose={onClose}
       title="Group score, KPI by KPI"
-      description="Each KPI counts its % of target, up to 100. A business's score is the average of its three; the group score is the average of the four businesses, 25% each."
+      description="Each KPI counts its % of target, up to 100. A business's score is the average of its three; the group score is the average of the four businesses, 25% each. A dash means no figure or no target yet: until all 12 are in, the score averages only the ones that are, and the board calls it provisional."
       size="lg"
     >
       <div className="-mx-6 -my-5 overflow-x-auto">

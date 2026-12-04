@@ -44,5 +44,15 @@ export function businessKpis(b: BusinessHeadlines, months: string[]): BusinessKp
 export function groupKpis(months: string[]) {
   const businesses = HEADLINES.map((b) => businessKpis(b, months));
   const scored = businesses.map((x) => x.score).filter((v): v is number => v != null);
-  return { businesses, score: scored.length ? scored.reduce((a, v) => a + v, 0) / scored.length : null };
+  // Until every one of the 12 has an actual AND a target, the score is only an
+  // average of what came in, so the board calls it provisional and says how many are in.
+  const ready = businesses.flatMap((x) => x.kpis).filter((k) => k.scored != null).length;
+  const total = HEADLINES.length * GROUP_CODES.length;
+  return {
+    businesses,
+    score: scored.length ? scored.reduce((a, v) => a + v, 0) / scored.length : null,
+    ready,
+    total,
+    provisional: ready < total,
+  };
 }

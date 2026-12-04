@@ -38,7 +38,12 @@ export function ExecutiveBanner({ range, period, actions }: { range: Range; peri
   const sum = (code: string) =>
     g.businesses.reduce((a, x) => a + (x.kpis.find((k) => k.def.code === code)?.actual ?? 0), 0);
   const stats = [
-    { label: "Group score", value: g.score == null ? "—" : `${Math.round(g.score)}`, unit: "/ 100" },
+    {
+      label: g.provisional ? "Group score · provisional" : "Group score",
+      value: g.score == null ? "—" : `${Math.round(g.score)}`,
+      unit: "/ 100",
+      note: g.provisional ? `${g.ready} of ${g.total} KPIs in` : undefined,
+    },
     { label: "Gross sales", value: compactMoney(sum("sales")) },
     { label: "Net income", value: compactMoney(sum("net_income")) },
   ];
@@ -86,6 +91,7 @@ export function ExecutiveBanner({ range, period, actions }: { range: Range; peri
                   {s.value}
                   {s.unit && <span className="ml-1 text-sm text-white/50">{s.unit}</span>}
                 </dd>
+                {"note" in s && s.note && <dd className="mt-0.5 text-[11px] text-white/55">{s.note}</dd>}
               </div>
             ))}
           </dl>
