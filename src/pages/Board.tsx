@@ -334,9 +334,9 @@ function Matrix({ data, rows, range }: { data: BoardData; rows: Row[]; range: Ra
                   <ScoreBlock s={s} prev={prev} data={data} company={company} range={range} />
                 </div>
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-x-1.5 gap-y-2 py-3 pr-4 pl-3">
-                  {kpisOf(s).map(({ c, m }) => (
+                  {kpisOf(s).map(({ m }) => (
                     <div key={m.def.code} className="min-w-0">
-                      <Cell m={m} onOpen={() => drill.open(company.slug, c.def.code)} />
+                      <Cell m={m} onOpen={() => drill.kpi(company.slug, m.def.code)} />
                       <p className="mt-1 line-clamp-2 text-center text-[11px] leading-tight text-ink-muted" title={m.def.name}>
                         {m.def.name}
                       </p>
@@ -368,9 +368,9 @@ function Matrix({ data, rows, range }: { data: BoardData; rows: Row[]; range: Ra
               </span>
             </Link>
             <div className="grid grid-cols-3 gap-x-1.5 gap-y-2">
-              {kpisOf(s).map(({ c, m }) => (
+              {kpisOf(s).map(({ m }) => (
                 <div key={m.def.code} className="min-w-0">
-                  <Cell m={m} compact onOpen={() => drill.open(company.slug, c.def.code)} />
+                  <Cell m={m} compact onOpen={() => drill.kpi(company.slug, m.def.code)} />
                   <p className="mt-1 line-clamp-2 text-center text-[11px] leading-tight text-ink-muted">{m.def.name}</p>
                 </div>
               ))}
@@ -429,14 +429,14 @@ function Attention({ rows, vs, running }: { rows: Row[]; vs: string; running: bo
       <CardHeader title="Needs attention" description={`The KPIs that went the wrong way against ${vs}, the biggest fall first.`} />
       {items.length ? (
         <ul className="divide-y divide-mist-200">
-          {items.map(({ company, category, now, before }) => {
+          {items.map(({ company, now, before }) => {
             const pts = now.def.unit === "pct";
             const diff = pts ? now.actual! - before.actual! : before.actual ? ((now.actual! - before.actual) / Math.abs(before.actual)) * 100 : 0;
             return (
               <li key={`${company.id}:${now.def.code}`}>
                 <button
                   type="button"
-                  onClick={() => drill.open(company.slug, category.def.code)}
+                  onClick={() => drill.kpi(company.slug, now.def.code)}
                   className="flex w-full cursor-pointer items-center gap-3 px-5 py-3 text-left transition-colors hover:bg-mist-50"
                 >
                   <span className="min-w-0 flex-1">

@@ -83,6 +83,7 @@ function Body({ data, company, range }: { data: BoardData; company: Company; ran
   const view: View = params.get("view") === "numbers" ? "numbers" : "scorecard";
   const setView = (v: View) => {
     const next = new URLSearchParams(params);
+    next.delete("hl");
     if (v === "scorecard") next.delete("view");
     else next.set("view", v);
     setParams(next, { replace: true });
@@ -105,6 +106,8 @@ function Body({ data, company, range }: { data: BoardData; company: Company; ran
 
 function ScorecardView({ data, company, range }: { data: BoardData; company: Company; range: Range }) {
   const s = companyScore(data, company.id, range);
+  const [params] = useSearchParams();
+  const highlight = params.get("hl");
   const trend = useCompanyTrend(data, company.id, range);
   const drill = useDrill();
   const withPeriod = useWithPeriod();
@@ -134,7 +137,7 @@ function ScorecardView({ data, company, range }: { data: BoardData; company: Com
           title={`${company.name} — ${scorecardName(data, company.id)}`}
           description={`Results for ${rangeNoun(range)}. Click a row to see the figures behind it and where they came from.`}
         />
-        <ScoreLedger key={`${range.from}-${range.to}`} data={data} company={company} s={s} range={range} />
+        <ScoreLedger key={`${range.from}-${range.to}`} data={data} company={company} s={s} range={range} highlight={highlight} />
       </Card>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[2fr_3fr]">

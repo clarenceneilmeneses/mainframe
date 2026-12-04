@@ -25,6 +25,8 @@ export function useDrill() {
   const withPeriod = useWithPeriod();
   return {
     open: (slug: string, category: string) => navigate(withPeriod(`/c/${slug}/kpi/${category}`)),
+    /** A single KPI: the business's scorecard, with that KPI's row open, scrolled to and lit up. */
+    kpi: (slug: string, measure: string) => navigate(withPeriod(`/c/${slug}?hl=${encodeURIComponent(measure)}`)),
   };
 }
 

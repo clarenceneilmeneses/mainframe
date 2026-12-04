@@ -1,4 +1,4 @@
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ChevronRight, FileSpreadsheet, RefreshCw } from "lucide-react";
 import { scorecardFor, type BoardData, type Company, type Range } from "../lib/board";
@@ -100,7 +100,7 @@ function Evidence({ m }: { m: MeasureResult }) {
   );
 }
 
-function MeasureDetail({ c, m, range }: { c: CategoryResult; m: MeasureResult; range: Range }) {
+function MeasureDetail({ c, m, range, lit = false }: { c: CategoryResult; m: MeasureResult; range: Range; lit?: boolean }) {
   const status = statusOf(pct(m.attainment));
   const target = targetText(m);
   const how = howWorkedOut(m);
@@ -108,12 +108,12 @@ function MeasureDetail({ c, m, range }: { c: CategoryResult; m: MeasureResult; r
   const from = provenance(m);
   if (!m.applicable)
     return (
-      <li className="py-3 text-xs text-ink-muted">
+      <li data-measure={m.def.code} className={cn("py-3 text-xs text-ink-muted", lit && litClass)}>
         <span className="font-medium text-ink-soft">{m.def.name}</span> — doesn't apply to this business, so it is left out.
       </li>
     );
   return (
-    <li className="py-3">
+    <li data-measure={m.def.code} className={cn("scroll-mt-24 py-3 transition-[background-color,box-shadow] duration-700", lit && litClass)}>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
         <p className="min-w-0 text-[13px] font-medium text-ink">
           {m.def.name}
@@ -185,6 +185,9 @@ function Earned({ c }: { c: CategoryResult }) {
   );
 }
 
+/** How a measure someone clicked through to stands out for a few seconds. */
+const litClass = "-mx-3 rounded-xl bg-brand-50 px-3 ring-2 ring-brand-700/40";
+
 /**
  * The ledger itself. `openAll` starts every row with a figure open (the score's own page);
  * otherwise rows open one by one, like Team → Performance in Malaya.
@@ -195,15 +198,38 @@ export function ScoreLedger({
   s,
   range,
   openAll = false,
+  highlight = null,
 }: {
   data: BoardData;
   company: Company;
   s: CompanyScore;
   range: Range;
   openAll?: boolean;
+  /** A measure code clicked on the board: its row opens, the page scrolls to it and it lights up. */
+  highlight?: string | null;
 }) {
   const original = originalFor(data, company.id);
-  const [open, setOpen] = useState<Set<string>>(() => new Set(openAll ? s.categories.filter((c) => c.points != null).map((c) => c.def.code) : []));
+  const target = highlight ? s.categories.find((c) => c.measures.some((m) => m.def.code === highlight)) : undefined;
+  const [open, setOpen] = useState<Set<string>>(
+    () => new Set([...(openAll ? s.categories.filter((c) => c.points != null).map((c) => c.def.code) : []), ...(target ? [target.def.code] : [])]),
+  );
+  const [lit, setLit] = useState<string | null>(target ? highlight : null);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!target || !highlight) return;
+    setOpen((cur) => (cur.has(target.def.code) ? cur : new Set([...cur, target.def.code])));
+    setLit(highlight);
+    // The laptop table and the phone list are both in the page; scroll to the one showing.
+    const id = requestAnimationFrame(() => {
+      const el = [...(box.current?.querySelectorAll<HTMLElement>(`[data-measure="${highlight}"]`) ?? [])].find((x) => x.offsetParent !== null);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    const t = setTimeout(() => setLit(null), 4000);
+    return () => {
+      cancelAnimationFrame(id);
+      clearTimeout(t);
+    };
+  }, [highlight]); // eslint-disable-line react-hooks/exhaustive-deps
   const toggle = (code: string) =>
     setOpen((cur) => {
       const next = new Set(cur);
@@ -220,7 +246,7 @@ export function ScoreLedger({
     <div className="border-l-2 border-brand-700/25 pl-4">
       <ul className="divide-y divide-mist-200">
         {c.measures.map((m) => (
-          <MeasureDetail key={m.def.code} c={c} m={m} range={range} />
+          <MeasureDetail key={m.def.code} c={c} m={m} range={range} lit={lit === m.def.code} />
         ))}
       </ul>
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-mist-200 pt-2.5 pb-0.5 text-xs">
@@ -239,7 +265,7 @@ export function ScoreLedger({
   );
 
   return (
-    <div>
+    <div ref={box}>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-mist-200 px-5 py-2.5 text-xs text-ink-muted">
         <span className="inline-flex min-w-0 items-center gap-1.5">
           <FileSpreadsheet className="size-3.5 shrink-0 text-brand-700" />
