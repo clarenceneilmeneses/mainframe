@@ -9,6 +9,7 @@ import { cn } from "../lib/utils";
 import { StatusBadge } from "./ui";
 import { rangeNoun, useWithPeriod } from "./board-bits";
 import { howWorkedOut } from "./Drilldown";
+import { PENDING_RULES } from "../lib/pending-rules";
 
 /*
  * The scorecard as a ledger: the company's own rows, word for word from the
@@ -60,6 +61,8 @@ function provenance(m: MeasureResult) {
   const when = prettyDateTime(r.updated_at);
   const span = months > 1 ? ` · ${months} months added up` : "";
   if (r.source === "system") return `Synced from ${typeof d.origin === "string" ? d.origin : "the business's own system"} · last ${when}${span}`;
+  if (r.source === "sheet" && typeof d.origin === "string")
+    return `From the books: ${d.origin}${typeof d.cell === "string" ? `, cell ${d.cell}` : ""}${span}`;
   if (r.source === "sheet") return `From the business's sheet · ${when}${span}`;
   return `Typed in by the team · ${when}${span}${r.note ? ` · note: “${r.note}”` : ""}`;
 }
@@ -125,7 +128,9 @@ function MeasureDetail({ c, m, range, lit = false }: { c: CategoryResult; m: Mea
         </p>
         {m.actual != null && <StatusBadge status={status} label={`${Math.round(pct(m.attainment) ?? 0)}% of target`} />}
       </div>
-      {m.actual == null ? (
+      {m.actual == null && PENDING_RULES[m.def.code] ? (
+        <p className="mt-1 text-xs text-watch">{PENDING_RULES[m.def.code]}</p>
+      ) : m.actual == null ? (
         <p className="mt-1 text-xs text-ink-muted">
           No figure for {rangeNoun(range)}{target ? ` (target ${target})` : ""} — left out of the score, not counted as zero.
         </p>

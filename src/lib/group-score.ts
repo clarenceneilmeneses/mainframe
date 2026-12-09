@@ -3,10 +3,12 @@
  * of data imports so it can be tested on its own (group-score.test.ts).
  * group-kpi.ts feeds it the real figures and targets.
  *
- * A KPI scores its % of target, capped at 100. A business's score is the
- * average of the KPIs that have one; the group's is the average of the
- * businesses that have one, 25% each. Until all 12 are in, that is called
- * provisional, with a count.
+ * A KPI scores its % of target, capped at 100. Each business is 25% of the
+ * group, split equally across its three KPIs. A business's own score is the
+ * average of the KPIs it has. The group score is only given once every KPI
+ * can be scored (owner's rule, 2026-12-09); until then it is blank and the
+ * board shows the coverage ("5 of 12 KPIs scored"), never a re-weighted
+ * average of whoever reported.
  */
 
 export interface KpiScore {
@@ -68,9 +70,10 @@ export function scoreBusiness(kpis: KpiScore[]) {
 }
 
 export function scoreGroup(businesses: { score: number | null; kpis: KpiScore[] }[], total: number) {
-  const score = average(businesses.map((x) => x.score).filter((v): v is number => v != null));
   const kpis = businesses.flatMap((x) => x.kpis);
   const ready = kpis.filter((k) => k.scored != null).length;
+  // Every KPI in: each business 25%, its KPIs equal inside it (= the average of the business averages).
+  const score = ready === total && total > 0 ? average(businesses.map((x) => x.score).filter((v): v is number => v != null)) : null;
   const notReported = kpis.filter((k) => k.actual == null).length;
   const noTarget = kpis.filter((k) => k.target == null).length;
   // For a blank group score: what is holding it up, counted.
@@ -80,6 +83,13 @@ export function scoreGroup(businesses: { score: number | null; kpis: KpiScore[] 
     ready,
     total,
     provisional: ready < total,
-    reason: score == null ? (blockers ? `No KPI can be scored yet: ${blockers}.` : "No KPI can be scored yet.") : null,
+    reason:
+      score != null
+        ? null
+        : ready
+          ? `${ready} of ${total} KPIs scored. The group score is given once all ${total} are${blockers ? ` (${blockers})` : ""}.`
+          : blockers
+            ? `No KPI can be scored yet: ${blockers}.`
+            : "No KPI can be scored yet.",
   };
 }

@@ -452,12 +452,14 @@ const books = {
       months: O.months,
       sources: O.sources,
       inventory: INVENTORY["nam-trading"],
-      targets: { sales: 1_000_000, gross_income: 200_000, net_income: 36_630 },
+      // Sales: the scorecard's quarterly targets (owner 2026-12-09), a month's figure per quarter Q1–Q4.
+      targets: { sales: [3_000_000, 3_000_000, 4_200_000, 4_200_000], gross_income: 200_000, net_income: 36_630 },
       notes: [
         "Commissions are counted once: the second commission line under expenses (marked ON HOLD, ₱321,740 for 2025) is left out. To confirm it was cancelled.",
         "Customers come from the P.O. list, April on; January to March are not itemised.",
         "About ₱761k of 2025 sales went to the group's own companies; the group totals still include them.",
-        "Targets from the 2025 TARGET sheet: ₱1M sales, ₱200k gross income, ₱36,630 net income a month.",
+        "Sales target: the scorecard's quarterly targets, ₱3,000,000 a month in Q1–Q2 and ₱4,200,000 a month in Q3–Q4.",
+        "Gross income (₱200k) and net income (₱36,630) targets are from the 2025 TARGET sheet, which only filled in January; used for every month. To confirm.",
       ],
     },
     "alm-management": {

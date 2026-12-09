@@ -110,13 +110,13 @@ function Body({ data, range }: { data: BoardData; range: Range }) {
             <Card className="lift flex h-full items-center gap-4 p-5 lg:flex-col lg:items-start">
               <ScoreRing score={group.score} status={statusOf(group.score)} size={84} stroke={8} />
               <div className="min-w-0">
-                <p className="eyebrow">{group.provisional ? "Group score · provisional" : "Group score"}</p>
+                <p className="eyebrow">Group score</p>
                 <Delta now={group.score} before={groupPrev.score} vs={vs} className="mt-1.5" />
                 <p className="mt-1 text-xs text-ink-muted">
                   {group.reason
                     ? group.reason
                     : group.provisional
-                      ? `${group.ready} of ${group.total} KPIs have a figure and a target, so this averages only those`
+                      ? `${group.ready} of ${group.total} KPIs scored`
                       : `Each business is ${SHARE} of it`}
                 </p>
               </div>
@@ -210,7 +210,7 @@ function GroupModal({ open, onClose, businesses, score, reason }: { open: boolea
       open={open}
       onClose={onClose}
       title="Group score, KPI by KPI"
-      description={`Each KPI counts its % of target, up to 100. A business's score is the average of its three; the group score is the average of the ${N_BIZ} businesses, ${SHARE} each. Where a KPI has no %, the reason is written in its place: until all ${N_BIZ * 3} are in, the score averages only the ones that are, and the board calls it provisional.`}
+      description={`Each KPI counts its % of target, up to 100. A business's score is the average of its three; the group score is the average of the ${N_BIZ} businesses, ${SHARE} each. Where a KPI has no %, the reason is written in its place. The group score is only given once all ${N_BIZ * 3} KPIs can be scored; until then the board shows how many are in.`}
       size="lg"
     >
       <div className="-mx-6 -my-5 overflow-clip">

@@ -50,8 +50,8 @@ export interface BookSheet {
 export interface BookBusiness {
   file: string;
   months: Record<string, BookMonth>;
-  /** Monthly targets, by figure code. A figure without one has no target. */
-  targets: Record<string, number>;
+  /** Monthly targets, by figure code: one for every month, or four (a month's target in Q1–Q4). A figure without one has no target. */
+  targets: Record<string, number | number[]>;
   notes: string[];
   sources?: BookSource[];
   inventory?: BookSheet[];

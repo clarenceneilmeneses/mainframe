@@ -3,7 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { differenceInCalendarMonths, format, parseISO, startOfMonth, subMonths, addMonths } from "date-fns";
 import { supabase } from "./supabase";
 import { viewToken } from "./view-link";
-import { allSpan, setBooks, slugsWithBooks, bookMonth } from "./books";
+import { allSpan, setBooks, slugsWithBooks, bookMonth, bookOf } from "./books";
+import { FROM_BOOKS } from "./pending-rules";
 import { compute, countsOf, FORMULAS } from "./formulas";
 import { isWaiting } from "./hidden";
 import {
@@ -100,6 +101,40 @@ function normalise(raw: BoardData): BoardData {
     books: raw.books ?? {},
   };
   setBooks(out);
+  out.actuals.push(...fromBooks(out));
+  return out;
+}
+
+/**
+ * Scorecard results taken from the books (FROM_BOOKS), for months nobody typed
+ * a result in: e.g. NAM OPC's monthly booked sales, scored against its
+ * quarterly sales target. Each keeps the file and Excel cell it came from.
+ */
+function fromBooks(data: BoardData): Actual[] {
+  const out: Actual[] = [];
+  for (const c of data.companies) {
+    const map = FROM_BOOKS[c.slug];
+    const books = bookOf(c.slug);
+    if (!map || !books || isWaiting(c.slug)) continue;
+    for (const [measure, figure] of Object.entries(map)) {
+      for (const [period, m] of Object.entries(books.months)) {
+        const v = m[figure];
+        if (v == null || data.actuals.some((a) => a.company_id === c.id && a.measure_code === measure && a.period === period)) continue;
+        out.push({
+          company_id: c.id,
+          measure_code: measure,
+          period,
+          actual: v,
+          target: null,
+          note: null,
+          source: "sheet",
+          detail: { origin: books.file, cell: m.cells?.[figure] ?? null },
+          updated_by: null,
+          updated_at: "",
+        });
+      }
+    }
+  }
   return out;
 }
 

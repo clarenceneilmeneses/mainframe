@@ -105,7 +105,7 @@ export default function Guide() {
               ["Beating a target", "A measure tops out at 100% of its target. A strong month in sales can't cover for weak collections; each has to reach its own target."],
               ["Looking at several months", "Pick a quarter or a year at the top. Pesos add up against the targets added up. Results typed in as counts are worked out again from the counts added up. Anything else is the average of its months."],
               ["Why one miss costs more than another", "A measure's cost depends on its category's weight. Sales is worth 30 points and HR 4, so the same shortfall costs far more in Sales. Needs attention on the board is sorted by that cost."],
-              ["Who can do what", "Anyone holding the private link can look. Recording results needs a sign-in. Only the owner changes targets."],
+              ["Who can do what", "Anyone with the address can look, record results and change targets. No sign-in or link needed."],
             ].map(([q, a]) => (
               <div key={String(q)} className="grid grid-cols-1 gap-1 px-5 py-3.5 md:grid-cols-[240px_1fr] md:gap-6">
                 <dt className="text-sm font-medium text-ink">{q}</dt>

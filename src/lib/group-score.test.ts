@@ -38,7 +38,7 @@ test("a zero target is break-even: met at zero or more, missed below", () => {
   assert.equal(scoreKpi(-1, 0).reason, null);
 });
 
-test("partial coverage: provisional score from what is in, gaps kept", () => {
+test("partial coverage: no group score until every KPI is in, coverage said instead", () => {
   const full = { kpis: [scoreKpi(90, 100), scoreKpi(100, 100), scoreKpi(120, 100)] };
   const part = { kpis: [scoreKpi(50, 100), scoreKpi(null, 100), scoreKpi(10, null)] };
   const none = { kpis: [scoreKpi(null, 100), scoreKpi(null, 100), scoreKpi(null, 100)] };
@@ -50,8 +50,10 @@ test("partial coverage: provisional score from what is in, gaps kept", () => {
   const g = scoreGroup(bs, 9);
   assert.equal(g.ready, 4);
   assert.equal(g.provisional, true);
-  assert.ok(Math.abs(g.score! - (96.6667 + 50) / 2) < 1e-3);
-  assert.equal(g.reason, null);
+  assert.equal(g.score, null, "not re-weighted over the businesses that reported");
+  assert.match(g.reason!, /^4 of 9 KPIs scored/);
+  const all = scoreGroup([bs[0], bs[0], bs[0]], 9);
+  assert.ok(Math.abs(all.score! - 96.6667) < 1e-3, "all in: the official score");
 });
 
 test("blank group score names its blockers", () => {

@@ -47,10 +47,10 @@ export function ExecutiveBanner({ range, period, actions }: { range: Range; peri
   const money = (v: number | null) => (loaded && v != null ? compactMoney(v) : "—");
   const stats = [
     {
-      label: loaded && g.provisional ? "Group score · provisional" : "Group score",
+      label: "Group score",
       value: loaded && g.score != null ? `${Math.round(g.score)}` : "—",
       unit: "/ 100",
-      note: loaded ? (g.reason ?? (g.provisional ? `${g.ready} of ${g.total} KPIs in` : undefined)) : undefined,
+      note: loaded && g.provisional ? `${g.ready} of ${g.total} KPIs scored` : undefined,
     },
     { label: "Gross sales", value: money(sum("sales")) },
     { label: "Net income", value: money(sum("net_income")) },

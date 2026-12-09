@@ -96,7 +96,8 @@ export function headlineMonth(slug: string, def: HeadlineDef, period: string): n
 export function headlineTargetMonth(def: HeadlineDef, period: string, slug: string): number | null {
   const books = bookOf(slug);
   if (!books || !bookMonth(slug, period) || period > nowMonth()) return null;
-  const t = books.targets[def.code];
+  const raw = books.targets[def.code];
+  const t = Array.isArray(raw) ? raw[Math.floor((Number(period.slice(5, 7)) - 1) / 3)] : raw;
   return t == null ? null : Math.round(t * monthDone(period));
 }
 
