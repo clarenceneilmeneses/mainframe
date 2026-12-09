@@ -5,7 +5,7 @@ import { supabase } from "./supabase";
 import { viewToken } from "./view-link";
 import { allSpan, setBooks, slugsWithBooks, bookMonth } from "./books";
 import { compute, countsOf, FORMULAS } from "./formulas";
-import { isShown } from "./hidden";
+import { isWaiting } from "./hidden";
 import {
   pickScorecard,
   scoreCompany,
@@ -86,17 +86,17 @@ function normalise(raw: BoardData): BoardData {
       for (const k of keys) if (o[k] != null) (o as Record<keyof T, unknown>)[k] = Number(o[k]);
       return o;
     });
-  const hidden = new Set(raw.companies.filter((c) => !isShown(c.slug)).map((c) => c.id));
+  const waiting = new Set(raw.companies.filter((c) => isWaiting(c.slug)).map((c) => c.id));
   const out: BoardData = {
     scorecards: raw.scorecards ?? [],
-    companies: raw.companies.filter((c) => !hidden.has(c.id)).map((c) => (RENAMED[c.slug] ? { ...c, name: RENAMED[c.slug] } : c)),
+    companies: raw.companies.map((c) => (RENAMED[c.slug] ? { ...c, name: RENAMED[c.slug] } : c)),
     categories: num(raw.categories, ["weight", "sort"]),
     measures: num(raw.measures, ["default_target", "band", "sort"]),
-    companyMeasures: num(raw.companyMeasures.filter((cm) => !hidden.has(cm.company_id)), ["target"]).map((cm) => ({
+    companyMeasures: num(raw.companyMeasures, ["target"]).map((cm) => ({
       ...cm,
       quarter_targets: cm.quarter_targets ? cm.quarter_targets.map((t) => (t == null ? (null as unknown as number) : Number(t))) : null,
     })),
-    actuals: num(raw.actuals.filter((a) => !hidden.has(a.company_id)), ["actual", "target"]),
+    actuals: num(raw.actuals.filter((a) => !waiting.has(a.company_id)), ["actual", "target"]),
     books: raw.books ?? {},
   };
   setBooks(out);

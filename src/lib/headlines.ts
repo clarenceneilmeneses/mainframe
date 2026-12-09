@@ -1,7 +1,6 @@
 import { format, getDaysInMonth, startOfMonth } from "date-fns";
 import type { Unit } from "./scoring";
 import { bookFigure, bookMonth, bookOf } from "./books";
-import { isShown } from "./hidden";
 
 /*
  * The numbers each business leads with ("top numbers"), per the CEO's
@@ -29,7 +28,7 @@ export interface BusinessHeadlines {
   figures: HeadlineDef[];
 }
 
-/** The three numbers every business is scored on for the group score (one per business × 3). */
+/** The three numbers every business is scored on for the group score (4 businesses × 3 = 12). */
 export const GROUP_CODES = ["sales", "gross_income", "net_income"] as const;
 
 const sales: HeadlineDef = { code: "sales", label: "Gross sales", unit: "php", agg: "sum", help: "Everything invoiced or billed, before any cost." };
@@ -43,7 +42,7 @@ const netIncome: HeadlineDef = {
 };
 const grossMargin: HeadlineDef = { code: "gross_margin", label: "Gross margin", unit: "pct", agg: "avg", help: "Gross income as a share of gross sales." };
 
-const ALL_HEADLINES: BusinessHeadlines[] = [
+export const HEADLINES: BusinessHeadlines[] = [
   {
     slug: "nam-builders",
     name: "NAM Builders",
@@ -71,9 +70,6 @@ const ALL_HEADLINES: BusinessHeadlines[] = [
     ],
   },
 ];
-
-/** The businesses on the board (see hidden.ts for the ones kept off it). */
-export const HEADLINES = ALL_HEADLINES.filter((b) => isShown(b.slug));
 
 export function findHeadline(slug: string | null | undefined, code: string | null | undefined) {
   const b = HEADLINES.find((x) => x.slug === slug);

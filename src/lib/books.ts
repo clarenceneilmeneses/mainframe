@@ -28,6 +28,23 @@ export interface BookMonth {
   working_days?: number | null;
   customers: Record<string, BookCustomer>;
   headcount_by_client?: Record<string, number>;
+  /** The Excel cell(s) each figure was read from, e.g. "'IS 2025'!F338". */
+  cells?: Record<string, string>;
+}
+
+/** How one figure is read from the workbook. */
+export interface BookSource {
+  code: string;
+  sheet: string;
+  how: string;
+}
+
+/** One sheet of the workbook and the dates it covers. */
+export interface BookSheet {
+  sheet: string;
+  covers: string;
+  used?: boolean;
+  note?: string;
 }
 
 export interface BookBusiness {
@@ -36,6 +53,8 @@ export interface BookBusiness {
   /** Monthly targets, by figure code. A figure without one has no target. */
   targets: Record<string, number>;
   notes: string[];
+  sources?: BookSource[];
+  inventory?: BookSheet[];
 }
 
 export const NOT_ITEMISED = "Not itemised";

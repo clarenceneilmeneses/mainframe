@@ -27,6 +27,7 @@ import { BusinessOverview } from "../components/AtAGlance";
 import { HEADLINES } from "../lib/headlines";
 import { BusinessCharts, hasFiguresAround, NoFigures } from "../components/BusinessCharts";
 import { CompanyLogo } from "../components/CompanyLogo";
+import { SourcesView } from "../components/SourcesView";
 
 export default function CompanyPage() {
   const { slug } = useParams();
@@ -71,16 +72,18 @@ export default function CompanyPage() {
   );
 }
 
-type View = "scorecard" | "numbers";
+type View = "scorecard" | "numbers" | "sources";
 
 /**
  * A business's page, in two tabs like Malaya's admin: Scorecard first — the
  * score, then their own scorecard with each row opening onto the figures
- * behind it — and Numbers, the top four and the charts.
+ * behind it — Numbers, the top four and the charts — and Sources, the file
+ * and Excel cell behind every figure.
  */
 function Body({ data, company, range }: { data: BoardData; company: Company; range: Range }) {
   const [params, setParams] = useSearchParams();
-  const view: View = params.get("view") === "numbers" ? "numbers" : "scorecard";
+  const v = params.get("view");
+  const view: View = v === "numbers" || v === "sources" ? v : "scorecard";
   const setView = (v: View) => {
     const next = new URLSearchParams(params);
     next.delete("hl");
@@ -97,10 +100,17 @@ function Body({ data, company, range }: { data: BoardData; company: Company; ran
           items={[
             { value: "scorecard", label: "Scorecard" },
             { value: "numbers", label: "Numbers" },
+            { value: "sources", label: "Sources" },
           ]}
         />
       </PinnedBar>
-      {view === "scorecard" ? <ScorecardView data={data} company={company} range={range} /> : <NumbersView data={data} company={company} range={range} />}
+      {view === "scorecard" ? (
+        <ScorecardView data={data} company={company} range={range} />
+      ) : view === "numbers" ? (
+        <NumbersView data={data} company={company} range={range} />
+      ) : (
+        <SourcesView slug={company.slug} name={company.name} range={range} />
+      )}
     </>
   );
 }

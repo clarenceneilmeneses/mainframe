@@ -44,8 +44,25 @@ const rowsOf = (file, sheet) => {
   const wb = XLSX.readFile(file);
   const ws = wb.Sheets[sheet];
   if (!ws) throw new Error(`${path.basename(file)} has no sheet "${sheet}"`);
-  return XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null });
+  const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: true });
+  // sheet_to_json starts at the sheet's used range, not A1: keep the offset so a
+  // figure can name the exact Excel cell it came from.
+  const range = XLSX.utils.decode_range(ws["!ref"]);
+  rows.sheet = sheet;
+  rows.r0 = range.s.r;
+  rows.c0 = range.s.c;
+  return rows;
 };
+/** The Excel address ("E45") of rows[i][j]. */
+const addr = (rows, i, j) => XLSX.utils.encode_cell({ r: i + rows.r0, c: j + rows.c0 });
+/** "'IS 2025'!E45" */
+const cellRef = (rows, i, j) => `'${rows.sheet}'!${addr(rows, i, j)}`;
+/** Several cells in one column: "'IS 2025'!Z15, Z16, Z19". */
+const cellList = (rows, is, j) => (is.length ? `'${rows.sheet}'!${is.map((i) => addr(rows, i, j)).join(", ")}` : null);
+/** A row's label as typed in the sheet, for the sources list. */
+const rowLabel = (rows, i) => (i < 0 ? "" : txt((rows[i] ?? []).slice(0, 4).find((c) => txt(c)) ?? ""));
+const row1 = (rows, i) => i + rows.r0 + 1;
+const colLetter = (rows, j) => XLSX.utils.encode_col(j + rows.c0);
 const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const txt = (v) => (v == null ? "" : String(v).replace(/\s+/g, " ").trim());
 const peso = (v) => (v == null ? null : Math.round(v));
@@ -137,6 +154,7 @@ function builders(file) {
   const ai = rows[sr].findIndex((c) => txt(c) === "ACTUAL INCOME");
 
   const months = {};
+  const used = {}; // month → the project rows summed into it
   let m = -1;
   for (let i = sr + 1; i < rows.length; i++) {
     const r = rows[i];
@@ -152,6 +170,7 @@ function builders(file) {
     if (!contract && !income) continue;
     const p = month(2025, m);
     const mo = (months[p] ??= { sales: 0, po_income: 0, gross_income: 0, customers: {} });
+    (used[p] ??= []).push(i);
     mo.sales += contract;
     mo.po_income += expected;
     mo.gross_income += income;
@@ -160,8 +179,10 @@ function builders(file) {
     add(mo.customers, c, "income", income);
   }
 
-  const gaRow = rows[findRow(rows, /^total general & administrative expenses/i)];
-  const niRow = rows[findRow(rows, /^net income after tax/i)];
+  const gaAt = findRow(rows, /^total general & administrative expenses/i);
+  const niAt = findRow(rows, /^net income after tax/i);
+  const gaRow = rows[gaAt];
+  const niRow = rows[niAt];
   const ga = twelve(gaRow, jan);
   const sheetNet = twelve(niRow, jan);
   const out = {};
@@ -175,9 +196,22 @@ function builders(file) {
       po_income: peso(mo.po_income),
       customers: tidyCustomers(mo.customers),
       _sheet_net: peso(sheetNet[i]),
+      cells: {
+        sales: cellList(rows, used[p] ?? [], pc),
+        po_income: cellList(rows, used[p] ?? [], ti),
+        gross_income: cellList(rows, used[p] ?? [], ai),
+        net_income: `gross income less ${cellRef(rows, gaAt, jan + i)} (office and admin costs)`,
+      },
     };
   }
-  return out;
+  const project = (j) => `column ${colLetter(rows, j)} ("${txt(rows[sr][j])}"), the project rows under each month's heading, from row ${row1(rows, sr) + 1}`;
+  const sources = [
+    { code: "sales", sheet: "IS 2025", how: `Sum of ${project(pc)}.` },
+    { code: "po_income", sheet: "IS 2025", how: `Sum of ${project(ti)}.` },
+    { code: "gross_income", sheet: "IS 2025", how: `Sum of ${project(ai)}.` },
+    { code: "net_income", sheet: "IS 2025", how: `Gross income less row ${row1(rows, gaAt)} ("${rowLabel(rows, gaAt)}"), January in column ${colLetter(rows, jan)}. The sheet's own net income is row ${row1(rows, niAt)}.` },
+  ];
+  return { months: out, sources };
 }
 
 // ---------------------------------------------------------------------------
@@ -185,14 +219,23 @@ function builders(file) {
 // ---------------------------------------------------------------------------
 function opc(file) {
   const out = {};
+  const sources = [];
 
   // 2024: June to December, totals only.
   {
     const rows = rowsOf(file, "IS 2024.");
     const jan = rows[findRow(rows, /^january$/i, 0, 8)].findIndex((c) => /^january$/i.test(txt(c)));
-    const sales = twelve(rows[findRow(rows, /^total sales$/i)], jan);
-    const gi = twelve(rows[findRow(rows, /^total revenues:?$/i)], jan);
-    const ni = twelve(rows[findRow(rows, /^net income after tax$/i)], jan);
+    const sAt = findRow(rows, /^total sales$/i);
+    const gAt = findRow(rows, /^total revenues:?$/i);
+    const nAt = findRow(rows, /^net income after tax$/i);
+    const sales = twelve(rows[sAt], jan);
+    const gi = twelve(rows[gAt], jan);
+    const ni = twelve(rows[nAt], jan);
+    sources.push(
+      { code: "sales", sheet: rows.sheet, how: `Row ${row1(rows, sAt)} ("${rowLabel(rows, sAt)}"), January in column ${colLetter(rows, jan)}. 2024 starts in June.` },
+      { code: "gross_income", sheet: rows.sheet, how: `Row ${row1(rows, gAt)} ("${rowLabel(rows, gAt)}").` },
+      { code: "net_income", sheet: rows.sheet, how: `Row ${row1(rows, nAt)} ("${rowLabel(rows, nAt)}").` },
+    );
     for (let i = 0; i < 12; i++) {
       if (!sales[i]) continue;
       out[month(2024, i)] = {
@@ -201,6 +244,7 @@ function opc(file) {
         net_income: peso(ni[i]),
         gross_margin: sales[i] ? Math.round(((gi[i] ?? 0) / sales[i]) * 1000) / 10 : null,
         customers: { "Not itemised": { revenue: peso(sales[i]), income: peso(gi[i]) } },
+        cells: { sales: cellRef(rows, sAt, jan + i), gross_income: cellRef(rows, gAt, jan + i), net_income: cellRef(rows, nAt, jan + i), gross_margin: "gross income ÷ gross sales" },
       };
     }
   }
@@ -218,10 +262,20 @@ function opc(file) {
       rows.forEach((r, i) => r && r.slice(0, 4).some((c) => /^total sales$/i.test(txt(c))) && (k = i));
       return k;
     })();
+    const gAt = findRow(rows, /^gross financial income$/i, lastSales);
+    const nAt = findRow(rows, /^net income after tax$/i, lastSales);
+    const hAt = findRow(rows, /^commission expenses$/i, lastSales);
     const sales = twelve(rows[lastSales], jan);
-    const gi = twelve(rows[findRow(rows, /^gross financial income$/i, lastSales)], jan);
-    const ni = twelve(rows[findRow(rows, /^net income after tax$/i, lastSales)], jan);
-    const onHold = twelve(rows[findRow(rows, /^commission expenses$/i, lastSales)], jan);
+    const gi = twelve(rows[gAt], jan);
+    const ni = twelve(rows[nAt], jan);
+    const onHold = twelve(rows[hAt], jan);
+    sources.push(
+      { code: "sales", sheet: rows.sheet, how: `Row ${row1(rows, lastSales)} ("${rowLabel(rows, lastSales)}", the last one on the sheet), January in column ${colLetter(rows, jan)}.` },
+      { code: "gross_income", sheet: rows.sheet, how: `Row ${row1(rows, gAt)} ("${rowLabel(rows, gAt)}").` },
+      { code: "net_income", sheet: rows.sheet, how: `Row ${row1(rows, nAt)} ("${rowLabel(rows, nAt)}") plus row ${row1(rows, hAt)} ("${rowLabel(rows, hAt)}", the ON HOLD commission), added back because it is already in cost of sales.` },
+      { code: "gross_margin", sheet: rows.sheet, how: "Gross income ÷ gross sales." },
+      { code: "customers", sheet: rows.sheet, how: `The P.O. list from row ${row1(rows, hr) + 1}: P.O. amount in the month's column, income = column ${colLetter(rows, amt)} less column ${colLetter(rows, pur)} ("TOTAL PURCHASE"), scaled to the month's gross income.` },
+    );
 
     const byMonth = {};
     for (let i = hr + 1; i < lastSales; i++) {
@@ -256,10 +310,16 @@ function opc(file) {
         customers,
         _sheet_net: peso(ni[i]),
         _on_hold_commission: peso(onHold[i]),
+        cells: {
+          sales: cellRef(rows, lastSales, jan + i),
+          gross_income: cellRef(rows, gAt, jan + i),
+          net_income: `${cellRef(rows, nAt, jan + i)} + ${addr(rows, hAt, jan + i)}`,
+          gross_margin: "gross income ÷ gross sales",
+        },
       };
     }
   }
-  return out;
+  return { months: out, sources };
 }
 
 // ---------------------------------------------------------------------------
@@ -267,6 +327,7 @@ function opc(file) {
 // ---------------------------------------------------------------------------
 function alm(file) {
   const out = {};
+  const sources = [];
   for (const [sheet, year] of [
     ["IS-2023", 2023],
     ["IS-2024", 2024],
@@ -276,9 +337,19 @@ function alm(file) {
     const hr = findRow(rows, /^jan$/i, 0, 8);
     const jan = rows[hr].findIndex((c) => /^jan$/i.test(txt(c))); // the month's amount column; HC and WD sit just before it
     const svc = rows.findIndex((r) => r && /^sub total:?$/i.test(txt(r[1])));
-    const rev = twelve(rows[findRow(rows, /^total revenues:?$/i)], jan, 3);
-    const gp = twelve(rows[findRow(rows, /^gross profit$/i)], jan, 3);
-    const ni = twelve(rows[findRow(rows, /^net income \(loss\) after tax$/i)], jan, 3);
+    const rAt = findRow(rows, /^total revenues:?$/i);
+    const gAt = findRow(rows, /^gross profit$/i);
+    const nAt = findRow(rows, /^net income \(loss\) after tax$/i);
+    const rev = twelve(rows[rAt], jan, 3);
+    const gp = twelve(rows[gAt], jan, 3);
+    const ni = twelve(rows[nAt], jan, 3);
+    sources.push(
+      { code: "sales", sheet, how: `Row ${row1(rows, rAt)} ("${rowLabel(rows, rAt)}"), January in column ${colLetter(rows, jan)}, every third column after.` },
+      { code: "gross_income", sheet, how: `Row ${row1(rows, gAt)} ("${rowLabel(rows, gAt)}").` },
+      { code: "net_income", sheet, how: `Row ${row1(rows, nAt)} ("${rowLabel(rows, nAt)}").` },
+      { code: "headcount", sheet, how: `Row ${row1(rows, svc)} ("${rowLabel(rows, svc)}" of the service income), the HC column before each month (January in ${colLetter(rows, jan - 2)}).` },
+      { code: "working_days", sheet, how: `Same row, the WD column (January in ${colLetter(rows, jan - 1)}).` },
+    );
     const hc = twelve(rows[svc], jan - 2, 3);
     const wd = twelve(rows[svc], jan - 1, 3);
     const fee = twelve(rows[svc], jan, 3);
@@ -309,17 +380,66 @@ function alm(file) {
         working_days: wd[m] == null ? null : Math.round(wd[m] * 10) / 10,
         customers: tidyCustomers(customers),
         headcount_by_client: Object.fromEntries(Object.entries(heads).map(([c, h]) => [c, Math.round(h * 10) / 10])),
+        cells: {
+          sales: cellRef(rows, rAt, jan + m * 3),
+          gross_income: cellRef(rows, gAt, jan + m * 3),
+          net_income: cellRef(rows, nAt, jan + m * 3),
+          headcount: cellRef(rows, svc, jan - 2 + m * 3),
+          working_days: cellRef(rows, svc, jan - 1 + m * 3),
+        },
       };
     }
   }
-  return out;
+  return { months: out, sources };
 }
+
+const B = builders(args.builders);
+const O = opc(args.opc);
+const A = alm(args.alm);
+
+/*
+ * What each workbook holds, sheet by sheet, with the dates in it (checked by
+ * hand 2026-12-09), so the board can answer "where did this come from?".
+ * used: true marks the sheets the figures are read from.
+ */
+const INVENTORY = {
+  "nam-builders": [
+    { sheet: "IS 2025", covers: "January to December 2025", used: true, note: "Every month filled in. Title reads \"For the year ended December 2025\"." },
+    { sheet: "January'2025 … Dec'25 (12 sheets)", covers: "Payments 3 Jan 2025 to mid-Dec 2025", note: "The cash book. A loan interest line dated January 29, 2024 is copied onto every month; a few dates are typos (2026, 2027, 2034 in May and June)." },
+    { sheet: "REPRESENTATION", covers: "May to December 2025", note: "Year-end party budget." },
+    { sheet: "Investment List Final - Jan'25", covers: "January 2024 to November 2025" },
+    { sheet: "—", covers: "No 2026", note: "Nothing in this file is from 2026." },
+  ],
+  "nam-trading": [
+    { sheet: "IS 2024.", covers: "June to December 2024", used: true, note: "The business starts in June 2024; January to May are blank." },
+    { sheet: "IS 2025", covers: "January to December 2025", used: true, note: "\"Period covered: as of December 2025\". December is thinner than the other months." },
+    { sheet: "2025 TARGET", covers: "January 2025 only", note: "Where the monthly targets come from." },
+    { sheet: "INVESTORS", covers: "2019 to 2023", note: "Interest as of 2024." },
+    { sheet: "SALARY", covers: "2025" },
+    { sheet: "—", covers: "No 2026", note: "Nothing in this file is from 2026." },
+  ],
+  "alm-management": [
+    { sheet: "IS-2023", covers: "January to December 2023", used: true },
+    { sheet: "IS-2024", covers: "January to December 2024", used: true, note: "There is also an \"IS-2024 with other income\" version." },
+    { sheet: "IS-2025", covers: "January to December 2025", used: true, note: "Its title still says \"FOR THE YEAR ENDED DECEMBER 31, 2024\" (copied from the year before); the figures are 2025." },
+    { sheet: "IS-2025 with income", covers: "January to October 2025", note: "November and December almost empty. Not used: counts separation pay and tax balances as income." },
+    { sheet: "IS 2026", covers: "Empty", note: "A template: only two January bonus lines (₱30,000 and ₱20,000). Its title also says 2024." },
+    { sheet: "AOEP 2026", covers: "January 2026 only", note: "Dated 30 January 2026, only January started." },
+    { sheet: "SUMMARY OF 3 BUSINESS", covers: "2024", note: "Net profit 2024 of the three businesses." },
+    { sheet: "HMO-OI", covers: "2025", note: "ASCOM PF 2025, by month." },
+    { sheet: "GOV DUES PENALTY", covers: "November 2023 to May 2024" },
+    { sheet: "OTHER INCOME", covers: "2023, as of November" },
+    { sheet: "Daily Monitoring", covers: "January to February 2023", note: "Headcount monitoring 2023." },
+  ],
+};
 
 const books = {
   businesses: {
     "nam-builders": {
       file: path.basename(args.builders),
-      months: builders(args.builders),
+      months: B.months,
+      sources: B.sources,
+      inventory: INVENTORY["nam-builders"],
       targets: { sales: 250_000, gross_income: 37_500 },
       notes: [
         "Gross sales is P.O. received (contract value) and gross income is actual income, from the sheet's own monthly summary: the Contract net fee line holds contract value Jan–Jun but only income from July.",
@@ -329,7 +449,9 @@ const books = {
     },
     "nam-trading": {
       file: path.basename(args.opc),
-      months: opc(args.opc),
+      months: O.months,
+      sources: O.sources,
+      inventory: INVENTORY["nam-trading"],
       targets: { sales: 1_000_000, gross_income: 200_000, net_income: 36_630 },
       notes: [
         "Commissions are counted once: the second commission line under expenses (marked ON HOLD, ₱321,740 for 2025) is left out. To confirm it was cancelled.",
@@ -340,7 +462,9 @@ const books = {
     },
     "alm-management": {
       file: path.basename(args.alm),
-      months: alm(args.alm),
+      months: A.months,
+      sources: A.sources,
+      inventory: INVENTORY["alm-management"],
       targets: {},
       notes: [
         "Taken from the IS-2025 sheet (all 12 months, net loss ₱738,524). The IS-2025 with income sheet shows a profit of ₱767,823 for January to October because it counts separation pay, health cards and tax balances collected as income. To confirm which is official.",
