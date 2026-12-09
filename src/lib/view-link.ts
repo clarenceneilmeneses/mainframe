@@ -22,6 +22,12 @@ function capture() {
 }
 capture();
 
+/**
+ * The board is open: with no link of its own, a visitor uses the built-in one
+ * (VITE_BOARD_TOKEN in .env.production), so nobody needs a ?k= link.
+ */
+const BUILT_IN = (import.meta.env.VITE_BOARD_TOKEN as string | undefined) || null;
+
 export function viewToken(): string | null {
   if (memory) return memory;
   try {
@@ -29,7 +35,7 @@ export function viewToken(): string | null {
   } catch {
     /* ignore */
   }
-  return memory;
+  return memory ?? BUILT_IN;
 }
 
 export function forgetViewToken() {
