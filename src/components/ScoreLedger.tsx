@@ -4,7 +4,7 @@ import { ArrowRight, ChevronRight, FileSpreadsheet, RefreshCw } from "lucide-rea
 import { scorecardFor, type BoardData, type Company, type Range } from "../lib/board";
 import { ORIGINAL_SCORECARDS, ORIGINAL_SOURCE, type OriginalScorecard } from "../lib/original-scorecards";
 import { statusOf, type CategoryResult, type CompanyScore, type MeasureResult } from "../lib/scoring";
-import { money, prettyDateTime, unitValue } from "../lib/format";
+import { pctText, money, prettyDateTime, unitValue } from "../lib/format";
 import { cn } from "../lib/utils";
 import { StatusBadge } from "./ui";
 import { rangeNoun, useWithPeriod } from "./board-bits";
@@ -126,7 +126,7 @@ function MeasureDetail({ c, m, range, lit = false }: { c: CategoryResult; m: Mea
             </span>
           )}
         </p>
-        {m.actual != null && <StatusBadge status={status} label={`${Math.round(pct(m.attainment) ?? 0)}% of target`} />}
+        {m.actual != null && <StatusBadge status={status} label={`${pctText(pct(m.attainment) ?? 0)} of target`} />}
       </div>
       {m.actual == null && PENDING_RULES[m.def.code] ? (
         <p className="mt-1 text-xs text-watch">{PENDING_RULES[m.def.code]}</p>
@@ -172,7 +172,7 @@ function ResultCell({ c }: { c: CategoryResult }) {
   return (
     <span className={cn("inline-flex items-center gap-1.5 text-[13px] font-medium tabular-nums", tone[status])}>
       <span className={cn("size-2 rounded-full", dot[status])} aria-hidden />
-      {Math.round(c.attainment * 100)}% of target
+      {pctText(c.attainment * 100)} of target
     </span>
   );
 }

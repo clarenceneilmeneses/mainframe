@@ -16,8 +16,8 @@ export type Direction = "higher" | "lower" | "band";
 export type Status = "on" | "watch" | "off" | "none";
 
 /** A score at or above `on` is on target; at or above `watch` needs watching; below is off target. */
-/** On target = the target reached (99.5 rounds to 100%); Watch = within 15% of it. */
-export const STATUS_CUTS = { on: 99.5, watch: 85 } as const;
+/** On target = the target reached in full (unrounded); Watch = within 15% of it. */
+export const STATUS_CUTS = { on: 100, watch: 85 } as const;
 
 /** One business's scorecard. Each business is judged on its own (supabase/03_scorecards.sql). */
 export interface ScorecardDef {
@@ -132,7 +132,7 @@ export function attainment(
 
 export function statusOf(score: number | null): Status {
   if (score == null) return "none";
-  if (score >= STATUS_CUTS.on) return "on";
+  if (score >= STATUS_CUTS.on - 1e-9) return "on"; // float dust from weighted sums, not rounding
   if (score >= STATUS_CUTS.watch) return "watch";
   return "off";
 }

@@ -441,10 +441,11 @@ const books = {
       sources: B.sources,
       inventory: INVENTORY["nam-builders"],
       targets: { sales: 250_000, gross_income: 37_500 },
+      unconfirmed_targets: ["sales", "gross_income"],
       notes: [
         "Gross sales is P.O. received (contract value) and gross income is actual income, from the sheet's own monthly summary: the Contract net fee line holds contract value Jan–Jun but only income from July.",
         "Net income is that income less the office and admin costs: −₱607k for 2025 against the sheet's own −₱298k. Most of the gap is December's Uni-President job, which is in the sheet's revenue line (₱312k) but has no actual income filled in yet.",
-        "Target read as ₱3M a year (₱2M Industrial + ₱1M Housing) at 15%, so ₱250k sales and ₱37.5k income a month. To confirm: per year or per month?",
+        "Proposed target, not yet scored: ₱3M a year (₱2M Industrial + ₱1M Housing) at 15%, so ₱250k sales and ₱37.5k income a month. Scored once the owner confirms per year or per month.",
       ],
     },
     "nam-trading": {
@@ -452,14 +453,16 @@ const books = {
       months: O.months,
       sources: O.sources,
       inventory: INVENTORY["nam-trading"],
-      // Sales: the scorecard's quarterly targets (owner 2026-12-09), a month's figure per quarter Q1–Q4.
-      targets: { sales: [3_000_000, 3_000_000, 4_200_000, 4_200_000], gross_income: 200_000, net_income: 36_630 },
+      // Sales is judged against the scorecard's own target (Targets page, ₱3M/₱4.2M a quarter):
+      // see TARGET_FROM_SCORECARD in src/lib/books.ts. These two wait for the owner's approval.
+      targets: { gross_income: 200_000, net_income: 36_630 },
+      unconfirmed_targets: ["gross_income", "net_income"],
       notes: [
         "Commissions are counted once: the second commission line under expenses (marked ON HOLD, ₱321,740 for 2025) is left out. To confirm it was cancelled.",
         "Customers come from the P.O. list, April on; January to March are not itemised.",
         "About ₱761k of 2025 sales went to the group's own companies; the group totals still include them.",
-        "Sales target: the scorecard's quarterly targets, ₱3,000,000 a month in Q1–Q2 and ₱4,200,000 a month in Q3–Q4.",
-        "Gross income (₱200k) and net income (₱36,630) targets are from the 2025 TARGET sheet, which only filled in January; used for every month. To confirm.",
+        "Sales target: the scorecard's own (Targets page), ₱3,000,000 a month in Q1–Q2 and ₱4,200,000 a month in Q3–Q4. The board and the scorecard read the same one.",
+        "Proposed, not yet scored: gross income ₱200k and net income ₱36,630 a month, from the 2025 TARGET sheet, which only filled in January. Scored once the owner approves them.",
       ],
     },
     "alm-management": {

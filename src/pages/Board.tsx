@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowDownRight, ArrowRight, ArrowUpRight, CheckCircle2, CircleHelp, ClipboardPen } from "lucide-react";
 import { companyScore, DEV_SNAPSHOT, monthsIn, previousRange, scorecardFor, thisMonth, trendMonths, type BoardData, type Company, type Range } from "../lib/board";
 import { statusOf, type CategoryResult, type MeasureResult } from "../lib/scoring";
-import { unitValue } from "../lib/format";
+import { pctText, unitValue } from "../lib/format";
 import { canEdit, useAuth } from "../lib/auth";
 import { cn } from "../lib/utils";
 import { Card, CardHeader, Modal, StatusBadge } from "../components/ui";
@@ -191,7 +191,7 @@ function BusinessPie({ x, data }: { x: BusinessKpis; data: BoardData }) {
             <li key={k.def.code} className="flex items-center justify-between gap-2">
               <span className="truncate text-ink-muted">{k.def.label}</span>
               <span className={cn("font-medium tabular-nums", pctTone(k.pct))} title={k.reason ?? undefined}>
-                {k.pct == null ? (k.short ?? "—") : `${Math.round(k.pct)}%`}
+                {k.pct == null ? (k.short ?? "—") : pctText(k.pct)}
               </span>
             </li>
           ))}
@@ -239,7 +239,7 @@ function GroupModal({ open, onClose, businesses, score, reason }: { open: boolea
                   <td className="px-3 py-2 text-right tabular-nums">{unitValue(k.actual, "php")}</td>
                   <td className="px-3 py-2 text-right text-ink-muted tabular-nums">{unitValue(k.target, "php")}</td>
                   <td className={cn("px-5 py-2 text-right font-medium tabular-nums", pctTone(k.pct))}>
-                    {k.pct == null ? <span className="text-xs font-normal">{k.reason ?? "—"}</span> : `${Math.round(k.pct)}%`}
+                    {k.pct == null ? <span className="text-xs font-normal">{k.reason ?? "—"}</span> : pctText(k.pct)}
                   </td>
                 </tr>
               ))}
@@ -274,7 +274,7 @@ function Cell({ m, onOpen, compact = false }: { m: MeasureResult; onOpen: () => 
         tint[statusOf(pct)],
       )}
     >
-      <span className="font-display text-[15px] leading-none text-ink tabular-nums">{pct == null ? "—" : `${Math.round(pct)}%`}</span>
+      <span className="font-display text-[15px] leading-none text-ink tabular-nums">{pct == null ? "—" : pctText(pct)}</span>
     </button>
   );
 }

@@ -8,7 +8,7 @@ import { scoreCompany, statusOf, targetFor, type Actual, type MeasureDef, type M
 import { compute, countsOf, FORMULAS, JOINER } from "../lib/formulas";
 import { errorMessage, supabase } from "../lib/supabase";
 import { viewToken } from "../lib/view-link";
-import { monthLabel } from "../lib/format";
+import { pctText, monthLabel } from "../lib/format";
 import { canEdit, useAuth } from "../lib/auth";
 import { cn } from "../lib/utils";
 import { Button, Card, CardHeader, Input, PageHeader, StatusBadge, Tabs } from "../components/ui";
@@ -342,7 +342,7 @@ function Verdict({ mr, raw }: { mr: MeasureResult; raw: string }) {
     );
   }
   const pct = mr.attainment * 100;
-  return <StatusBadge status={statusOf(pct)} label={`${Math.round(pct)}% of target`} className="mt-1.5" />;
+  return <StatusBadge status={statusOf(pct)} label={`${pctText(pct)} of target`} className="mt-1.5" />;
 }
 
 function CountBox({ label, money, value, onChange }: { label: string; money?: boolean; value: string; onChange: (v: string) => void }) {

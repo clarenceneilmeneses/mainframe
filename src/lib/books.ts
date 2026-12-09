@@ -1,4 +1,20 @@
 import type { BoardData } from "./board";
+import { quarterTarget } from "./scoring";
+
+/**
+ * Headline figures whose approved target is a scorecard measure's (the Targets
+ * page), so the board and the scorecard can never judge one number against
+ * two targets. Business slug → headline code → scorecard measure code.
+ */
+export const TARGET_FROM_SCORECARD: Record<string, Record<string, string>> = {
+  "nam-trading": { sales: "tr_sales_vs_target" },
+};
+let scorecardTargets = new Map<string, (period: string) => number | null>();
+
+/** The approved target a headline figure takes from the scorecard, if it is wired to one. */
+export function scorecardTarget(slug: string, code: string): ((period: string) => number | null) | null {
+  return scorecardTargets.get(`${slug}:${code}`) ?? null;
+}
 
 /*
  * Each business's real monthly figures. Two sources, both from the database
@@ -53,6 +69,8 @@ export interface BookBusiness {
   /** Monthly targets, by figure code: one for every month, or four (a month's target in Q1–Q4). A figure without one has no target. */
   targets: Record<string, number | number[]>;
   notes: string[];
+  /** Targets in `targets` still waiting for the owner's approval: shown, never scored. */
+  unconfirmed_targets?: string[];
   sources?: BookSource[];
   inventory?: BookSheet[];
 }
@@ -113,6 +131,19 @@ export function setBooks(data: BoardData) {
     if (synced) next[c.slug] = synced;
   }
   BOOKS = next;
+  scorecardTargets = new Map();
+  for (const [slug, map] of Object.entries(TARGET_FROM_SCORECARD)) {
+    const company = data.companies.find((c) => c.slug === slug);
+    if (!company) continue;
+    for (const [code, measure] of Object.entries(map)) {
+      const cm = data.companyMeasures.find((x) => x.company_id === company.id && x.measure_code === measure);
+      const def = data.measures.find((m) => m.code === measure);
+      scorecardTargets.set(`${slug}:${code}`, (period) => {
+        if (cm && cm.applicable === false) return null;
+        return quarterTarget(cm, period) ?? (cm?.target != null ? Number(cm.target) : def?.default_target != null ? Number(def.default_target) : null);
+      });
+    }
+  }
   spans.clear();
   customerLists.clear();
 }

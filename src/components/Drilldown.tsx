@@ -4,7 +4,7 @@ import { ArrowRight, ClipboardPen, RefreshCw } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { companyScore, DEV_SNAPSHOT, lastSync, measureSeries, previousRange, scorecardFor, type BoardData, type Company, type Range } from "../lib/board";
 import { statusOf, type CompanyScore, type MeasureResult } from "../lib/scoring";
-import { money, prettyDateTime, unitValue } from "../lib/format";
+import { pctText, money, prettyDateTime, unitValue } from "../lib/format";
 import { countsOf, FORMULAS } from "../lib/formulas";
 import { canEdit, useAuth } from "../lib/auth";
 import { StatusBadge } from "./ui";
@@ -172,7 +172,7 @@ function MeasureBlock({
           </p>
           {mr.def.help && <p className="mt-0.5 text-xs text-ink-muted">{mr.def.help}</p>}
         </div>
-        {mr.actual != null && <StatusBadge status={status} label={`${Math.round((mr.attainment ?? 0) * 100)}% of target`} />}
+        {mr.actual != null && <StatusBadge status={status} label={`${pctText((mr.attainment ?? 0) * 100)} of target`} />}
       </header>
 
       <div className="px-4 pt-3">

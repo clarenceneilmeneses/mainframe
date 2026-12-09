@@ -58,3 +58,12 @@ export function prettyDateTime(s: string | null | undefined) {
 export function plural(n: number, word: string, pluralWord = `${word}s`) {
   return `${n} ${n === 1 ? word : pluralWord}`;
 }
+
+/**
+ * A % of target, rounded, but never "100%" for a target that was missed:
+ * 99.8 shows as 99.8%, so the number always agrees with the On target badge.
+ */
+export function pctText(v: number) {
+  if (v >= 99.5 && v < 100) return `${Math.floor(v * 10) / 10}%`;
+  return `${Math.round(v)}%`;
+}

@@ -1,6 +1,6 @@
 import { format, getDaysInMonth, startOfMonth } from "date-fns";
 import type { Unit } from "./scoring";
-import { bookFigure, bookMonth, bookOf } from "./books";
+import { bookFigure, bookMonth, bookOf, scorecardTarget } from "./books";
 
 /*
  * The numbers each business leads with ("top numbers"), per the CEO's
@@ -96,6 +96,14 @@ export function headlineMonth(slug: string, def: HeadlineDef, period: string): n
 export function headlineTargetMonth(def: HeadlineDef, period: string, slug: string): number | null {
   const books = bookOf(slug);
   if (!books || !bookMonth(slug, period) || period > nowMonth()) return null;
+  // One approved target: the scorecard's (Targets page) where the figure is wired to one;
+  // otherwise the books' own, unless it is still waiting for the owner's approval.
+  const fromScorecard = scorecardTarget(slug, def.code);
+  if (fromScorecard) {
+    const t = fromScorecard(period);
+    return t == null ? null : Math.round(t * monthDone(period));
+  }
+  if (books.unconfirmed_targets?.includes(def.code)) return null;
   const raw = books.targets[def.code];
   const t = Array.isArray(raw) ? raw[Math.floor((Number(period.slice(5, 7)) - 1) / 3)] : raw;
   return t == null ? null : Math.round(t * monthDone(period));

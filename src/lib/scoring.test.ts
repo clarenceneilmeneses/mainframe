@@ -26,7 +26,7 @@ test("band measures: full inside ±band, zero at twice the band", () => {
 
 test("status cuts", () => {
   assert.equal(statusOf(100), "on");
-  assert.equal(statusOf(99.5), "on", "rounds to 100%");
+  assert.equal(statusOf(99.8), "watch", "99.8% is not the target met");
   assert.equal(statusOf(96), "watch", "96% of a target is not on target");
   assert.equal(statusOf(84.9), "off");
   assert.equal(statusOf(null), "none");
