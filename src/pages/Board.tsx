@@ -13,6 +13,7 @@ import { HowItScoresSteps } from "../components/HowItScores";
 import { ScoreRing, Sparkbars } from "../components/viz";
 import { CompanyLogo } from "../components/CompanyLogo";
 import { AtAGlance } from "../components/AtAGlance";
+import { FiguresCoverage } from "../components/FiguresCoverage";
 import { GroupCharts } from "../components/GroupCharts";
 import { ExecutiveBanner, bannerButton } from "../components/ExecutiveBanner";
 import { groupKpis, type BusinessKpis } from "../lib/group-kpi";
@@ -94,6 +95,7 @@ function Body({ data, range }: { data: BoardData; range: Range }) {
 
   return (
     <div className="space-y-6">
+      <FiguresCoverage data={data} />
       <AtAGlance data={data} range={range} />
 
       <section aria-labelledby="kpi-target" className="space-y-3">
