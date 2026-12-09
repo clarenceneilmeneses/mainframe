@@ -31,12 +31,12 @@ export function missingReason(actual: number | null, target: number | null): { r
   if (actual == null && target == null) return { reason: "Actual and approved target are missing for this period.", short: "Missing" };
   if (actual == null) return { reason: "Actual not reported for this period.", short: "Not reported" };
   if (target == null) return { reason: "No approved target recorded for this period.", short: "No target" };
-  if (target === 0) return { reason: "The target is zero, so there is no % of target to work out.", short: "Target is 0" };
   return null;
 }
 
 export function scoreKpi(actual: number | null, target: number | null): KpiScore {
-  const pct = actual != null && target ? (actual / target) * 100 : null;
+  // A zero target is break-even: reached (100) at zero or more, missed (0) below.
+  const pct = actual == null || target == null ? null : target === 0 ? (actual >= 0 ? 100 : 0) : (actual / target) * 100;
   const why = missingReason(actual, target);
   return {
     actual,

@@ -25,8 +25,9 @@ test("band measures: full inside ±band, zero at twice the band", () => {
 });
 
 test("status cuts", () => {
-  assert.equal(statusOf(95), "on");
-  assert.equal(statusOf(94.9), "watch");
+  assert.equal(statusOf(100), "on");
+  assert.equal(statusOf(99.5), "on", "rounds to 100%");
+  assert.equal(statusOf(96), "watch", "96% of a target is not on target");
   assert.equal(statusOf(84.9), "off");
   assert.equal(statusOf(null), "none");
 });
@@ -147,7 +148,8 @@ test("a per-business target beats the default, and a month's own target beats bo
 test("a zero target on a lower-is-better measure: none is full marks, any is a miss", () => {
   assert.equal(attainment(0, 0, "lower"), 1);
   assert.equal(attainment(1, 0, "lower"), 0);
-  assert.equal(attainment(0, 0, "higher"), null, "a zero target still can't score a higher-is-better measure");
+  assert.equal(attainment(0, 0, "higher"), 1, "a zero target on higher-is-better is break-even: met at zero");
+  assert.equal(attainment(-5, 0, "higher"), 0, "and missed below it");
 });
 
 test("a target set by quarter: ₱3M a month in Q1–Q2, ₱4.2M in Q3–Q4", () => {

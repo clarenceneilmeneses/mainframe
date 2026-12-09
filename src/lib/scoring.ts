@@ -16,7 +16,8 @@ export type Direction = "higher" | "lower" | "band";
 export type Status = "on" | "watch" | "off" | "none";
 
 /** A score at or above `on` is on target; at or above `watch` needs watching; below is off target. */
-export const STATUS_CUTS = { on: 95, watch: 85 } as const;
+/** On target = the target reached (99.5 rounds to 100%); Watch = within 15% of it. */
+export const STATUS_CUTS = { on: 99.5, watch: 85 } as const;
 
 /** One business's scorecard. Each business is judged on its own (supabase/03_scorecards.sql). */
 export interface ScorecardDef {
@@ -122,6 +123,8 @@ export function attainment(
   if (target == null || !Number.isFinite(target)) return null;
   // "Zero accidents": with a target of zero, any at all is a miss.
   if (direction === "lower" && target === 0) return actual <= 0 ? 1 : 0;
+  // Break-even: a target of zero is met by anything at or above it.
+  if (direction === "higher" && target === 0) return actual >= 0 ? 1 : 0;
   if (target <= 0) return null;
   if (direction === "lower") return actual <= target ? 1 : clamp(target / actual);
   return clamp(actual / target);

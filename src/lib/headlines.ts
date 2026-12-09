@@ -108,6 +108,19 @@ export function headlineTarget(def: HeadlineDef, months: string[], slug: string)
 
 /** A figure over a span of months: added up, the latest, or the average, as the figure says. */
 export function headlineValue(slug: string, def: HeadlineDef, months: string[]): number | null {
+  // A margin over several months is total gross income ÷ total sales, not the
+  // average of the monthly margins (a small month would count as much as a big one).
+  if (def.code === "gross_margin" && months.length > 1) {
+    let sales = 0;
+    let income = 0;
+    for (const p of months) {
+      const m = bookMonth(slug, p);
+      if (m?.sales == null || m.gross_income == null) continue;
+      sales += m.sales;
+      income += m.gross_income;
+    }
+    return sales ? Math.round((income / sales) * 1000) / 10 : null;
+  }
   const vals = months.map((p) => headlineMonth(slug, def, p)).filter((v): v is number => v != null);
   return combine(def, vals);
 }

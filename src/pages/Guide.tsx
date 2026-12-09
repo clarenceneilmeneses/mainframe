@@ -95,8 +95,8 @@ export default function Guide() {
               [
                 "What the colours mean",
                 <span key="c" className="flex flex-wrap items-center gap-2">
-                  <StatusBadge status="on" label={`On target · ${STATUS_CUTS.on} or more`} />
-                  <StatusBadge status="watch" label={`Watch · ${STATUS_CUTS.watch} to ${STATUS_CUTS.on - 1}`} />
+                  <StatusBadge status="on" label="On target · 100" />
+                  <StatusBadge status="watch" label={`Watch · ${STATUS_CUTS.watch} to 99`} />
                   <StatusBadge status="off" label={`Off target · under ${STATUS_CUTS.watch}`} />
                   <span>Striped means not reported.</span>
                 </span>,

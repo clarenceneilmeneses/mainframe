@@ -403,6 +403,19 @@ interface Drop {
  * for a band. Peso amounts are left out while the month is still running,
  * because part of a month always reads as a fall.
  */
+/** How many KPIs have a figure both now and in the period before (what "Needs attention" can compare). */
+function comparable(rows: Row[], running: boolean) {
+  let n = 0;
+  for (const { s, prev } of rows)
+    for (const category of s.categories)
+      for (const now of category.measures) {
+        if (!now.applicable || now.actual == null || (running && now.def.unit === "php")) continue;
+        const before = prev.categories.flatMap((c) => c.measures).find((m) => m.def.code === now.def.code);
+        if (before && before.actual != null) n++;
+      }
+  return n;
+}
+
 function drops(rows: Row[], running: boolean): Drop[] {
   const out: Drop[] = [];
   for (const { company, s, prev } of rows)
@@ -429,6 +442,7 @@ function drops(rows: Row[], running: boolean): Drop[] {
 function Attention({ rows, vs, running }: { rows: Row[]; vs: string; running: boolean }) {
   const drill = useDrill();
   const items = drops(rows, running).slice(0, 10);
+  const compared = comparable(rows, running);
 
   return (
     <Card>
@@ -460,10 +474,12 @@ function Attention({ rows, vs, running }: { rows: Row[]; vs: string; running: bo
             );
           })}
         </ul>
-      ) : (
+      ) : compared ? (
         <p className="flex items-center gap-2 px-5 py-6 text-sm text-ink-muted">
-          <CheckCircle2 className="size-4 text-good" /> No KPI went the wrong way against {vs}.
+          <CheckCircle2 className="size-4 text-good" /> None of the {compared} KPIs with figures in both periods went the wrong way against {vs}.
         </p>
+      ) : (
+        <p className="px-5 py-6 text-sm text-ink-muted">Nothing to compare: no scorecard KPI has a figure both now and {vs}.</p>
       )}
     </Card>
   );

@@ -19,8 +19,8 @@ export function HowItScoresSteps() {
         ))}
       </ol>
       <div className="flex flex-wrap items-center gap-2 border-t border-mist-200 px-5 py-3 text-xs text-ink-muted">
-        <StatusBadge status="on" label={`On target · ${STATUS_CUTS.on}+`} />
-        <StatusBadge status="watch" label={`Watch · ${STATUS_CUTS.watch}–${STATUS_CUTS.on - 1}`} />
+        <StatusBadge status="on" label="On target · 100" />
+        <StatusBadge status="watch" label={`Watch · ${STATUS_CUTS.watch}–99`} />
         <StatusBadge status="off" label={`Off target · under ${STATUS_CUTS.watch}`} />
       </div>
     </>

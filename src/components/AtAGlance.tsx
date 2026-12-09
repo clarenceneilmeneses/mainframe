@@ -42,7 +42,24 @@ export function AtAGlance({ data, range }: { data: BoardData; range: Range }) {
   const total = sumOf(incomes.map((x) => x.now));
   // The bar shows each business's share of the group's profit, so a business at a loss gets no slice.
   const profit = incomes.reduce((a, x) => a + Math.max(0, x.now ?? 0), 0);
-  const totalPrev = sumOf(incomes.map((x) => x.prev));
+  // Like for like: only the business-months reported both this year and the year before,
+  // so a business (or months) missing last year can't pass for growth.
+  const like = HEADLINES.flatMap((b) => {
+    const def = b.figures.find((f) => f.code === "net_income");
+    if (!def) return [];
+    return months.flatMap((p, i) => {
+      const now = headlineMonth(b.slug, def, p);
+      const prev = headlineMonth(b.slug, def, lastYear[i]);
+      return now != null && prev != null ? [{ now, prev }] : [];
+    });
+  });
+  const likeNow = like.length ? like.reduce((a, x) => a + x.now, 0) : null;
+  const likePrev = like.length ? like.reduce((a, x) => a + x.prev, 0) : null;
+  const nowCount = HEADLINES.reduce((n, b) => {
+    const def = b.figures.find((f) => f.code === "net_income");
+    return n + (def ? months.filter((p) => headlineMonth(b.slug, def, p) != null).length : 0);
+  }, 0);
+  const partial = like.length > 0 && like.length < nowCount;
 
   return (
     <section aria-labelledby="glance-title">
@@ -64,7 +81,12 @@ export function AtAGlance({ data, range }: { data: BoardData; range: Range }) {
             <p className="mt-1 font-display text-[28px] leading-none text-ink tabular-nums">{unitValue(total, "php")}</p>
             {total == null && <p className="mt-1 text-xs text-ink-muted">Not reported for this period yet.</p>}
           </div>
-          <Change def={{ unit: "php" }} now={total} before={totalPrev} vs={running ? "the same days last year" : "the same period last year"} />
+          <Change
+            def={{ unit: "php" }}
+            now={likeNow}
+            before={likePrev}
+            vs={`${running ? "the same days last year" : "the same period last year"}${partial ? `, like for like (${like.length} of ${nowCount} business-months reported both years)` : ""}`}
+          />
         </div>
         <div className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-mist-100" aria-hidden>
           {incomes.map(({ b, now }, i) => (

@@ -31,10 +31,11 @@ test("a reported zero is a real figure, scored 0, with no reason", () => {
   assert.equal(k.reason, null);
 });
 
-test("both present but the target is zero: says why", () => {
-  const k = scoreKpi(500, 0);
-  assert.equal(k.scored, null);
-  assert.equal(k.reason, "The target is zero, so there is no % of target to work out.");
+test("a zero target is break-even: met at zero or more, missed below", () => {
+  assert.equal(scoreKpi(500, 0).scored, 100);
+  assert.equal(scoreKpi(0, 0).scored, 100);
+  assert.equal(scoreKpi(-1, 0).scored, 0);
+  assert.equal(scoreKpi(-1, 0).reason, null);
 });
 
 test("partial coverage: provisional score from what is in, gaps kept", () => {
