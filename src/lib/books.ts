@@ -1,5 +1,5 @@
 import type { BoardData } from "./board";
-import { quarterTarget } from "./scoring";
+import { targetFor } from "./scoring";
 
 /**
  * Headline figures whose approved target is a scorecard measure's (the Targets
@@ -138,9 +138,13 @@ export function setBooks(data: BoardData) {
     for (const [code, measure] of Object.entries(map)) {
       const cm = data.companyMeasures.find((x) => x.company_id === company.id && x.measure_code === measure);
       const def = data.measures.find((m) => m.code === measure);
+      // The scorecard's own rule (targetFor): a target typed in with that month's
+      // result first, then the quarter's, the standing one, the default.
+      const rows = data.actuals.filter((r) => r.company_id === company.id && r.measure_code === measure);
       scorecardTargets.set(`${slug}:${code}`, (period) => {
-        if (cm && cm.applicable === false) return null;
-        return quarterTarget(cm, period) ?? (cm?.target != null ? Number(cm.target) : def?.default_target != null ? Number(def.default_target) : null);
+        if (!def || (cm && cm.applicable === false)) return null;
+        const t = targetFor(def, cm, rows.find((r) => r.period === period) ?? null, period);
+        return t == null ? null : Number(t);
       });
     }
   }

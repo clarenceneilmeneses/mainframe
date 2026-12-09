@@ -1,7 +1,7 @@
 // Run with `npm test` (Node strips the types itself).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { attainment, drags, pickScorecard, quarterTarget, scoreCompany, statusOf, targetFor, type CategoryDef, type MeasureDef } from "./scoring.ts";
+import { attainment, drags, pickScorecard, quarterTarget, scoreCompany, statusOf, targetFor, type Actual, type CategoryDef, type MeasureDef } from "./scoring.ts";
 import { compute, countsOf } from "./formulas.ts";
 
 test("higher-is-better measures cap at full marks", () => {
@@ -190,4 +190,12 @@ test("each business sees only its own scorecard; categories with no scorecard ar
 test("mark-up is profit on cost", () => {
   assert.equal(compute("markup", 1_330_000, 1_000_000), 33);
   assert.equal(compute("markup", 900_000, 1_000_000), -10);
+});
+
+test("a month's typed-in target overrides the quarter's, the same rule everywhere", () => {
+  const def = { code: "a", category_code: "s", name: "A", unit: "php", direction: "higher", default_target: null, band: null, formula: "", sort: 1 } as unknown as MeasureDef;
+  const cm = { company_id: "t", measure_code: "a", applicable: true, target: null, quarter_targets: [3_000_000, 3_000_000, 4_200_000, 4_200_000], source: "manual" as const };
+  const row = { company_id: "t", measure_code: "a", period: "2025-07-01", actual: 1, target: 4_000_000, note: null, source: "manual", detail: null, updated_by: null, updated_at: "" } as Actual;
+  assert.equal(targetFor(def, cm, row, "2025-07-01"), 4_000_000);
+  assert.equal(targetFor(def, cm, null, "2025-07-01"), 4_200_000);
 });
