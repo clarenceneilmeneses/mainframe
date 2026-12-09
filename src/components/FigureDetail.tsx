@@ -119,7 +119,7 @@ export function FigureView({ b, def, range }: { b: BusinessHeadlines; def: Headl
         <section className={cn(card, splits.length % 2 === 0 && "lg:col-span-2")}>
           <h3 className="px-5 pt-4 pb-2 font-display text-base font-medium text-ink">The last 12 months</h3>
           <table className="w-full text-sm">
-            <thead className="text-[11px] tracking-[0.08em] text-ink-muted uppercase">
+            <thead className="sticky top-(--pin) z-10 bg-white text-[11px] tracking-[0.08em] text-ink-muted uppercase shadow-[0_1px_0_var(--color-mist-200)]">
               <tr className="border-b border-mist-200">
                 <th className="px-5 py-2 text-left font-semibold">Month</th>
                 <th className="px-3 py-2 text-right font-semibold">{def.label}</th>

@@ -213,9 +213,9 @@ function GroupModal({ open, onClose, businesses, score, reason }: { open: boolea
       description={`Each KPI counts its % of target, up to 100. A business's score is the average of its three; the group score is the average of the ${N_BIZ} businesses, ${SHARE} each. Where a KPI has no %, the reason is written in its place: until all ${N_BIZ * 3} are in, the score averages only the ones that are, and the board calls it provisional.`}
       size="lg"
     >
-      <div className="-mx-6 -my-5 overflow-x-auto">
+      <div className="-mx-6 -my-5 overflow-clip">
         <table className="w-full text-left text-sm">
-          <thead className="bg-mist-50 text-[11px] tracking-[0.12em] text-ink-muted uppercase">
+          <thead className="sticky top-0 z-10 bg-mist-50 text-[11px] tracking-[0.12em] text-ink-muted uppercase shadow-[0_1px_0_var(--color-mist-200)]">
             <tr>
               <th className="px-5 py-2.5 font-semibold">KPI</th>
               <th className="px-3 py-2.5 text-right font-semibold">Actual</th>

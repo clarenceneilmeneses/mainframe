@@ -6,6 +6,7 @@ import {
   ChevronRight,
   ClipboardPen,
   Factory,
+  FileSpreadsheet,
   Target,
   LayoutDashboard,
   LayoutGrid,
@@ -57,7 +58,13 @@ function useNav(): { label: string; tabs: Tab[] }[] {
   const { data } = useBoard();
   const canRecord = useCanRecord();
   return [
-    { label: "Overview", tabs: [{ to: "/", label: "KPI board", icon: LayoutDashboard }] },
+    {
+      label: "Overview",
+      tabs: [
+        { to: "/", label: "KPI board", icon: LayoutDashboard },
+        { to: "/sources", label: "Sources", icon: FileSpreadsheet },
+      ],
+    },
     {
       label: "Businesses",
       tabs: (data?.companies ?? []).map((c, i) => ({

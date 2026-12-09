@@ -5,6 +5,7 @@ import CompanyPage from "./pages/CompanyPage";
 import Entry from "./pages/Entry";
 import Scorecard from "./pages/Scorecard";
 import Guide from "./pages/Guide";
+import Sources from "./pages/Sources";
 import Login from "./pages/Login";
 import { FigurePage, KpiPage } from "./pages/Detail";
 
@@ -20,6 +21,7 @@ export default function App() {
         <Route path="entry" element={<Entry />} />
         <Route path="scorecard" element={<Scorecard />} />
         <Route path="guide" element={<Guide />} />
+        <Route path="sources" element={<Sources />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

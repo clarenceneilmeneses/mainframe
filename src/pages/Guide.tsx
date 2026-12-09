@@ -262,9 +262,9 @@ function Checklist({ data }: { data: BoardData }) {
         items={data.companies.map((c) => ({ value: c.slug, label: c.name }))}
         className="px-5 py-3"
       />
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] text-left text-sm">
-          <thead className="bg-mist-50 text-[11px] tracking-[0.12em] text-ink-muted uppercase">
+      <div className="max-lg:overflow-x-auto lg:overflow-clip">
+        <table className="w-full text-left text-sm max-lg:min-w-[640px]">
+          <thead className="z-10 bg-mist-50 text-[11px] tracking-[0.12em] text-ink-muted uppercase shadow-[0_1px_0_var(--color-mist-200)] lg:sticky lg:top-0">
             <tr>
               <th className="px-5 py-2.5 font-semibold">Category</th>
               <th className="px-3 py-2.5 text-right font-semibold">Weight</th>

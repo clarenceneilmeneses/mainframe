@@ -154,9 +154,9 @@ function Targets({ data }: { data: BoardData }) {
             , so {unset.length === 1 ? "it" : "they"} can't be scored: {unset.map((m) => m.name).join(" · ")}.
           </p>
         )}
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="bg-mist-50 text-[11px] tracking-[0.12em] text-ink-muted uppercase">
+        <div className="max-lg:overflow-x-auto lg:overflow-clip">
+          <table className="w-full text-left text-sm max-lg:min-w-[720px]">
+            <thead className="z-10 bg-mist-50 text-[11px] tracking-[0.12em] text-ink-muted uppercase shadow-[0_1px_0_var(--color-mist-200)] lg:sticky lg:top-0">
               <tr>
                 <th className="px-5 py-2.5 font-semibold">Measure</th>
                 <th className="px-3 py-2.5 font-semibold">Rule</th>
