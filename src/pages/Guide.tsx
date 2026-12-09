@@ -29,7 +29,7 @@ export default function Guide() {
     {
       icon: ClipboardPen,
       title: "Record the results, every month",
-      body: "Pick the business and the month, then type what happened. For most lines you type two counts, such as 19 milestones done on time out of 20 due, and the percentage works itself out. NAM Supply's sales figures arrive from its sales system.",
+      body: "Pick the business and the month, then type what happened. For most lines you type two counts, such as 19 milestones done on time out of 20 due, and the percentage works itself out.",
       to: "/entry",
       cta: "Record results",
     },
@@ -56,7 +56,7 @@ export default function Guide() {
             scorecard, ALM Management on its KPI performance scorecard. Each category has a <b className="font-semibold text-ink">weight</b>, which is how
             many points it is worth, and on every scorecard the weights add up to 100. Each category has one or more{" "}
             <b className="font-semibold text-ink">measures</b> with a target. Every month a business earns points in each category by how close it came to
-            those targets, and the points add up to its score out of 100 — so the businesses can sit side by side even though their scorecards differ. The <b className="font-semibold text-ink">group score</b> on the KPI board is simpler: each business is 25% of it, judged on three KPIs (gross sales, gross income and net income) against their targets, so 4 × 3 = 12 percentages, each counted up to 100.
+            those targets, and the points add up to its score out of 100 — so the businesses can sit side by side even though their scorecards differ. The <b className="font-semibold text-ink">group score</b> on the KPI board is simpler: each business counts equally, judged on three KPIs (gross sales, gross income and net income) against their targets, so three percentages per business, each counted up to 100.
           </p>
         </Card>
 

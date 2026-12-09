@@ -16,6 +16,10 @@ import { AtAGlance } from "../components/AtAGlance";
 import { GroupCharts } from "../components/GroupCharts";
 import { ExecutiveBanner, bannerButton } from "../components/ExecutiveBanner";
 import { groupKpis, type BusinessKpis } from "../lib/group-kpi";
+import { HEADLINES } from "../lib/headlines";
+
+const N_BIZ = HEADLINES.length;
+const SHARE = N_BIZ === 4 ? "25%" : N_BIZ === 3 ? "a third" : N_BIZ === 2 ? "half" : `1/${N_BIZ}`;
 import { figureSource } from "../components/SourceBadge";
 
 const tint = {
@@ -97,7 +101,7 @@ function Body({ data, range }: { data: BoardData; range: Range }) {
           <h2 id="kpi-target" className="font-display text-lg font-medium text-ink">
             KPI target
           </h2>
-          <p className="text-xs text-ink-muted">Gross sales, gross income and net income against target: 4 businesses × 3 = 12 KPIs. {figureSource(monthsIn(range)).sentence}</p>
+          <p className="text-xs text-ink-muted">Gross sales, gross income and net income against target: {N_BIZ} businesses × 3 = {N_BIZ * 3} KPIs. {figureSource(monthsIn(range)).sentence}</p>
         </div>
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
           <button type="button" onClick={() => setGroupOpen(true)} className={cn(tileBtn, "col-span-2 lg:col-span-1")}>
@@ -111,7 +115,7 @@ function Body({ data, range }: { data: BoardData; range: Range }) {
                     ? group.reason
                     : group.provisional
                       ? `${group.ready} of ${group.total} KPIs have a figure and a target, so this averages only those`
-                      : "Each business is 25% of it"}
+                      : `Each business is ${SHARE} of it`}
                 </p>
               </div>
             </Card>
@@ -204,7 +208,7 @@ function GroupModal({ open, onClose, businesses, score, reason }: { open: boolea
       open={open}
       onClose={onClose}
       title="Group score, KPI by KPI"
-      description="Each KPI counts its % of target, up to 100. A business's score is the average of its three; the group score is the average of the four businesses, 25% each. Where a KPI has no %, the reason is written in its place: until all 12 are in, the score averages only the ones that are, and the board calls it provisional."
+      description={`Each KPI counts its % of target, up to 100. A business's score is the average of its three; the group score is the average of the ${N_BIZ} businesses, ${SHARE} each. Where a KPI has no %, the reason is written in its place: until all ${N_BIZ * 3} are in, the score averages only the ones that are, and the board calls it provisional.`}
       size="lg"
     >
       <div className="-mx-6 -my-5 overflow-x-auto">

@@ -1,6 +1,7 @@
 import { format, parseISO, subMonths, subYears } from "date-fns";
 import { HEADLINES, headlineMonth } from "./headlines";
 import { NOT_SPLIT, bookMonth, customersOf } from "./books";
+import { isShown } from "./hidden";
 
 /*
  * The charts' figures: revenue and income by business × customer × month,
@@ -43,7 +44,7 @@ export const BIZ: Biz[] = [
   biz("nam-trading", "NAM OPC", "#eb6834", "Customer", "Product line"),
   biz("nam-supply", "NAM Supply", "#1baf7a", "Customer", "Product line"),
   biz("alm-management", "ALM Management", "#6250d6", "Client", "Role"),
-];
+].filter((b) => isShown(b.slug));
 
 /** Five more slots for parts of a whole; the sixth part folds into grey. */
 export const PART_COLORS = ["#1d5ba4", "#eb6834", "#1baf7a", "#6250d6", "#e87ba4"];
